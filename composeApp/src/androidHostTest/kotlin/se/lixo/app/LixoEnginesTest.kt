@@ -2160,6 +2160,63 @@ class LixoEnginesTest {
     }
 
     @Test
+    fun lastParagraphFallback_requiresMinProgressAndDelay() {
+        val story = "Ett två tre fyra fem sex sju åtta nio tio."
+        var session = alignmentEngine.startSession(story, ReadingMode.AI_LISTENING, false)
+        val tokens70 = listOf("ett", "två", "tre", "fyra", "fem", "sex", "sju")
+            .mapIndexed { i, w -> RecognizedSpeechToken(w, w, 0.95f, (i + 1) * 100L) }
+        session = alignmentEngine.processRecognizedTokens(session, tokens70)
+        assertFalse(
+            alignmentEngine.isLastWordMissedCandidate(session, BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS * 3),
+            "70% progress must not trigger final-paragraph fallback"
+        )
+
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            listOf(RecognizedSpeechToken("åtta", "åtta", 0.95f, 800L))
+        )
+        assertFalse(
+            alignmentEngine.isLastWordMissedCandidate(session, BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS - 1)
+        )
+        assertTrue(
+            alignmentEngine.isLastWordMissedCandidate(session, BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS)
+        )
+    }
+
+    @Test
+    fun lastParagraphFallback_creditsRemainingWordsWithoutPracticeFlags() {
+        val story = "Ett två tre fyra fem sex sju åtta nio tio."
+        var session = alignmentEngine.startSession(story, ReadingMode.AI_LISTENING, false)
+        val tokens80 = listOf("ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta")
+            .mapIndexed { i, w -> RecognizedSpeechToken(w, w, 0.95f, (i + 1) * 100L) }
+        session = alignmentEngine.processRecognizedTokens(session, tokens80)
+
+        val result = alignmentEngine.creditMissedLastWord(session)
+        assertTrue(result.isCompleted)
+        assertFalse(result.isAwaitingUnreadWords)
+        assertTrue(result.words.all { it.isCompleted && !it.needsPractice })
+        assertTrue(result.struggledWordsNormalized.isEmpty())
+    }
+
+    @Test
+    fun lastParagraphFallback_preservesEarlierYellowWord() {
+        val story = "Ett två tre fyra fem sex sju åtta nio tio."
+        var session = alignmentEngine.startSession(story, ReadingMode.AI_LISTENING, false)
+        // Skip "fyra" (idx 3, 4 letters so not swallowed) so it becomes yellow, then read up to "nio" (8/10 completed = 80%).
+        val tokens = listOf("ett", "två", "tre", "fem", "sex", "sju", "åtta", "nio")
+            .mapIndexed { i, w -> RecognizedSpeechToken(w, w, 0.95f, (i + 1) * 100L) }
+        session = alignmentEngine.processRecognizedTokens(session, tokens)
+        assertTrue(session.words[3].needsPractice)
+
+        val result = alignmentEngine.creditMissedLastWord(session)
+        assertFalse(result.isCompleted)
+        assertTrue(result.isAwaitingUnreadWords)
+        assertFalse(result.words[3].isCompleted)
+        assertTrue(result.words.last().isCompleted)
+        assertFalse(result.words.last().needsPractice)
+    }
+
+    @Test
     fun forcedAlignment_finishWithUnreadWordsCompletesAndKeepsYellowUnread() {
         var session = alignmentEngine.startSession(
             storyText = "Katten Lixo hittar en stjärna.",

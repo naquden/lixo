@@ -525,31 +525,41 @@ class ForcedAlignmentEngine {
     fun isLastWordMissedCandidate(
         state: ReadingAlignmentSessionState,
         millisSinceLastWordAdvance: Long
-    ): Boolean = isOnUnreadLastWord(state) &&
-        millisSinceLastWordAdvance >= BalanceConfig.LAST_WORD_MISSED_FALLBACK_DELAY_MS
+    ): Boolean =
+        (isOnUnreadLastWord(state) &&
+            millisSinceLastWordAdvance >= BalanceConfig.LAST_WORD_MISSED_FALLBACK_DELAY_MS) ||
+            (isNearEndFallbackEligible(state) &&
+                millisSinceLastWordAdvance >= BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS)
 
     /**
-     * Credits the final story word the recognizer missed ("Jag har läst klart"). No-op unless the cursor
-     * is on the unread last word. The word is completed without a practice flag (the stall that flagged
-     * it was the recognizer's fault, not the child's); earlier yellow words stay unread, so the session
-     * either completes or moves on to the "awaiting unread words" flow.
+     * Credits the final word or final missed paragraph ("Jag har läst klart"). No-op unless
+     * either the cursor is on the unread last word or at least
+     * [BalanceConfig.LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS] of the story is completed. Earlier
+     * yellow words stay unread, so the session either completes or moves on to
+     * "awaiting unread words".
      */
     fun creditMissedLastWord(state: ReadingAlignmentSessionState): ReadingAlignmentSessionState {
-        if (!isOnUnreadLastWord(state)) return state
-        val last = state.words.lastIndex
-        val lastWord = state.words[last]
+        if (!isOnUnreadLastWord(state) && !isNearEndFallbackEligible(state)) return state
         val words = state.words.toMutableList()
-        words[last] = lastWord.copy(isCompleted = true, needsPractice = false, heardText = null)
-        val stillFlagged = words.any { it.needsPractice && it.normalizedText == lastWord.normalizedText }
+        val clearedNormalized = mutableSetOf<String>()
+        for (i in state.currentWordIndex.coerceAtLeast(0) until words.size) {
+            val w = words[i]
+            if (!w.isCompleted) {
+                clearedNormalized += w.normalizedText
+                words[i] = w.copy(isCompleted = true, needsPractice = false, heardText = null)
+            }
+        }
+        val remainingStruggled = words
+            .filter { it.needsPractice }
+            .map { it.normalizedText }
+            .toSet()
         val allCompleted = words.all { it.isCompleted }
         return state.copy(
             words = words,
             currentWordIndex = words.size,
             isWordStuckSupportVisible = false,
-            struggledWordsNormalized = if (stillFlagged) {
-                state.struggledWordsNormalized
-            } else {
-                state.struggledWordsNormalized - lastWord.normalizedText
+            struggledWordsNormalized = state.struggledWordsNormalized.filterTo(mutableSetOf()) {
+                it !in clearedNormalized || it in remainingStruggled
             },
             isCompleted = allCompleted,
             isAwaitingUnreadWords = !allCompleted,
@@ -564,6 +574,19 @@ class ForcedAlignmentEngine {
             state.words.isNotEmpty() &&
             state.currentWordIndex == state.words.lastIndex &&
             !state.words.last().isCompleted
+
+    private fun isNearEndFallbackEligible(state: ReadingAlignmentSessionState): Boolean {
+        if (state.mode != ReadingMode.AI_LISTENING ||
+            state.isCompleted ||
+            state.isAwaitingUnreadWords ||
+            state.words.isEmpty()
+        ) {
+            return false
+        }
+        val completedCount = state.words.count { it.isCompleted }
+        val progress = completedCount.toFloat() / state.words.size.toFloat()
+        return progress >= BalanceConfig.LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS
+    }
 
     companion object {
         fun normalizeForAlignment(raw: String): String {
