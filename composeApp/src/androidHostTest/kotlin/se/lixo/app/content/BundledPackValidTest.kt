@@ -6,6 +6,7 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 import se.lixo.app.BundledTestContent
 import se.lixo.app.data.repository.LixoRepository
+import se.lixo.app.domain.content.ActiveContent
 import se.lixo.app.domain.content.AfterEnd
 import se.lixo.app.domain.content.ContentPackValidator
 import se.lixo.app.domain.content.ItemPool
@@ -135,5 +136,37 @@ class BundledPackValidTest {
         }
         assertEquals(EquipmentSlot.entries.toSet(), julItems.map { it.slot }.toSet())
         assertEquals(EquipmentSlot.entries.size, julItems.map { it.slot }.distinct().size)
+
+        // 059: Legendary creature relics & wings with custom shapes, in standard chest pool at LEGENDARY odds.
+        val expectedLegendaryRelics = listOf(
+            "item_shoulders_back_djavulsvingar" to "Djävulsvingar",
+            "item_shoulders_back_anglavingar" to "Änglavingar",
+            "item_armor_shirt_drakfjallsrustning" to "Drakfjällsrustning",
+            "item_hand_right_draktand_svard" to "Draktand-svärd",
+            "item_shoulders_back_drakvingar" to "Drakvingar",
+            "item_hand_left_fenixfjader" to "Fenixfjäder",
+            "item_shoulders_back_fenixvingar" to "Fenixvingar",
+            "item_hat_enhorningshorn" to "Enhörningshorn",
+            "item_tail_enhorningssvans" to "Enhörningssvans",
+            "item_hand_right_krakententakel_stav" to "Krakententakel-stav",
+            "item_hand_left_krakenskold" to "Krakensköld",
+            "item_arms_gloves_gripklor" to "Gripklor",
+            "item_shoulders_back_gripvingar" to "Gripvingar",
+            "item_hat_djavulshorn" to "Djävulshorn",
+            "item_tail_djavulssvans" to "Djävulssvans",
+            "item_hat_gloria" to "Gloria"
+        )
+        val active = ActiveContent.from(pack)
+        val legendaryPoolIds = active.standardPoolByRarity.getValue(Rarity.LEGENDARY).map { it.id }.toSet()
+        val svStrings = pack.strings.getValue("sv")
+        for ((id, expectedName) in expectedLegendaryRelics) {
+            val item = active.itemsById[id]
+            assertTrue(item != null, "missing 059 legendary item $id")
+            assertEquals(Rarity.LEGENDARY, item.rarity, "$id should be LEGENDARY")
+            assertEquals(ItemPool.STANDARD, item.pool, "$id should be in STANDARD pool")
+            assertTrue(id in legendaryPoolIds, "$id should be in standardPoolByRarity[LEGENDARY]")
+            assertEquals(expectedName, svStrings[item.nameKey], "$id Swedish name mismatch")
+            assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
+        }
     }
 }

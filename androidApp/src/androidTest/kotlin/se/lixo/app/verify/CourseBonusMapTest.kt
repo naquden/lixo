@@ -43,7 +43,7 @@ class CourseBonusMapTest {
             lexiconCache = null,
             isDebugBuild = true,
             profileStore = null,
-            content = ContentRepository.fromJson(TestContent.json, isDebugBuild = true)
+            content = TestContent.repository
         )
         val courses = repo.courses.value
         val levels = repo.levels.value
