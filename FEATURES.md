@@ -6,6 +6,21 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 057 ? End-of-course `"?"` random level (all courses): after completing the final level of any course, allow starting a `"?"` node that builds a level of 10 random questions from that course (e.g. 10 random flags). Reward by result: no mistakes (3 stars) ? Epic item, 2 stars ? Rare item, otherwise ? Uncommon item (feature)  
+  _Verified 2026-11-15: `CourseBonusTest` (all 8 courses generate 10-question bonus tasks, final-level unlock gating, 3??EPIC / 2??RARE / 1??UNCOMMON) and full `:composeApp:testAndroidHostTest` green; `:androidApp:installDebug` installed on `emulator-5554`. Added `CourseBonusMapTest` (instrumented run blocked by pre-existing gitignored `screenshots/DummyData` references in `androidTest`). Commits 7ab7a3b, 71b9ccf._
+
+- [x] 056 ? Chests / replay rewards: completing the same level repeatedly awards chests on every retry across all levels; a chest should not be awarded after every level (`kan klara samma bana om och om igen och f? flera kistor`, `alla banor kan f? kistor vid varje omf?rs?k`, `inte meningen att man ska f? kista efter varje bana`) (bug)  
+  _Verified 2026-11-15: `RewardReplayPacingTest` (10 replays award 0 chests until Flitkistan fills, 0-new-star replay does not drain star unlocks, first clears #7/#9 award 0 chests) and full `:composeApp:testAndroidHostTest` green; `item_hand_right_math_sword_1` moved from 6? to 28?. Commit 274806a._
+
+- [x] 055 ? Difficulty does not increase the further you progress (`blir ej sv?rare ju l?ngre man kommer`) (bug)  
+  _Verified 2026-11-15: `EnglishCurriculumTest` + `:composeApp:testAndroidHostTest` green (`EnglishCurriculum` scales across 6 difficulty tiers and calibrated time requirements 55s?75s; Math/Swedish/Geography already had full progression). Commit 39ea4f5._
+
+- [x] 054 ? English course: only repeats the same words (`eng bara repetition av samma ord`) (bug)  
+  _Verified 2026-11-15: `EnglishCurriculumTest` + `:composeApp:testAndroidHostTest` green (20 levels ? 5 words = 100 unique English words wired into `Repositories.kt`). Commit 39ea4f5._
+
+- [x] 053 ? English course: only 3 answer options shown for all questions (`eng bara 3 alternativ f?r alla fr?gor`) (bug)  
+  _Verified 2026-11-15: `EnglishCurriculumTest` + `:composeApp:testAndroidHostTest` green (every item across all 20 levels produces 4 unique thematic choices via `EnglishChoices`). Commit 39ea4f5._
+
 - [x] 052 — English prompt: normal weight with only the English word bold (e.g. Vad betyder ordet "**hat**"?) (feature) → [plan](doc/plans/052-english-prompt-bold-word.md)  
   _Verified 2026-11-14 on emulator-5554 (Pixel_10): `EnglishPromptEmphasisTest` 1/1 (level_5, only the English word bold; screenshot lixo_screenshots/verify052/english_prompt.png); host tests 461/461. Commit f433c7a. Review LOW (not fixed): `promptWithEmphasis` matches the first occurrence anywhere, so a future very short English word could bold a letter inside the Swedish frame; anchor the search on the quoted word._
 
