@@ -1,0 +1,13 @@
+{
+  "id": "avatar_fox",
+  "nameKey": "avatar_fox.name",
+  "order": 2,
+  "humanoid": false,
+  "skinHex": "#FFF3E0",
+  "defaultTintHex": "#E65100",
+  "unlock": {"type": "stars", "stars": 22},
+  "bones": {"HEAD": [60, 54], "TORSO": [74, 66], "ARM": [34, 66], "LEG": [36, 64]},
+  "palette": {"primary": "#FFF8E1", "secondary": "#263238", "accent": "#FF8F00"},
+  "pose": {"headBob": 1.1, "tailWag": 1.5, "armSwing": 1.1},
+  "extras": ["fox_ears", "fox_muzzle", "fox_bib", "fox_tail"]
+}

@@ -564,7 +564,10 @@ class ContentPackPipelineTests(unittest.TestCase):
                 if l["bone"] == "TAIL"
             )
             self.assertGreater(max_x, 6 + arm_w + 4, f"{avatar['id']} tail hidden behind ARM_L")
-        self.assertEqual(sorted(ids), ["avatar_cat", "avatar_dog"])
+        self.assertEqual(
+            sorted(ids),
+            ["avatar_bear", "avatar_cat", "avatar_dog", "avatar_dragon", "avatar_fox", "avatar_owl", "avatar_unicorn"],
+        )
 
     def test_body_parts_standard_matches_legacy(self) -> None:
         sizes = self.avatar_body.expand_bones({})

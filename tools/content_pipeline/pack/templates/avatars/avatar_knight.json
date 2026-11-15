@@ -1,7 +1,7 @@
 {
   "id": "avatar_knight",
   "nameKey": "avatar_knight.name",
-  "order": 2,
+  "order": 3,
   "humanoid": true,
   "skinHex": "#7F8C9A",
   "defaultTintHex": "#F2C29B",

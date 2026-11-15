@@ -1,7 +1,7 @@
 {
   "id": "avatar_wizard",
   "nameKey": "avatar_wizard.name",
-  "order": 4,
+  "order": 7,
   "humanoid": true,
   "skinHex": "#5E35B1",
   "defaultTintHex": "#F2C29B",

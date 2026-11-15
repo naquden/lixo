@@ -1,0 +1,13 @@
+{
+  "id": "avatar_owl",
+  "nameKey": "avatar_owl.name",
+  "order": 4,
+  "humanoid": false,
+  "skinHex": "#FFF9C4",
+  "defaultTintHex": "#8D6E63",
+  "unlock": {"type": "stars", "stars": 42},
+  "bones": {"HEAD": [68, 58], "TORSO": [84, 68], "ARM": [36, 64], "LEG": [36, 52]},
+  "palette": {"primary": "#5D4037", "secondary": "#FFB300", "accent": "#FFF8E1"},
+  "pose": {"headBob": 1.4, "breath": 1.1, "tailWag": 0.8},
+  "extras": ["owl_tufts", "owl_face", "owl_chest", "owl_tail"]
+}

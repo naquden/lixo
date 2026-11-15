@@ -1,0 +1,13 @@
+{
+  "id": "avatar_bear",
+  "nameKey": "avatar_bear.name",
+  "order": 6,
+  "humanoid": false,
+  "skinHex": "#D7CCC8",
+  "defaultTintHex": "#6D4C41",
+  "unlock": {"type": "stars", "stars": 72},
+  "bones": {"HEAD": [64, 58], "TORSO": [108, 82], "ARM": [46, 76], "LEG": [48, 68]},
+  "palette": {"primary": "#EFEBE9", "secondary": "#3E2723", "accent": "#FFA000"},
+  "pose": {"breath": 1.2, "headBob": 0.8, "tailWag": 1.0},
+  "extras": ["bear_ears", "bear_snout", "bear_belly", "bear_tail"]
+}

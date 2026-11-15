@@ -16,7 +16,21 @@ class ContentRepositoryBundledTest {
         val active = ContentRepository.fromJson(BundledTestContent.json, isDebugBuild = true).active.value
 
         assertEquals(
-            listOf("avatar_cat", "avatar_dog", "avatar_knight", "avatar_princess", "avatar_wizard", "avatar_witch"),
+            listOf(
+                "avatar_cat",
+                "avatar_dog",
+                "avatar_fox",
+                "avatar_knight",
+                "avatar_owl",
+                "avatar_princess",
+                "avatar_bear",
+                "avatar_wizard",
+                "avatar_robot",
+                "avatar_witch",
+                "avatar_unicorn",
+                "avatar_alien",
+                "avatar_dragon"
+            ),
             active.avatarsOrdered.map { it.id }
         )
         assertTrue(active.dropRules.tutorialRewardItemId in active.itemsById)
