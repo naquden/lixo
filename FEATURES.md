@@ -6,6 +6,93 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 061 — More unlockable characters: Dragon, Robot, Unicorn, Fox, Alien, Bear, Owl (13 total, star unlocks 12–245⭐ with campaign wiggle room) (feature) → [plan](doc/plans/061-more-unlockable-avatars.md)  
+  _Verified 2026-11-15 on emulator-5554: `BundledCatalogRenderTest` 5/5 (all 13 bare avatars, all 13 avatars wearing styles 0..7 and custom catalog items), `WardrobeScreenContentTest` 8/8 (`avatarPicker_showsEveryPackAvatar` for all 13 characters); host `AvatarSilhouetteTest`, `AvatarUnlockByIdTest`, `AvatarTurnGeometryTest`, `BundledPackValidTest`, `ContentRepositoryBundledTest` + `test_pipelines.py` 51/51 green. Commit 573452a._
+
+- [x] 061 — TikTok / meme-trend items as new LEGENDARY items: kid-friendly nods to current trends kids use as their "secret language". Homage only (no real names, logos, creator likenesses or copyrighted characters), nothing crude (no toilet humour), Swedish names with the trend phrase in the description. Trends age fast, so publish them through the cloud content pack (015/024) instead of an app release, optionally as a time-limited "Trendvåg" event (025) so they feel exclusive and can be swapped out later (feature) → [plan](doc/plans/061-meme-trend-items.md):
+  - "6-7-handskar" (`ARMS_GLOVES`): two gloves with big "6" and "7", palms up doing the weighing gesture
+  - "Aura-gloria" (`HAT`): glowing purple aura ring, "+1000 aura" in the description
+  - "Lock in-hörlurar" (`HAT`): chunky over-ear headphones, "dags att låsa in" (fits a learning app)
+  - "Trätrumma-klubba" (`HAND_RIGHT`): wooden log bat, "tung tung tung" (Italian brainrot, Tung Tung Tung Sahur)
+  - "Hajsneakers" (`SHOES`): blue sneakers with shark fins (Italian brainrot, Tralalero Tralala)
+  - "Kaffekopps-tutu" (`PANTS`): pink ballerina tutu with a coffee cup print (Italian brainrot, Ballerina Cappuccina)
+  - "Brainrot-samlarkort" (`HAND_LEFT`): shiny holo trading card (Steal a Brainrot / card collecting)
+  - "Kapybara med apelsin" (`HAT`): calm capybara sitting on the head with an orange on top, "ok, jag kommer"
+  - "Chill hund-tröja" (`ARMOR_SHIRT`): grey sweater + rolled-up jeans vibe, "helt chill" (chill guy meme)
+  - "Dansande tvättbjörn" (`SHOULDERS_BACK`): little raccoon spinning on the back (Pedro raccoon dance)
+  - "Studsande dvärgflodhäst" (`TAIL`/`SHOULDERS_BACK`): baby pygmy hippo, "biter lite" (Moo Deng)
+  - "Monsterkompis-nyckelring" (`HAND_LEFT`): toothy-grin plush monster charm (Labubu-style)
+  - "Megatermos" (`HAND_LEFT`): huge pastel tumbler with a straw (Stanley cup trend)
+  - "Pistagechoklad" (`HAND_LEFT`): green-filled chocolate bar, "krispig!" (Dubai chocolate)
+  - "Lila milkshake" (`HAND_RIGHT`): purple shake, description only "…mums?" (Grimace shake)
+  - "Gummitofflor med charms" (`SHOES`): clogs covered in little badges (Crocs + Jibbitz)
+  - "Stora ögon-solglasögon" (`HAT`): "varför skulle jag lura dig?" with suspicious shifty eyes
+  - "Arg fluga" (`HAND_LEFT`): tiny fly in a jar, "jag blev så arg att jag kastade en fluga…" (I got so mad trend)
+  - "Delad skärm-ryggsäck" (`SHOULDERS_BACK`): backpack with a little screen running endless-runner and parkour (split-screen stimulation)
+  - "Ljusa ögon-mikrofon" (`HAND_RIGHT`): karaoke mic, "turn around…" (Wimpy Kid / Total Eclipse audio)
+  - Done when: items validate (`validate_pack.py`, `ContentPackValidatorTest`, stability diff add-only), `BundledCatalogRenderTest` renders each in preview and equipped on every avatar, items can be published via `upload_pack.py` and drop from chests at LEGENDARY odds (or from the event chest if run as an event)  
+  _Verified 2026-11-15 on emulator-5554: `BundledCatalogRenderTest` 5/5 (item preview + equipped on every avatar), `validate_pack.py` + `upload_pack.py --validate-only` OK, `BundledPackValidTest` + `test_pipelines.py` 51/51 green (20 custom-shape LEGENDARY items in `meme_trends.json`). Commit ede496f._
+
+- [x] 060 — Funny nostalgic game-reference items as new EPIC items: playful homages to classic games that parents recognise and kids find funny. Own shapes (pixel/retro look welcome), Swedish names/descriptions, add-only into `content_pack.json`. Homage only: no trademarked names, logos or exact character designs (feature) → [plan](doc/plans/060-nostalgic-game-items.md):
+  - "Frågeblock-hatt" (`HAT`): yellow ?-block that pops a coin when equipped/turned (Mario)
+  - "Svampmössa" (`HAT`): red mushroom cap with white dots, "extra liv" in the description (Mario)
+  - "Hjältemössa" (`HAT`) + "Hjältetunika" (`ARMOR_SHIRT`): green pointy cap and tunic (Zelda)
+  - "Legendsvärdet" (`HAND_RIGHT`): blue-hilted sword "taget ur en sten" (Zelda)
+  - "Supersnabba skor" (`SHOES`): red sneakers with a white strap, "gotta go fast" vibe (Sonic)
+  - "Guldring" (`ARMS_GLOVES`): oversized gold ring, "tappar du den studsar den iväg" (Sonic)
+  - "Pixelhacka" (`HAND_RIGHT`): blocky pixel pickaxe (Minecraft)
+  - "Klossryggsäck" (`SHOULDERS_BACK`): stacked falling-block shapes (Tetris)
+  - "Pellet-sköld" (`HAND_LEFT`): yellow round shield with a mouth wedge, little ghost decal (Pac-Man)
+  - "Pixelinkräktar-tröja" (`ARMOR_SHIRT`): shirt with a pixel alien invader (Space Invaders)
+  - "Fickkonsol" (`HAND_LEFT`): grey handheld console with a green screen (Game Boy)
+  - "Fångstkula" (`HAND_LEFT`): red/white catch ball (Pokémon)
+  - "Pixelsolglasögon" (`HAT` or face layer if one exists): black 8-bit "deal with it" shades
+  - "Superstjärna" (`HAND_LEFT`): blinking rainbow star, "du blir oövervinnerlig" (Mario)
+  - "Rörmokarhängslen" (`PANTS`): blue overalls with yellow buttons (Mario)
+  - "Dinosaurieägg" (`HAND_LEFT`): white egg with green spots (Yoshi)
+  - "Spökdammsugare" (`SHOULDERS_BACK`): backpack vacuum with a hose (Luigi's Mansion)
+  - "Gröna-diamanten" (`HAT`): floating green diamond above the head (The Sims plumbob)
+  - "Groddmössa" (`HAT`): little leaf/flower sprout sticking up (Pikmin)
+  - "Lövhatt" (`HAT`): leaf on the head, "flyttade precis till byn" (Animal Crossing)
+  - "Trekraftssköld" (`HAND_LEFT`): shield with three golden triangles (Zelda Triforce)
+  - "Arg kyckling" (`HAND_LEFT`): white chicken you should not hit (Zelda cucco)
+  - "Gummikyckling med trissa" (`HAND_RIGHT`): "den kommer säkert till nytta" (Monkey Island)
+  - "Fruktlåda" (`SHOULDERS_BACK`): wooden ?-crate backpack (Crash Bandicoot)
+  - "Tunnan" (`ARMOR_SHIRT`): wooden barrel costume with straps (Donkey Kong)
+  - "Kampandebindel" (`HAT`): red headband with long tails (Street Fighter)
+  - "Armkanon" (`ARMS_GLOVES`): chunky blue arm blaster (Mega Man)
+  - "Svävande handskar" (`ARMS_GLOVES`): white gloves that float off the arms (Rayman)
+  - "Rund bomb" (`HAND_LEFT`): cartoon black bomb with a lit fuse and a cute face (Bomberman)
+  - "Pixelsvärd av diamant" (`HAND_RIGHT`): cyan blocky sword (Minecraft)
+  - "Grön smygar-tröja" (`ARMOR_SHIRT`): green pixel shirt with a grumpy face (Minecraft creeper)
+  - "Följeslagarkub" (`HAND_LEFT`): grey cube with pink hearts (Portal)
+  - "Rymdbesättningsryggsäck" (`SHOULDERS_BACK`): small astronaut backpack, "misstänkt" in the description (Among Us)
+  - "Slangbella" (`HAND_RIGHT`): wooden slingshot with a red bird pebble (Angry Birds)
+  - "Ljuspistol" (`HAND_RIGHT`): orange retro light gun, "hunden skrattar åt dig" (Duck Hunt)
+  - "Knäskydd med pil" (`PANTS`): knee pads with a cartoon arrow stuck in one, "jag var äventyrare en gång…" (Skyrim)
+  - "Solhälsnings-rustning" (`ARMOR_SHIRT`): tunic with a big smiling sun (Dark Souls "praise the sun")
+  - "Ormmobil" (`HAND_LEFT`): brick phone with a pixel snake on the screen (Nokia Snake)
+  - "Fickdjur" (`HAND_LEFT`): egg-shaped keychain pet with a tiny screen (Tamagotchi)
+  - "Pong-racket" (`HAND_RIGHT`): plain white rectangle paddle with a square ball (Pong)
+  - "Rosa puffboll-mössa" (`HAT`): round pink puffy hat with rosy cheeks (Kirby)
+  - "Lila drakvingar" (`SHOULDERS_BACK`): small purple cartoon dragon wings (Spyro)
+  - "Grodhoppar-skor" (`SHOES`): green frog shoes, "se upp för bilarna" (Frogger)
+  - Done when: items validate (`validate_pack.py`, `ContentPackValidatorTest`, stability diff add-only), `BundledCatalogRenderTest` renders each in preview and equipped on every avatar, and they drop from chests at EPIC odds  
+  _Verified 2026-11-15 on emulator-5554: `BundledCatalogRenderTest` 5/5 (item preview + equipped on every avatar), `validate_pack.py` OK, `BundledPackValidTest` + `test_pipelines.py` 51/51 green (44 custom-shape EPIC items in `nostalgic_games.json`). Commit 711aa1e._
+
+- [x] 059 — More LEGENDARY items with their own shapes, not just palette variants (today's legendaries are mostly Gyllene/Kosmisk/Galax/Regnbågs recolours of existing shapes). Add via the authoring pipeline into `content_pack.json` (add-only, existing ids unchanged), Swedish names/descriptions, chest pool + item preview + equipped render on all 6 avatars (feature) → [plan](doc/plans/059-legendary-creature-relics.md):
+  - **Devil wings** (`SHOULDERS_BACK`, "Djävulsvingar"): bat-style membrane wings with pointed tips, dark red/black, peek out at ±90° turn like the existing wings
+  - **Angel wings** (`SHOULDERS_BACK`, "Änglavingar"): white feathered wings with a soft golden glow
+  - **More creature relics**: legendary items tied to a mythical creature, each a recognisable relic of it, e.g.
+    - Dragon: "Drakfjällsrustning" (`ARMOR_SHIRT`), "Draktand-svärd" (`HAND_RIGHT`), "Drakvingar" (`SHOULDERS_BACK`)
+    - Phoenix: "Fenixfjäder" (`HAND_LEFT`), "Fenixvingar" in flame colours (`SHOULDERS_BACK`)
+    - Unicorn: "Enhörningshorn" (`HAT`), "Enhörningssvans" (`TAIL`)
+    - Kraken: "Krakententakel-stav" (`HAND_RIGHT`), "Krakensköld" (`HAND_LEFT`)
+    - Griffin: "Gripklor" (`ARMS_GLOVES`), "Gripvingar" (`SHOULDERS_BACK`)
+    - Devil/angel sets to match the wings: "Djävulshorn" + "Djävulssvans" (`HAT`, `TAIL`), "Gloria" (halo, `HAT`)
+  - Done when: new items validate (`validate_pack.py`, `ContentPackValidatorTest`, stability diff add-only), `BundledCatalogRenderTest` renders each item in preview and equipped on every avatar, and the items can drop from chests at LEGENDARY odds  
+  _Verified 2026-11-15 on emulator-5554: `BundledCatalogRenderTest` 5/5 (item preview + equipped on every avatar), `validate_pack.py` OK, `BundledPackValidTest` + `test_pipelines.py` 51/51 green (16 custom-shape LEGENDARY creature relics & wings in `legendary_relics.json`). Commit 5173210._
+
 - [x] 058 ? Reading AI: "Jag har läst klart" fallback when the last paragraph is missed ? currently only triggers when stuck on the very last word (`LAST_WORD_MISSED_FALLBACK_DELAY_MS`). Show "Jag har läst klart" after X seconds of stall even if the final paragraph wasn't heard, gated by a progress percentage threshold (e.g. ≥ 80–85% of words read) so it can't be used to skip the whole story (`uppläsning ai kan ibland missa sista stycket, läst klart knappen behöver dyka upp efter x sekunder även om sista stycket är inte hört`) (feature)  
   _Verified 2026-11-15: `LixoEnginesTest` (`lastParagraphFallback_requiresMinProgressAndDelay`, `lastParagraphFallback_creditsRemainingWordsWithoutPracticeFlags`, `lastParagraphFallback_preservesEarlierYellowWord`) + full `:composeApp:testAndroidHostTest` 473/473 green (`LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS = 0.80f`, `LAST_PARAGRAPH_FALLBACK_DELAY_MS = 6_000L`). Commit c915c08._
 
