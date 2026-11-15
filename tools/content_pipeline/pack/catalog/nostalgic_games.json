@@ -1,0 +1,2765 @@
+[
+  {
+    "id": "item_hat_frageblock_hatt",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#FBC02D",
+      "secondary": "#FFFFFF",
+      "accent": "#F57F17"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -66 C 32.42 -66 36 -61.52 36 -56 C 36 -50.48 32.42 -46 28 -46 C 23.58 -46 20 -50.48 20 -56 C 20 -61.52 23.58 -66 28 -66 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 26 -61 L 30 -61 L 30 -51 L 26 -51 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 12 -46 L 44 -46 C 46.21 -46 48 -44.21 48 -42 L 48 -12 C 48 -9.79 46.21 -8 44 -8 L 12 -8 C 9.79 -8 8 -9.79 8 -12 L 8 -42 C 8 -44.21 9.79 -46 12 -46 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 11 -43 L 14 -43 L 14 -40 L 11 -40 Z M 42 -43 L 45 -43 L 45 -40 L 42 -40 Z M 11 -14 L 14 -14 L 14 -11 L 11 -11 Z M 42 -14 L 45 -14 L 45 -11 L 42 -11 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 20 -38 L 36 -38 L 36 -26 L 30 -26 L 30 -22 L 25 -22 L 25 -30 L 31 -30 L 31 -34 L 20 -34 Z M 25 -19 L 30 -19 L 30 -14 L 25 -14 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 4,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hat_svampmossa",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#E53935",
+      "secondary": "#FFFFFF",
+      "accent": "#FFE0B2"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 12 -12 L 44 -12 C 46.21 -12 48 -10.21 48 -8 L 48 -4 C 48 -1.79 46.21 0 44 0 L 12 0 C 9.79 0 8 -1.79 8 -4 L 8 -8 C 8 -10.21 9.79 -12 12 -12 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "shading": "block",
+        "depth": 3,
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -46 C 45.67 -46 60 -37.05 60 -26 C 60 -14.95 45.67 -6 28 -6 C 10.33 -6 -4 -14.95 -4 -26 C -4 -37.05 10.33 -46 28 -46 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 12 -30.5 C 15.59 -30.5 18.5 -27.59 18.5 -24 C 18.5 -20.41 15.59 -17.5 12 -17.5 C 8.41 -17.5 5.5 -20.41 5.5 -24 C 5.5 -27.59 8.41 -30.5 12 -30.5 Z M 28 -41.5 C 32.14 -41.5 35.5 -38.14 35.5 -34 C 35.5 -29.86 32.14 -26.5 28 -26.5 C 23.86 -26.5 20.5 -29.86 20.5 -34 C 20.5 -38.14 23.86 -41.5 28 -41.5 Z M 44 -30.5 C 47.59 -30.5 50.5 -27.59 50.5 -24 C 50.5 -20.41 47.59 -17.5 44 -17.5 C 40.41 -17.5 37.5 -20.41 37.5 -24 C 37.5 -27.59 40.41 -30.5 44 -30.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hat_hjaltemossa",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#2E7D32",
+      "secondary": "#FDD835",
+      "accent": "#66BB6A"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 0 -4 L 16 -42 L 62 -26 L 48 -4 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 0 -10 L 56 -10 C 58.21 -10 60 -8.21 60 -6 L 60 -4 C 60 -1.79 58.21 0 56 0 L 0 0 C -2.21 0 -4 -1.79 -4 -4 L -4 -6 C -4 -8.21 -2.21 -10 0 -10 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "block",
+        "depth": 3,
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_armor_shirt_hjaltetunika",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#2E7D32",
+      "secondary": "#6D4C41",
+      "accent": "#FDD835"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 0 L 80 0 L 80 80 L 0 80 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 6,
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_L",
+        "z": "ARM",
+        "d": "M 0 0 L 38 0 L 38 48 L 0 48 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 28 0 L 52 0 L 40 22 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 12 0 L 24 0 L 68 72 L 56 72 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 64 L 80 64 L 80 74 L 0 74 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 4,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 32 62 L 48 62 L 48 76 L 32 76 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 5,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_legendsvardet",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#ECEFF1",
+      "secondary": "#3949AB",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 18 52 L 20 52 C 21.66 52 23 53.34 23 55 L 23 71 C 23 72.66 21.66 74 20 74 L 18 74 C 16.34 74 15 72.66 15 71 L 15 55 C 15 53.34 16.34 52 18 52 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 13 46 L 13 -22 L 19 -36 L 25 -22 L 25 46 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 2 40 L 19 46 L 36 40 L 32 54 L 19 52 L 6 54 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 41 L 24 48 L 19 53 L 14 48 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoes_supersnabba_skor",
+    "slot": "SHOES",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#E53935",
+      "secondary": "#FFFFFF",
+      "accent": "#FFD600"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M 2 60 L 38 60 C 40.76 60 43 62.24 43 65 L 43 75 C 43 77.76 40.76 80 38 80 L 2 80 C -0.76 80 -3 77.76 -3 75 L -3 65 C -3 62.24 -0.76 60 2 60 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M 10 60 L 22 60 L 22 78 L 10 78 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M -3 75 L 43 75 L 43 80 L -3 80 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M -1 66 L 6 66 L 6 73 L -1 73 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_arms_gloves_guldring",
+    "slot": "ARMS_GLOVES",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#FFD600",
+      "secondary": "#FFF9C4",
+      "accent": "#FF8F00"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 19 8 C 30.6 8 40 13.37 40 20 C 40 26.63 30.6 32 19 32 C 7.4 32 -2 26.63 -2 20 C -2 13.37 7.4 8 19 8 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 19 15 C 25.63 15 31 17.24 31 20 C 31 22.76 25.63 25 19 25 C 12.37 25 7 22.76 7 20 C 7 17.24 12.37 15 19 15 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 12 10.5 C 14.76 10.5 17 11.62 17 13 C 17 14.38 14.76 15.5 12 15.5 C 9.24 15.5 7 14.38 7 13 C 7 11.62 9.24 10.5 12 10.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_pixelhacka",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#00BCD4",
+      "secondary": "#8D6E63",
+      "accent": "#80DEEA"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 16 -12 L 22 -12 L 22 70 L 16 70 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 2 -4 L 2 -14 L 10 -22 L 28 -22 L 36 -14 L 36 -4 L 28 -4 L 28 -12 L 10 -12 L 10 -4 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 10 -20 L 28 -20 L 28 -16 L 10 -16 Z M 4 -12 L 8 -12 L 8 -6 L 4 -6 Z M 30 -12 L 34 -12 L 34 -6 L 30 -6 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_klossryggsack",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#AB47BC",
+      "secondary": "#29B6F6",
+      "accent": "#FFEE58"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 12 6 L 68 6 L 68 76 L 12 76 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 14 8 L 66 8 L 66 24 L 14 24 Z M 30 24 L 50 24 L 50 40 L 30 40 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 14 42 L 46 42 L 46 58 L 14 58 Z M 30 58 L 66 58 L 66 74 L 30 74 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_pellet_skold",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#FDD835",
+      "secondary": "#26C6DA",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 24 L 36 12 L 30 6 L 18 4 L 4 8 L -2 24 L 4 40 L 18 44 L 30 42 L 36 36 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 10 C 19.66 10 21 11.34 21 13 C 21 14.66 19.66 16 18 16 C 16.34 16 15 14.66 15 13 C 15 11.34 16.34 10 18 10 Z",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 11,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 8 22 L 10 22 C 12.21 22 14 23.79 14 26 L 14 30 C 14 32.21 12.21 34 10 34 L 8 34 C 5.79 34 4 32.21 4 30 L 4 26 C 4 23.79 5.79 22 8 22 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 30 21.5 C 31.38 21.5 32.5 22.62 32.5 24 C 32.5 25.38 31.38 26.5 30 26.5 C 28.62 26.5 27.5 25.38 27.5 24 C 27.5 22.62 28.62 21.5 30 21.5 Z M 36 21.5 C 37.38 21.5 38.5 22.62 38.5 24 C 38.5 25.38 37.38 26.5 36 26.5 C 34.62 26.5 33.5 25.38 33.5 24 C 33.5 22.62 34.62 21.5 36 21.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_armor_shirt_pixelinkraktar_troja",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#1A237E",
+      "secondary": "#00E676",
+      "accent": "#FFEA00"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 0 L 80 0 L 80 80 L 0 80 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 6,
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_L",
+        "z": "ARM",
+        "d": "M 0 0 L 38 0 L 38 48 L 0 48 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 22 16 L 28 16 L 28 22 L 22 22 Z M 52 16 L 58 16 L 58 22 L 52 22 Z M 18 22 L 62 22 L 62 40 L 18 40 Z M 12 28 L 18 28 L 18 44 L 12 44 Z M 62 28 L 68 28 L 68 44 L 62 44 Z M 22 40 L 30 40 L 30 50 L 22 50 Z M 50 40 L 58 40 L 58 50 L 50 50 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 26 26 L 32 26 L 32 32 L 26 32 Z M 48 26 L 54 26 L 54 32 L 48 32 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 3,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 38 56 L 42 56 L 42 66 L 38 66 Z M 14 9 L 14.85 11.15 L 17 12 L 14.85 12.85 L 14 15 L 13.15 12.85 L 11 12 L 13.15 11.15 Z M 66 11 L 66.85 13.15 L 69 14 L 66.85 14.85 L 66 17 L 65.15 14.85 L 63 14 L 65.15 13.15 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 4,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_fickkonsol",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#CFD8DC",
+      "secondary": "#8BC34A",
+      "accent": "#C2185B"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 4 2 L 32 2 C 34.21 2 36 3.79 36 6 L 36 46 C 36 48.21 34.21 50 32 50 L 4 50 C 1.79 50 0 48.21 0 46 L 0 6 C 0 3.79 1.79 2 4 2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 5 7 L 31 7 L 31 25 L 5 25 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 6 33 L 16 33 L 16 37 L 6 37 Z M 9 30 L 13 30 L 13 40 L 9 40 Z",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 12,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 28 30 C 29.66 30 31 31.34 31 33 C 31 34.66 29.66 36 28 36 C 26.34 36 25 34.66 25 33 C 25 31.34 26.34 30 28 30 Z M 22 34 C 23.66 34 25 35.34 25 37 C 25 38.66 23.66 40 22 40 C 20.34 40 19 38.66 19 37 C 19 35.34 20.34 34 22 34 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_fangstkula",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#E53935",
+      "secondary": "#FFFFFF",
+      "accent": "#212121"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 5 C 28.49 5 37 13.51 37 24 C 37 34.49 28.49 43 18 43 C 7.51 43 -1 34.49 -1 24 C -1 13.51 7.51 5 18 5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M -1 24 L 3 10 L 18 5 L 33 10 L 37 24 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M -1 21 L 37 21 L 37 27 L -1 27 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 18 C 21.31 18 24 20.69 24 24 C 24 27.31 21.31 30 18 30 C 14.69 30 12 27.31 12 24 C 12 20.69 14.69 18 18 18 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 13,
+        "shading": "flat",
+        "stroke": {
+          "role": "accent",
+          "width": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hat_pixelsolglasogon",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#212121",
+      "secondary": "#FFFFFF",
+      "accent": "#757575"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 0 14 L 56 14 L 56 18 L 0 18 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 4 18 L 24 18 L 24 26 L 4 26 Z M 8 26 L 20 26 L 20 30 L 8 30 Z M 32 18 L 52 18 L 52 26 L 32 26 Z M 36 26 L 48 26 L 48 30 L 36 30 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 8 19 L 11 19 L 11 24 L 8 24 Z M 13 19 L 16 19 L 16 24 L 13 24 Z M 36 19 L 39 19 L 39 24 L 36 24 Z M 41 19 L 44 19 L 44 24 L 41 24 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_superstjarna",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#FFD600",
+      "secondary": "#212121",
+      "accent": "#FFF59D"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 2 L 23 14 L 36 15 L 26 24 L 29 38 L 18 30 L 7 38 L 10 24 L 0 15 L 13 14 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 13 17 L 16 17 L 16 24 L 13 24 Z M 20 17 L 23 17 L 23 24 L 20 24 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 14 17.5 C 14.55 17.5 15 17.95 15 18.5 C 15 19.05 14.55 19.5 14 19.5 C 13.45 19.5 13 19.05 13 18.5 C 13 17.95 13.45 17.5 14 17.5 Z M 21 17.5 C 21.55 17.5 22 17.95 22 18.5 C 22 19.05 21.55 19.5 21 19.5 C 20.45 19.5 20 19.05 20 18.5 C 20 17.95 20.45 17.5 21 17.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_pants_rormokarhangslen",
+    "slot": "PANTS",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#1565C0",
+      "secondary": "#FFD600",
+      "accent": "#0D47A1"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 0 0 L 40 0 L 40 62 L 0 62 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 6 -16 L 18 -16 L 18 6 L 6 6 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 12 -0.5 C 14.49 -0.5 16.5 1.51 16.5 4 C 16.5 6.49 14.49 8.5 12 8.5 C 9.51 8.5 7.5 6.49 7.5 4 C 7.5 1.51 9.51 -0.5 12 -0.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_dinosaurieagg",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#43A047",
+      "accent": "#A5D6A7"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 3 C 26.84 3 34 12.4 34 24 C 34 35.6 26.84 45 18 45 C 9.16 45 2 35.6 2 24 C 2 12.4 9.16 3 18 3 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 12 8.5 C 14.49 8.5 16.5 10.51 16.5 13 C 16.5 15.49 14.49 17.5 12 17.5 C 9.51 17.5 7.5 15.49 7.5 13 C 7.5 10.51 9.51 8.5 12 8.5 Z M 24 12 C 26.76 12 29 14.24 29 17 C 29 19.76 26.76 22 24 22 C 21.24 22 19 19.76 19 17 C 19 14.24 21.24 12 24 12 Z M 13 23.5 C 16.04 23.5 18.5 25.96 18.5 29 C 18.5 32.04 16.04 34.5 13 34.5 C 9.96 34.5 7.5 32.04 7.5 29 C 7.5 25.96 9.96 23.5 13 23.5 Z M 25 28 C 27.21 28 29 29.79 29 32 C 29 34.21 27.21 36 25 36 C 22.79 36 21 34.21 21 32 C 21 29.79 22.79 28 25 28 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_spokdammsugare",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#D32F2F",
+      "secondary": "#90A4AE",
+      "accent": "#00E676"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 26 8 L 54 8 C 60.63 8 66 13.37 66 20 L 66 62 C 66 68.63 60.63 74 54 74 L 26 74 C 19.37 74 14 68.63 14 62 L 14 20 C 14 13.37 19.37 8 26 8 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 14 24 L 66 24 L 66 32 L 14 32 Z M 14 54 L 66 54 L 66 62 L 14 62 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 40 34 C 44.42 34 48 37.58 48 42 C 48 46.42 44.42 50 40 50 C 35.58 50 32 46.42 32 42 C 32 37.58 35.58 34 40 34 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 66 18 L 96 10 L 104 48 L 90 52 L 84 24 L 66 28 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hat_grona_diamanten",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#43A047",
+      "secondary": "#A5D6A7",
+      "accent": "#1B5E20"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -56 L 42 -34 L 28 -12 L 14 -34 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -56 L 28 -34 L 14 -34 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -12 L 42 -34 L 28 -34 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hat_groddmossa",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#66BB6A",
+      "secondary": "#FFFFFF",
+      "accent": "#FDD835"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -22 C 41.26 -22 52 -17.52 52 -12 C 52 -6.48 41.26 -2 28 -2 C 14.74 -2 4 -6.48 4 -12 C 4 -17.52 14.74 -22 28 -22 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 26 -46 L 30 -46 L 30 -12 L 26 -12 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 16 -39 C 21.52 -39 26 -36.76 26 -34 C 26 -31.24 21.52 -29 16 -29 C 10.48 -29 6 -31.24 6 -34 C 6 -36.76 10.48 -39 16 -39 Z M 40 -39 C 45.52 -39 50 -36.76 50 -34 C 50 -31.24 45.52 -29 40 -29 C 34.48 -29 30 -31.24 30 -34 C 30 -36.76 34.48 -39 40 -39 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -57 C 31.87 -57 35 -53.87 35 -50 C 35 -46.13 31.87 -43 28 -43 C 24.13 -43 21 -46.13 21 -50 C 21 -53.87 24.13 -57 28 -57 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 4,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -53.5 C 29.93 -53.5 31.5 -51.93 31.5 -50 C 31.5 -48.07 29.93 -46.5 28 -46.5 C 26.07 -46.5 24.5 -48.07 24.5 -50 C 24.5 -51.93 26.07 -53.5 28 -53.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 5,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hat_lovhatt",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#4CAF50",
+      "secondary": "#2E7D32",
+      "accent": "#81C784"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 10 -8 L 8 -26 L 22 -38 L 36 -38 L 32 -28 L 44 -30 L 48 -16 L 34 -6 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 12 -8 L 38 -28 M 22 -16 L 18 -28 M 28 -20 L 36 -16",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_trekraftsskold",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#1E3A8A",
+      "secondary": "#FFD600",
+      "accent": "#CFD8DC"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M -2 4 L 38 4 L 36 32 L 18 50 L 0 32 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 2 8 L 34 8 L 32 30 L 18 45 L 4 30 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 11 L 24 21 L 12 21 Z M 12 21 L 18 31 L 6 31 Z M 24 21 L 30 31 L 18 31 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_arg_kyckling",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#E53935",
+      "accent": "#FFA000"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 11 C 26.84 11 34 17.72 34 26 C 34 34.28 26.84 41 18 41 C 9.16 41 2 34.28 2 26 C 2 17.72 9.16 11 18 11 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 12 12 L 14 3 L 18 10 L 22 3 L 24 12 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 14 24 L 22 24 L 18 31 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 10 17 L 16 20 M 26 17 L 20 20",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 13,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_gummikyckling_med_trissa",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#FFEE58",
+      "secondary": "#90A4AE",
+      "accent": "#FF7043"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 15 36 L 23 36 L 23 68 L 15 68 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 -14 C 25.08 -14 30 -3.26 30 10 C 30 23.26 25.08 34 19 34 C 12.92 34 8 23.26 8 10 C 8 -3.26 12.92 -14 19 -14 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 3 C 23.97 3 28 7.03 28 12 C 28 16.97 23.97 21 19 21 C 14.03 21 10 16.97 10 12 C 10 7.03 14.03 3 19 3 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 9 C 20.66 9 22 10.34 22 12 C 22 13.66 20.66 15 19 15 C 17.34 15 16 13.66 16 12 C 16 10.34 17.34 9 19 9 Z",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 13,
+        "shading": "flat"
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 15 -14 L 19 -24 L 23 -14 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 14,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_fruktlada",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#A1662F",
+      "secondary": "#6D4C41",
+      "accent": "#FFD600"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 12 10 L 68 10 L 68 66 L 12 66 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 12 10 L 68 10 L 68 18 L 12 18 Z M 12 58 L 68 58 L 68 66 L 12 66 Z M 12 10 L 20 10 L 20 66 L 12 66 Z M 60 10 L 68 10 L 68 66 L 60 66 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 34 24 L 46 24 L 46 38 L 34 38 Z M 36 44 L 44 44 L 44 52 L 36 52 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_armor_shirt_tunnan",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#8D6E63",
+      "secondary": "#455A64",
+      "accent": "#D7CCC8"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 12 2 L 68 2 C 76.84 2 84 9.16 84 18 L 84 62 C 84 70.84 76.84 78 68 78 L 12 78 C 3.16 78 -4 70.84 -4 62 L -4 18 C -4 9.16 3.16 2 12 2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 6,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M -4 14 L 84 14 L 84 23 L -4 23 Z M -4 56 L 84 56 L 84 65 L -4 65 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 20 4 L 20 76 M 40 4 L 40 76 M 60 4 L 60 76",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 14 -2 L 22 -2 L 22 14 L 14 14 Z M 58 -2 L 66 -2 L 66 14 L 58 14 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hat_kampandebindel",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#D32F2F",
+      "secondary": "#B71C1C",
+      "accent": "#FFCDD2"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M -1 -4 L 57 -4 C 58.66 -4 60 -2.66 60 -1 L 60 3 C 60 4.66 58.66 6 57 6 L -1 6 C -2.66 6 -4 4.66 -4 3 L -4 -1 C -4 -2.66 -2.66 -4 -1 -4 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 3,
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 56 -2 L 80 -14 L 82 -3 L 58 4 Z M 56 2 L 82 10 L 76 20 L 54 6 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 56 -4 C 58.76 -4 61 -1.76 61 1 C 61 3.76 58.76 6 56 6 C 53.24 6 51 3.76 51 1 C 51 -1.76 53.24 -4 56 -4 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_arms_gloves_armkanon",
+    "slot": "ARMS_GLOVES",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#1E88E5",
+      "secondary": "#0D47A1",
+      "accent": "#FFEE58"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 8 2 L 30 2 C 36.63 2 42 7.37 42 14 L 42 26 C 42 32.63 36.63 38 30 38 L 8 38 C 1.37 38 -4 32.63 -4 26 L -4 14 C -4 7.37 1.37 2 8 2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 4 14 L 34 14 L 34 22 L 4 22 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "mirror": "x"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 19 32 C 25.63 32 31 33.79 31 36 C 31 38.21 25.63 40 19 40 C 12.37 40 7 38.21 7 36 C 7 33.79 12.37 32 19 32 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_arms_gloves_svavande_handskar",
+    "slot": "ARMS_GLOVES",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#FFD600",
+      "accent": "#E0E0E0"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 19 0.5 C 26.73 0.5 33 2.07 33 4 C 33 5.93 26.73 7.5 19 7.5 C 11.27 7.5 5 5.93 5 4 C 5 2.07 11.27 0.5 19 0.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 8 12 L 30 12 C 35.52 12 40 16.48 40 22 L 40 30 C 40 35.52 35.52 40 30 40 L 8 40 C 2.48 40 -2 35.52 -2 30 L -2 22 C -2 16.48 2.48 12 8 12 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 12 18 L 12 32 M 26 18 L 26 32",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "accent",
+          "width": 2
+        },
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_rund_bomb",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#263238",
+      "secondary": "#FF6D00",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 9 C 27.39 9 35 16.61 35 26 C 35 35.39 27.39 43 18 43 C 8.61 43 1 35.39 1 26 C 1 16.61 8.61 9 18 9 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 13 6 L 23 6 L 23 11 L 13 11 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 -8 L 19.7 -3.7 L 24 -2 L 19.7 -0.3 L 18 4 L 16.3 -0.3 L 12 -2 L 16.3 -3.7 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 12 22 L 15.5 22 L 15.5 30 L 12 30 Z M 20.5 22 L 24 22 L 24 30 L 20.5 30 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_pixelsvard_av_diamant",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#26C6DA",
+      "secondary": "#00838F",
+      "accent": "#8D6E63"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 15 50 L 23 50 L 23 72 L 15 72 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 13 44 L 13 -24 L 16 -24 L 16 -30 L 22 -30 L 22 -24 L 25 -24 L 25 44 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 2.5
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 5 42 L 33 42 L 33 50 L 5 50 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 13 70 L 25 70 L 25 78 L 13 78 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 13,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_armor_shirt_gron_smygar_troja",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#43A047",
+      "secondary": "#1B5E20",
+      "accent": "#81C784"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 0 L 80 0 L 80 80 L 0 80 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 6,
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_L",
+        "z": "ARM",
+        "d": "M 0 0 L 38 0 L 38 48 L 0 48 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 6 8 L 18 8 L 18 20 L 6 20 Z M 62 12 L 74 12 L 74 24 L 62 24 Z M 8 56 L 22 56 L 22 70 L 8 70 Z M 58 58 L 72 58 L 72 72 L 58 72 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 18 18 L 32 18 L 32 32 L 18 32 Z M 48 18 L 62 18 L 62 32 L 48 32 Z M 32 32 L 48 32 L 48 52 L 32 52 Z M 24 44 L 32 44 L 32 62 L 24 62 Z M 48 44 L 56 44 L 56 62 L 48 62 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_foljeslagarkub",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#B0BEC5",
+      "secondary": "#F48FB1",
+      "accent": "#ECEFF1"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 4 6 L 32 6 C 34.21 6 36 7.79 36 10 L 36 38 C 36 40.21 34.21 42 32 42 L 4 42 C 1.79 42 0 40.21 0 38 L 0 10 C 0 7.79 1.79 6 4 6 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 0 6 L 10 6 L 10 16 L 0 16 Z M 26 6 L 36 6 L 36 16 L 26 16 Z M 0 32 L 10 32 L 10 42 L 0 42 Z M 26 32 L 36 32 L 36 42 L 26 42 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 15 C 22.97 15 27 19.03 27 24 C 27 28.97 22.97 33 18 33 C 13.03 33 9 28.97 9 24 C 9 19.03 13.03 15 18 15 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 29 L 12 23 L 15 19 L 18 22 L 21 19 L 24 23 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_rymdbesattningsryggsack",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#E53935",
+      "secondary": "#80DEEA",
+      "accent": "#B71C1C"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 30 10 L 50 10 C 58.84 10 66 17.16 66 26 L 66 56 C 66 64.84 58.84 72 50 72 L 30 72 C 21.16 72 14 64.84 14 56 L 14 26 C 14 17.16 21.16 10 30 10 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 31 20 L 49 20 C 53.97 20 58 24.03 58 29 L 58 29 C 58 33.97 53.97 38 49 38 L 31 38 C 26.03 38 22 33.97 22 29 L 22 29 C 22 24.03 26.03 20 31 20 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 29 23 L 39 23 C 40.66 23 42 24.34 42 26 L 42 26 C 42 27.66 40.66 29 39 29 L 29 29 C 27.34 29 26 27.66 26 26 L 26 26 C 26 24.34 27.34 23 29 23 Z",
+        "fill": {
+          "role": "accent",
+          "shade": 0.5
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_slangbella",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#8D6E63",
+      "secondary": "#E53935",
+      "accent": "#FFD600"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 15 68 L 15 22 L 3 -2 L 10 -6 L 19 14 L 28 -6 L 35 -2 L 23 22 L 23 68 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 6 -4 L 19 -8 M 32 -4 L 19 -8",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 2.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 -19 C 23.97 -19 28 -14.97 28 -10 C 28 -5.03 23.97 -1 19 -1 C 14.03 -1 10 -5.03 10 -10 C 10 -14.97 14.03 -19 19 -19 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 16 -10 L 22 -10 L 19 -5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_ljuspistol",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#FF5722",
+      "secondary": "#B0BEC5",
+      "accent": "#CFD8DC"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 17 42 L 23 42 C 24.66 42 26 43.34 26 45 L 26 65 C 26 66.66 24.66 68 23 68 L 17 68 C 15.34 68 14 66.66 14 65 L 14 45 C 14 43.34 15.34 42 17 42 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 12 44 L 12 -24 L 24 -24 L 26 44 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 14 -8 L 24 -8 L 24 24 L 14 24 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_pants_knaskydd_med_pil",
+    "slot": "PANTS",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#5D4037",
+      "secondary": "#FFD54F",
+      "accent": "#E53935"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 0 0 L 40 0 L 40 62 L 0 62 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 10 24 L 30 24 C 33.31 24 36 26.69 36 30 L 36 34 C 36 37.31 33.31 40 30 40 L 10 40 C 6.69 40 4 37.31 4 34 L 4 30 C 4 26.69 6.69 24 10 24 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 20 32 L 48 16",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 2.5
+        }
+      },
+      {
+        "bone": "LEG_L",
+        "z": "LEGWEAR",
+        "d": "M 42 19 L 50 12 L 52 20 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_armor_shirt_solhalsnings_rustning",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#ECEFF1",
+      "secondary": "#D32F2F",
+      "accent": "#FFB300"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 0 L 80 0 L 80 80 L 0 80 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 6,
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_L",
+        "z": "ARM",
+        "d": "M 0 0 L 38 0 L 38 48 L 0 48 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 40 16 L 46.22 31.78 L 62 38 L 46.22 44.22 L 40 60 L 33.78 44.22 L 18 38 L 33.78 31.78 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 40 25 C 47.18 25 53 30.82 53 38 C 53 45.18 47.18 51 40 51 C 32.82 51 27 45.18 27 38 C 27 30.82 32.82 25 40 25 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 2
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 36 33.2 C 36.99 33.2 37.8 34.01 37.8 35 C 37.8 35.99 36.99 36.8 36 36.8 C 35.01 36.8 34.2 35.99 34.2 35 C 34.2 34.01 35.01 33.2 36 33.2 Z M 44 33.2 C 44.99 33.2 45.8 34.01 45.8 35 C 45.8 35.99 44.99 36.8 44 36.8 C 43.01 36.8 42.2 35.99 42.2 35 C 42.2 34.01 43.01 33.2 44 33.2 Z M 36 41 L 44 41 L 44 43 L 36 43 Z",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 4,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_ormmobil",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#283593",
+      "secondary": "#9CCC65",
+      "accent": "#212121"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 9 2 L 27 2 C 30.31 2 33 4.69 33 8 L 33 44 C 33 47.31 30.31 50 27 50 L 9 50 C 5.69 50 3 47.31 3 44 L 3 8 C 3 4.69 5.69 2 9 2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 7 7 L 29 7 L 29 23 L 7 23 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 9 10 L 19 10 L 19 13 L 9 13 Z M 16 10 L 19 10 L 19 19 L 16 19 Z M 23 17 L 26 17 L 26 20 L 23 20 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 8 27 L 13 27 L 13 30 L 8 30 Z M 15.5 27 L 20.5 27 L 20.5 30 L 15.5 30 Z M 23 27 L 28 27 L 28 30 L 23 30 Z M 8 33 L 13 33 L 13 36 L 8 36 Z M 15.5 33 L 20.5 33 L 20.5 36 L 15.5 36 Z M 23 33 L 28 33 L 28 36 L 23 36 Z M 8 39 L 13 39 L 13 42 L 8 42 Z M 15.5 39 L 20.5 39 L 20.5 42 L 15.5 42 Z M 23 39 L 28 39 L 28 42 L 23 42 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_fickdjur",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#EC407A",
+      "secondary": "#80DEEA",
+      "accent": "#FFEE58"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 -2 C 20.21 -2 22 -0.21 22 2 C 22 4.21 20.21 6 18 6 C 15.79 6 14 4.21 14 2 C 14 -0.21 15.79 -2 18 -2 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 9,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 6 C 26.84 6 34 14.95 34 26 C 34 37.05 26.84 46 18 46 C 9.16 46 2 37.05 2 26 C 2 14.95 9.16 6 18 6 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 8 16 L 28 16 L 28 32 L 8 32 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 14 20 L 22 20 L 22 28 L 14 28 Z",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 12,
+        "shading": "flat"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 11 35.8 C 12.22 35.8 13.2 36.78 13.2 38 C 13.2 39.22 12.22 40.2 11 40.2 C 9.78 40.2 8.8 39.22 8.8 38 C 8.8 36.78 9.78 35.8 11 35.8 Z M 18 37.8 C 19.22 37.8 20.2 38.78 20.2 40 C 20.2 41.22 19.22 42.2 18 42.2 C 16.78 42.2 15.8 41.22 15.8 40 C 15.8 38.78 16.78 37.8 18 37.8 Z M 25 35.8 C 26.22 35.8 27.2 36.78 27.2 38 C 27.2 39.22 26.22 40.2 25 40.2 C 23.78 40.2 22.8 39.22 22.8 38 C 22.8 36.78 23.78 35.8 25 35.8 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_pong_racket",
+    "slot": "HAND_RIGHT",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#212121",
+      "accent": "#CFD8DC"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 17 50 L 21 50 C 22.1 50 23 50.9 23 52 L 23 70 C 23 71.1 22.1 72 21 72 L 17 72 C 15.9 72 15 71.1 15 70 L 15 52 C 15 50.9 15.9 50 17 50 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 12 -24 L 26 -24 L 26 48 L 12 48 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 32 -6 L 41 -6 L 41 3 L 32 3 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 12,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_hat_rosa_puffboll_mossa",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#F48FB1",
+      "secondary": "#EC407A",
+      "accent": "#212121"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -42 C 44.57 -42 58 -33.05 58 -22 C 58 -10.95 44.57 -2 28 -2 C 11.43 -2 -2 -10.95 -2 -22 C -2 -33.05 11.43 -42 28 -42 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 12 -19.5 C 15.04 -19.5 17.5 -17.93 17.5 -16 C 17.5 -14.07 15.04 -12.5 12 -12.5 C 8.96 -12.5 6.5 -14.07 6.5 -16 C 6.5 -17.93 8.96 -19.5 12 -19.5 Z M 44 -19.5 C 47.04 -19.5 49.5 -17.93 49.5 -16 C 49.5 -14.07 47.04 -12.5 44 -12.5 C 40.96 -12.5 38.5 -14.07 38.5 -16 C 38.5 -17.93 40.96 -19.5 44 -19.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 22 -29 C 23.38 -29 24.5 -26.76 24.5 -24 C 24.5 -21.24 23.38 -19 22 -19 C 20.62 -19 19.5 -21.24 19.5 -24 C 19.5 -26.76 20.62 -29 22 -29 Z M 34 -29 C 35.38 -29 36.5 -26.76 36.5 -24 C 36.5 -21.24 35.38 -19 34 -19 C 32.62 -19 31.5 -21.24 31.5 -24 C 31.5 -26.76 32.62 -29 34 -29 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_lila_drakvingar",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#8E24AA",
+      "secondary": "#FFB300",
+      "accent": "#CE93D8"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 36 16 L -6 -16 L -44 -2 L -36 30 L -14 24 L -4 44 L 28 42 Z M 44 16 L 86 -16 L 124 -2 L 116 30 L 94 24 L 84 44 L 52 42 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 32 20 L -4 -8 L -32 4 L -26 24 L -10 20 L 14 34 Z M 48 20 L 84 -8 L 112 4 L 106 24 L 90 20 L 66 34 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoes_grodhoppar_skor",
+    "slot": "SHOES",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#43A047",
+      "secondary": "#FFEE58",
+      "accent": "#212121"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M 4 60 L 36 60 C 39.87 60 43 63.13 43 67 L 43 73 C 43 76.87 39.87 80 36 80 L 4 80 C 0.13 80 -3 76.87 -3 73 L -3 67 C -3 63.13 0.13 60 4 60 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        },
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M 8 53.5 C 11.04 53.5 13.5 55.96 13.5 59 C 13.5 62.04 11.04 64.5 8 64.5 C 4.96 64.5 2.5 62.04 2.5 59 C 2.5 55.96 4.96 53.5 8 53.5 Z M 32 53.5 C 35.04 53.5 37.5 55.96 37.5 59 C 37.5 62.04 35.04 64.5 32 64.5 C 28.96 64.5 26.5 62.04 26.5 59 C 26.5 55.96 28.96 53.5 32 53.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M 8 56.8 C 9.22 56.8 10.2 57.78 10.2 59 C 10.2 60.22 9.22 61.2 8 61.2 C 6.78 61.2 5.8 60.22 5.8 59 C 5.8 57.78 6.78 56.8 8 56.8 Z M 32 56.8 C 33.22 56.8 34.2 57.78 34.2 59 C 34.2 60.22 33.22 61.2 32 61.2 C 30.78 61.2 29.8 60.22 29.8 59 C 29.8 57.78 30.78 56.8 32 56.8 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M -3 75 L 43 75 L 43 80 L -3 80 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat",
+        "mirror": "x"
+      }
+    ]
+  }
+]

@@ -168,5 +168,63 @@ class BundledPackValidTest {
             assertEquals(expectedName, svStrings[item.nameKey], "$id Swedish name mismatch")
             assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
         }
+
+        // 060: Nostalgic game-reference EPIC items with custom shapes, in standard chest pool at EPIC odds.
+        val expectedNostalgicEpic = listOf(
+            "item_hat_frageblock_hatt" to "Frågeblock-hatt",
+            "item_hat_svampmossa" to "Svampmössa",
+            "item_hat_hjaltemossa" to "Hjältemössa",
+            "item_armor_shirt_hjaltetunika" to "Hjältetunika",
+            "item_hand_right_legendsvardet" to "Legendsvärdet",
+            "item_shoes_supersnabba_skor" to "Supersnabba skor",
+            "item_arms_gloves_guldring" to "Guldring",
+            "item_hand_right_pixelhacka" to "Pixelhacka",
+            "item_shoulders_back_klossryggsack" to "Klossryggsäck",
+            "item_hand_left_pellet_skold" to "Pellet-sköld",
+            "item_armor_shirt_pixelinkraktar_troja" to "Pixelinkräktar-tröja",
+            "item_hand_left_fickkonsol" to "Fickkonsol",
+            "item_hand_left_fangstkula" to "Fångstkula",
+            "item_hat_pixelsolglasogon" to "Pixelsolglasögon",
+            "item_hand_left_superstjarna" to "Superstjärna",
+            "item_pants_rormokarhangslen" to "Rörmokarhängslen",
+            "item_hand_left_dinosaurieagg" to "Dinosaurieägg",
+            "item_shoulders_back_spokdammsugare" to "Spökdammsugare",
+            "item_hat_grona_diamanten" to "Gröna-diamanten",
+            "item_hat_groddmossa" to "Groddmössa",
+            "item_hat_lovhatt" to "Lövhatt",
+            "item_hand_left_trekraftsskold" to "Trekraftssköld",
+            "item_hand_left_arg_kyckling" to "Arg kyckling",
+            "item_hand_right_gummikyckling_med_trissa" to "Gummikyckling med trissa",
+            "item_shoulders_back_fruktlada" to "Fruktlåda",
+            "item_armor_shirt_tunnan" to "Tunnan",
+            "item_hat_kampandebindel" to "Kampandebindel",
+            "item_arms_gloves_armkanon" to "Armkanon",
+            "item_arms_gloves_svavande_handskar" to "Svävande handskar",
+            "item_hand_left_rund_bomb" to "Rund bomb",
+            "item_hand_right_pixelsvard_av_diamant" to "Pixelsvärd av diamant",
+            "item_armor_shirt_gron_smygar_troja" to "Grön smygar-tröja",
+            "item_hand_left_foljeslagarkub" to "Följeslagarkub",
+            "item_shoulders_back_rymdbesattningsryggsack" to "Rymdbesättningsryggsäck",
+            "item_hand_right_slangbella" to "Slangbella",
+            "item_hand_right_ljuspistol" to "Ljuspistol",
+            "item_pants_knaskydd_med_pil" to "Knäskydd med pil",
+            "item_armor_shirt_solhalsnings_rustning" to "Solhälsnings-rustning",
+            "item_hand_left_ormmobil" to "Ormmobil",
+            "item_hand_left_fickdjur" to "Fickdjur",
+            "item_hand_right_pong_racket" to "Pong-racket",
+            "item_hat_rosa_puffboll_mossa" to "Rosa puffboll-mössa",
+            "item_shoulders_back_lila_drakvingar" to "Lila drakvingar",
+            "item_shoes_grodhoppar_skor" to "Grodhoppar-skor"
+        )
+        val epicPoolIds = active.standardPoolByRarity.getValue(Rarity.EPIC).map { it.id }.toSet()
+        for ((id, expectedName) in expectedNostalgicEpic) {
+            val item = active.itemsById[id]
+            assertTrue(item != null, "missing 060 epic item $id")
+            assertEquals(Rarity.EPIC, item.rarity, "$id should be EPIC")
+            assertEquals(ItemPool.STANDARD, item.pool, "$id should be in STANDARD pool")
+            assertTrue(id in epicPoolIds, "$id should be in standardPoolByRarity[EPIC]")
+            assertEquals(expectedName, svStrings[item.nameKey], "$id Swedish name mismatch")
+            assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
+        }
     }
 }
