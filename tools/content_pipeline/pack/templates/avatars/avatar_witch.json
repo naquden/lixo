@@ -1,7 +1,7 @@
 {
   "id": "avatar_witch",
   "nameKey": "avatar_witch.name",
-  "order": 5,
+  "order": 9,
   "humanoid": true,
   "skinHex": "#2E7D32",
   "defaultTintHex": "#A5D6A7",

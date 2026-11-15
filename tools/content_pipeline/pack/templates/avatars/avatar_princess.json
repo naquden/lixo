@@ -1,7 +1,7 @@
 {
   "id": "avatar_princess",
   "nameKey": "avatar_princess.name",
-  "order": 3,
+  "order": 5,
   "humanoid": true,
   "skinHex": "#F48FB1",
   "defaultTintHex": "#F2C29B",

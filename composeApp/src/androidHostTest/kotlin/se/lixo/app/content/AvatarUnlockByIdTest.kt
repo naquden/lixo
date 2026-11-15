@@ -73,7 +73,31 @@ class AvatarUnlockByIdTest {
     fun recordLevelCompletion_28plus3Stars_unlocksDogThenKnight() {
         val profile = baseProfile(totalStars = 28, unlockedAvatarIds = setOf("avatar_cat"))
         val outcome = complete(profile, 3)
-        assertEquals(listOf("avatar_dog", "avatar_knight"), outcome.newlyUnlockedAvatarIds)
+        assertEquals(listOf("avatar_dog", "avatar_fox", "avatar_knight"), outcome.newlyUnlockedAvatarIds)
+    }
+
+    @Test
+    fun recordLevelCompletion_unlocksDragonAt245Stars() {
+        val profile = baseProfile(totalStars = 243, unlockedAvatarIds = setOf("avatar_cat"))
+        val outcome = complete(profile, 3)
+        assertEquals(
+            listOf(
+                "avatar_dog",
+                "avatar_fox",
+                "avatar_knight",
+                "avatar_owl",
+                "avatar_princess",
+                "avatar_bear",
+                "avatar_wizard",
+                "avatar_robot",
+                "avatar_witch",
+                "avatar_unicorn",
+                "avatar_alien",
+                "avatar_dragon"
+            ),
+            outcome.newlyUnlockedAvatarIds
+        )
+        assertEquals(13, outcome.updatedProfile.unlockedAvatarIds.size)
     }
 
     @Test

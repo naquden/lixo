@@ -1,0 +1,13 @@
+{
+  "id": "avatar_unicorn",
+  "nameKey": "avatar_unicorn.name",
+  "order": 10,
+  "humanoid": false,
+  "skinHex": "#F8BBD0",
+  "defaultTintHex": "#FFFFFF",
+  "unlock": {"type": "stars", "stars": 165},
+  "bones": {"HEAD": [56, 62], "TORSO": [74, 78], "ARM": [32, 80], "LEG": [34, 92]},
+  "palette": {"primary": "#FFD54F", "secondary": "#EC407A", "accent": "#7E57C2"},
+  "pose": {"headBob": 1.2, "armSwing": 0.8, "tailWag": 1.4},
+  "extras": ["unicorn_horn_ears", "unicorn_mane", "unicorn_muzzle", "unicorn_tail", "unicorn_hooves"]
+}

@@ -73,7 +73,7 @@ class BundledCatalogRenderTest {
         val accepted = result as ValidationResult.Accepted
         assertTrue("skipped entries: ${accepted.skipped}", accepted.skipped.isEmpty())
         content = ActiveContent.from(accepted.pack)
-        assertEquals(6, content.avatarsOrdered.size)
+        assertEquals(13, content.avatarsOrdered.size)
         assertTrue("expected >= 580 items, got ${content.items.size}", content.items.size >= 580)
     }
 
