@@ -483,7 +483,28 @@ class BundledCatalogRenderTest {
             "item_hand_right_pong_racket",
             "item_hat_rosa_puffboll_mossa",
             "item_shoulders_back_lila_drakvingar",
-            "item_shoes_grodhoppar_skor"
+            "item_shoes_grodhoppar_skor",
+            // 061 meme trend items
+            "item_arms_gloves_sex_sju_handskar",
+            "item_hat_aura_gloria",
+            "item_hat_lock_in_horlurar",
+            "item_hand_right_tratrumma_klubba",
+            "item_shoes_hajsneakers",
+            "item_pants_kaffekopps_tutu",
+            "item_hand_left_brainrot_samlarkort",
+            "item_hat_kapybara_med_apelsin",
+            "item_armor_shirt_chill_hund_troja",
+            "item_shoulders_back_dansande_tvattbjorn",
+            "item_tail_studsande_dvargflodhast",
+            "item_hand_left_monsterkompis_nyckelring",
+            "item_hand_left_megatermos",
+            "item_hand_left_pistagechoklad",
+            "item_hand_right_lila_milkshake",
+            "item_shoes_gummitofflor_med_charms",
+            "item_hat_stora_ogon_solglasogon",
+            "item_hand_left_arg_fluga",
+            "item_shoulders_back_delad_skarm_ryggsack",
+            "item_hand_right_ljusa_ogon_mikrofon"
         )
     }
 }
