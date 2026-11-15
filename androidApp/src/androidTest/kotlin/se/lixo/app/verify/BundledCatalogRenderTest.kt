@@ -254,6 +254,70 @@ class BundledCatalogRenderTest {
         }
     }
 
+    /**
+     * Verifies 059/060/061: every custom-shape item added beyond the 72 generated templates and
+     * handmade starter/quest items renders equipped on every avatar in [content.avatarsOrdered].
+     */
+    @Test
+    fun everyCustomCatalogItem_rendersEquippedOnEveryAvatar() {
+        clearShots("custom_equipped_")
+        val customItems = content.items.filter { item ->
+            item.id in CUSTOM_SHAPE_ITEM_IDS
+        }
+        assertTrue("expected custom shape items in pack", customItems.isNotEmpty())
+
+        // Group items by slot and build loadouts so every custom item is equipped in at least one loadout.
+        val bySlot = customItems.groupBy { it.slot }
+        val loadoutCount = bySlot.values.maxOf { it.size }
+        val loadouts: List<Map<EquipmentSlot, String>> = (0 until loadoutCount).map { idx ->
+            bySlot.mapNotNull { (slot, list) ->
+                list.getOrNull(idx)?.id?.let { slot to it }
+            }.toMap()
+        }
+
+        val avatars = content.avatarsOrdered
+        val cases = loadouts.mapIndexed { loadoutIdx, equipped -> loadoutIdx to equipped }
+        val idx = mutableIntStateOf(0)
+        compose.mainClock.autoAdvance = false
+
+        compose.setContent {
+            LixoTheme {
+                key(idx.intValue) {
+                    val (_, equipped) = cases[idx.intValue]
+                    Column(Modifier.background(Color.White)) {
+                        avatars.chunked(4).forEach { rowAvatars ->
+                            Row {
+                                rowAvatars.forEach { avatar ->
+                                    AvatarViewport(
+                                        content,
+                                        AvatarAppearance(avatar.id, equipped = equipped),
+                                        Modifier.size(88.dp),
+                                        interactiveRotation = false
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        cases.forEachIndexed { i, (loadoutIdx, equipped) ->
+            compose.runOnUiThread { idx.intValue = i }
+            compose.mainClock.advanceTimeBy(500)
+
+            for (avatar in avatars) {
+                val expected = content.avatarName(avatar.id) + ": " +
+                    EquipmentSlot.entries.mapNotNull { slot ->
+                        equipped[slot]?.let { id -> content.itemName(content.itemsById.getValue(id)) }
+                    }.joinToString(", ")
+                compose.onNodeWithContentDescription(expected).assertExists()
+            }
+
+            shot("custom_equipped_%02d".format(loadoutIdx + 1))
+        }
+    }
+
     private fun appearanceFor(avatarId: String, style: Int) = AvatarAppearance(
         avatarId,
         equipped = EquipmentSlot.entries.associateWith { slot -> STYLE_REPRESENTATIVES.getValue(slot)[style] }
@@ -356,6 +420,25 @@ class BundledCatalogRenderTest {
                 "item_tail_kometsvans_skogsgron",
                 "item_tail_sjojungfrufena_glodande"
             )
+        )
+
+        private val CUSTOM_SHAPE_ITEM_IDS: Set<String> = setOf(
+            "item_shoulders_back_djavulsvingar",
+            "item_shoulders_back_anglavingar",
+            "item_armor_shirt_drakfjallsrustning",
+            "item_hand_right_draktand_svard",
+            "item_shoulders_back_drakvingar",
+            "item_hand_left_fenixfjader",
+            "item_shoulders_back_fenixvingar",
+            "item_hat_enhorningshorn",
+            "item_tail_enhorningssvans",
+            "item_hand_right_krakententakel_stav",
+            "item_hand_left_krakenskold",
+            "item_arms_gloves_gripklor",
+            "item_shoulders_back_gripvingar",
+            "item_hat_djavulshorn",
+            "item_tail_djavulssvans",
+            "item_hat_gloria"
         )
     }
 }

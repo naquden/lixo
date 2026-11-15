@@ -596,11 +596,17 @@ class ContentPackPipelineTests(unittest.TestCase):
         self.assertTrue(any("palette.primary invalid" in e for e in errors), errors)
 
     def test_stability_against_published_v1(self) -> None:
-        pack = json.loads(self.build_pack.build(2).decode("utf-8"))
-        published = json.loads(
+        pack = json.loads(self.build_pack.build(4).decode("utf-8"))
+        published_v1 = json.loads(
             (self.pack_dir / "published" / "pack_v1.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(self.validate_pack.stability_errors(pack, published), [])
+        self.assertEqual(
+            self.validate_pack.stability_errors(pack, published_v1, allow_star_unlock_change=True), []
+        )
+        published_v3 = json.loads(
+            (self.pack_dir / "published" / "pack_v3.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(self.validate_pack.stability_errors(pack, published_v3), [])
 
     def test_pack_ids_names_rarities_unchanged(self) -> None:
         catalog = generate_catalog(per_slot=64, seed=42)
