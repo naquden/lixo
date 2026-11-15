@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 058 ? Reading AI: "Jag har läst klart" fallback when the last paragraph is missed ? currently only triggers when stuck on the very last word (`LAST_WORD_MISSED_FALLBACK_DELAY_MS`). Show "Jag har läst klart" after X seconds of stall even if the final paragraph wasn't heard, gated by a progress percentage threshold (e.g. ≥ 80–85% of words read) so it can't be used to skip the whole story (`uppläsning ai kan ibland missa sista stycket, läst klart knappen behöver dyka upp efter x sekunder även om sista stycket är inte hört`) (feature)  
+  _Verified 2026-11-15: `LixoEnginesTest` (`lastParagraphFallback_requiresMinProgressAndDelay`, `lastParagraphFallback_creditsRemainingWordsWithoutPracticeFlags`, `lastParagraphFallback_preservesEarlierYellowWord`) + full `:composeApp:testAndroidHostTest` 473/473 green (`LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS = 0.80f`, `LAST_PARAGRAPH_FALLBACK_DELAY_MS = 6_000L`). Commit c915c08._
+
 - [x] 057 ? End-of-course `"?"` random level (all courses): after completing the final level of any course, allow starting a `"?"` node that builds a level of 10 random questions from that course (e.g. 10 random flags). Reward by result: no mistakes (3 stars) ? Epic item, 2 stars ? Rare item, otherwise ? Uncommon item (feature)  
   _Verified 2026-11-15: `CourseBonusTest` (all 8 courses generate 10-question bonus tasks, final-level unlock gating, 3??EPIC / 2??RARE / 1??UNCOMMON) and full `:composeApp:testAndroidHostTest` green; `:androidApp:installDebug` installed on `emulator-5554`. Added `CourseBonusMapTest` (instrumented run blocked by pre-existing gitignored `screenshots/DummyData` references in `androidTest`). Commits 7ab7a3b, 71b9ccf._
 
