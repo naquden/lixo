@@ -669,9 +669,8 @@ class LixoEnginesTest {
         )
         assertEquals(0, run2.netNewStarsAwarded, "Replaying maxed level must not award extra stars")
         assertEquals(3, run2.updatedProfile.totalStars)
-        assertNotNull(run2.giftOutcome)
-        assertTrue(run2.giftOutcome.isDuplicate, "Duplicate gift roll does nothing")
-        assertNull(run2.giftOutcome.newlyUnlockedItem)
+        assertNull(run2.giftOutcome, "Regular replay must not award a repetition gift chest (056)")
+        assertTrue(run2.newlyUnlockedRewards.isEmpty())
     }
 
     private fun chestFixtureItem(
@@ -1192,7 +1191,7 @@ class LixoEnginesTest {
             todayActivityBeforeRun = today,
             nowEpochMillis = 1000L
         )
-        assertNotNull(replayOutcome.giftOutcome)
+        assertNull(replayOutcome.giftOutcome)
         assertNull(replayOutcome.chestOutcome)
         assertEquals(2, replayOutcome.updatedProfile.chestsSinceRarePlus)
         assertEquals(5, replayOutcome.updatedProfile.chestsSinceEpicPlus)

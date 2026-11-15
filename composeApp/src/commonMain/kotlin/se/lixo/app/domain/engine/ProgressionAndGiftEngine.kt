@@ -370,7 +370,7 @@ class ProgressionAndGiftEngine(
         // 1c. Star-threshold item unlocks, lowest eligible first, limited to the remaining
         // progression slot(s) for this run.
         val progressionSlotsLeft = BalanceConfig.MAX_ITEMS_PER_SOURCE_PER_RUN - newlyUnlockedRewards.size
-        if (progressionSlotsLeft > 0) {
+        if (progressionSlotsLeft > 0 && (!isReplay || netNewStars > 0)) {
             content.dropRules.starUnlocks
                 .filter { it.stars in 1..newTotalStars && it.itemId !in workingUnlockedIds }
                 .mapNotNull { unlock -> content.itemsById[unlock.itemId]?.takeIf { it.pool == ItemPool.STANDARD && !it.retired }?.let { unlock.stars to it } }
@@ -424,16 +424,19 @@ class ProgressionAndGiftEngine(
         } ?: profile
 
         // 4. Extra repetition gift roll (`project.md` §2 "Extra repetition ger en present med ett föremål. Dubblett -> ingenting händer.")
-        val giftOutcome = if (isReplay && eligibleForRepetitionGift && allItems.isNotEmpty()) {
-            val outcome = rollPresentGift(
-                subject = level.subject,
-                allItems = allItems,
-                unlockedItemIds = workingUnlockedIds,
-                dropRules = rules,
-                events = events
-            )
-            outcome.newlyUnlockedItem?.let { award(it, RewardSource.GIFT) }
-            outcome
+        val giftOutcome = if (
+            isReplay &&
+            eligibleForRepetitionGift &&
+            events.presentGiftChance > 0f &&
+            events.eventPoolItemIds.isNotEmpty()
+        ) {
+            val eventPool = allItems.filter { it.id in events.eventPoolItemIds && it.id !in workingUnlockedIds }
+            if (eventPool.isNotEmpty() && random.nextFloat() < events.presentGiftChance) {
+                rollWeighted(eventPool, workingUnlockedIds, preferUnowned = false, weights = rules.rarityWeights)
+                    .also { outcome -> outcome.newlyUnlockedItem?.let { award(it, RewardSource.GIFT) } }
+            } else {
+                null
+            }
         } else {
             null
         }

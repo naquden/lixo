@@ -42,7 +42,7 @@ TUTORIAL_REWARD_ITEM_ID = "item_hat_starter_explorer"
 # Handmade items that star-unlock (the 6 handmade rows have no unlockStarRequirement field of
 # their own; everything not listed here defaults to 0, i.e. only obtainable via chests/level
 # rewards/gifts).
-HANDMADE_STAR_UNLOCKS: Dict[str, int] = {"item_hand_right_math_sword_1": 6}
+HANDMADE_STAR_UNLOCKS: Dict[str, int] = {"item_hand_right_math_sword_1": 28}
 
 # Handmade items whose `pool` is "achievement" or "setpiece" in handmade.json; maps the
 # achievement id (doc/plans/014) to the handmade reward item id.
