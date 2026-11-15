@@ -1593,9 +1593,13 @@ class LixoRepository(
                     swedishStories[swedishIdx % swedishStories.size].also { swedishIdx++ }
                 } else null
 
+                val englishSpec = if (subject == Subject.ENGLISH) {
+                    se.lixo.app.domain.content.EnglishCurriculum.specForOrder(order)
+                } else null
+
                 val titleSv = when (subject) {
                     Subject.SWEDISH -> "Bana $order: ${currentStory?.first ?: "Sagan i $biome"}"
-                    else -> "Bana $order: Glosäventyr i $biome"
+                    else -> "Bana $order: ${englishSpec?.titleSv ?: "Glosäventyr i $biome"}"
                 }
 
                 levels.add(
@@ -1604,10 +1608,10 @@ class LixoRepository(
                         courseId = courseId,
                         order = order,
                         title = titleSv,
-                        biomeNameSv = biome,
+                        biomeNameSv = englishSpec?.biomeSv ?: biome,
                         subject = subject,
-                        difficulty = difficulty,
-                        timeRequirementSeconds = 45 + (difficulty * 10),
+                        difficulty = englishSpec?.difficulty ?: difficulty,
+                        timeRequirementSeconds = englishSpec?.timeRequirementSeconds ?: (45 + (difficulty * 10)),
                         referenceWpm = refWpm,
                         taskId = taskId
                     )
@@ -1624,39 +1628,12 @@ class LixoRepository(
                             rewardItemId = rewardItemId
                         )
                     }
-                    else -> {
-                        HomeworkTask(
-                            id = taskId,
-                            levelId = levelId,
-                            type = TaskType.ENGLISH_VOCAB,
-                            subject = Subject.ENGLISH,
-                            textContent = "The cat has a big blue hat. The dog can jump high in the sun.",
-                            englishItems = listOf(
-                                EnglishGlosaItem(
-                                    id = "en_${order}_1",
-                                    englishWord = "hat",
-                                    swedishTranslation = "hatt",
-                                    simpleSentenceEn = "The cat has a blue hat.",
-                                    simpleSentenceSv = "Katten har en blå hatt."
-                                ),
-                                EnglishGlosaItem(
-                                    id = "en_${order}_2",
-                                    englishWord = "star",
-                                    swedishTranslation = "stjärna",
-                                    simpleSentenceEn = "I see a bright star.",
-                                    simpleSentenceSv = "Jag ser en klar stjärna."
-                                ),
-                                EnglishGlosaItem(
-                                    id = "en_${order}_3",
-                                    englishWord = "castle",
-                                    swedishTranslation = "slott",
-                                    simpleSentenceEn = "The knight lives in a castle.",
-                                    simpleSentenceSv = "Riddaren bor i ett slott."
-                                )
-                            ),
-                            rewardItemId = rewardItemId
-                        )
-                    }
+                    else -> se.lixo.app.domain.content.EnglishCurriculum.buildTask(
+                        order = order,
+                        levelId = levelId,
+                        taskId = taskId,
+                        rewardItemId = rewardItemId
+                    )
                 }
                 tasks[taskId] = task
             }
