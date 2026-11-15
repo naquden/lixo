@@ -311,6 +311,7 @@ object LixoStrings {
             RewardSource.GIFT -> "Present"
             RewardSource.WEEKLY_STREAK -> "Veckans streak"
             RewardSource.ACHIEVEMENT -> "Prestation"
+            RewardSource.COURSE_BONUS -> "Kursbelöning"
         }
         return if (detail.isNullOrBlank()) base else "$base: $detail"
     }
