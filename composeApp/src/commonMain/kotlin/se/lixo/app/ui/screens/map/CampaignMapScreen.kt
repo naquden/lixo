@@ -77,7 +77,9 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import se.lixo.app.domain.engine.ProgressionAndGiftEngine
+import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.model.CampaignLevel
+import se.lixo.app.domain.model.Course
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.Subject
@@ -135,9 +137,12 @@ fun CampaignMapScreen(
     onSelectLevel: (CampaignLevel) -> Unit,
     onSwitchProfileClick: () -> Unit,
     activeEvents: List<ContentEvent> = emptyList(),
-    unlockedItemIds: Set<String> = emptySet()
+    unlockedItemIds: Set<String> = emptySet(),
+    courses: List<Course> = emptyList(),
+    onSelectBonusCourse: (Course) -> Unit = {}
 ) {
     var selectedLevelForSheet by remember { mutableStateOf<CampaignLevel?>(null) }
+    var selectedBonusCourseForSheet by remember { mutableStateOf<Course?>(null) }
     var showChestInfo by remember { mutableStateOf(false) }
     var showEventSheet by remember { mutableStateOf(false) }
     val bannerEvent = activeEvents.firstOrNull { it.banner != null }
@@ -322,6 +327,7 @@ fun CampaignMapScreen(
                 WorldPage(
                     world = world,
                     levels = levels.filter { it.subject == world.subject }.sortedBy { it.order },
+                    courses = courses.filter { it.subject == world.subject },
                     progressByLevelId = progressByLevelId,
                     progressionEngine = progressionEngine,
                     profile = profile,
@@ -329,7 +335,8 @@ fun CampaignMapScreen(
                     isActivePage = pagerState.settledPage == page,
                     playPopInAnimation = !alreadyRevealed,
                     pageOffset = pageOffset,
-                    onNodeClick = { level -> selectedLevelForSheet = level }
+                    onNodeClick = { level -> selectedLevelForSheet = level },
+                    onBonusNodeClick = { course -> selectedBonusCourseForSheet = course }
                 )
             }
         }
@@ -464,6 +471,88 @@ fun CampaignMapScreen(
                 ) {
                     Text(
                         text = if (stars > 0) "SPELA IGEN" else "STARTA BANA",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White
+                    )
+                }
+            }
+        }
+
+        // End-of-course "?" random bonus level sheet (feature 057)
+        LixoBottomSheet(
+            visible = selectedBonusCourseForSheet != null,
+            onDismiss = { selectedBonusCourseForSheet = null },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            selectedBonusCourseForSheet?.let { course ->
+                val bonusId = CourseBonusCurriculum.bonusLevelId(course.id)
+                val bonusStars = progressByLevelId[bonusId]?.starsEarned ?: 0
+
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "SLUMPBANA ? ${course.title.uppercase()}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LixoColors.PurpleLip
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Slumpbana: ${course.title}",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = LixoColors.TextPrimary
+                        )
+                    }
+                    if (showSwedishTtsButtons) {
+                        TtsIconButton(
+                            textToSpeak = "Slumpbana ${course.title}. 10 slumpmässiga frågor.",
+                            ttsEngine = ttsEngine
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "${CourseBonusCurriculum.QUESTION_COUNT} slumpmässiga frågor från hela kursen.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LixoColors.TextSecondary
+                )
+                Spacer(Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "⭐⭐⭐ Inga fel → Episkt föremål",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = LixoColors.PurpleLip
+                    )
+                    Text(
+                        text = "⭐⭐ Två stjärnor → Sällsynt föremål",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LixoColors.BlueLip
+                    )
+                    Text(
+                        text = "⭐ Annars → Ovanligt föremål",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LixoColors.GreenLip
+                    )
+                }
+
+                Spacer(Modifier.height(20.dp))
+                LixoButton(
+                    onClick = {
+                        selectedBonusCourseForSheet = null
+                        onSelectBonusCourse(course)
+                    },
+                    variant = if (bonusStars > 0) LixoButtonVariant.SECONDARY else LixoButtonVariant.PRIMARY,
+                    height = 54.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "STARTA SLUMPBANA",
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White
                     )
@@ -669,10 +758,27 @@ private fun WorldSelectorCard(
  * One page of the HorizontalPager: a world's snaking path of lesson nodes.
  * Applies a subtle parallax/3D page-transition effect via [pageOffset].
  */
+private sealed interface MapPathItem {
+    val key: String
+
+    data class LevelItem(val level: CampaignLevel, val worldNumber: Int) : MapPathItem {
+        override val key: String get() = level.id
+    }
+
+    data class BonusItem(
+        val course: Course,
+        val bonusLevelId: String,
+        val isUnlocked: Boolean
+    ) : MapPathItem {
+        override val key: String get() = bonusLevelId
+    }
+}
+
 @Composable
 private fun WorldPage(
     world: SubjectWorld,
     levels: List<CampaignLevel>,
+    courses: List<Course>,
     progressByLevelId: Map<String, LevelProgress>,
     progressionEngine: ProgressionAndGiftEngine,
     profile: ChildProfile,
@@ -680,7 +786,8 @@ private fun WorldPage(
     isActivePage: Boolean,
     playPopInAnimation: Boolean,
     pageOffset: Float,
-    onNodeClick: (CampaignLevel) -> Unit
+    onNodeClick: (CampaignLevel) -> Unit,
+    onBonusNodeClick: (Course) -> Unit
 ) {
     val currentLevel = remember(levels, progressByLevelId) {
         progressionEngine.currentLevelForSubject(
@@ -689,14 +796,38 @@ private fun WorldPage(
             progressByLevelId = progressByLevelId
         )
     }
-    val targetIndex = mapScrollTargetIndex(levels, currentLevel?.id)
+    val pathItems = remember(levels, courses, progressByLevelId) {
+        val finalLevelIdByCourse = courses.mapNotNull { c ->
+            CourseBonusCurriculum.finalLevelForCourse(c.id, levels)?.let { it.id to c }
+        }.toMap()
+        buildList {
+            levels.forEachIndexed { idx, level ->
+                add(MapPathItem.LevelItem(level = level, worldNumber = idx + 1))
+                val endingCourse = finalLevelIdByCourse[level.id]
+                if (endingCourse != null) {
+                    val isUnlocked = (progressByLevelId[level.id]?.starsEarned ?: 0) >= 1
+                    add(
+                        MapPathItem.BonusItem(
+                            course = endingCourse,
+                            bonusLevelId = CourseBonusCurriculum.bonusLevelId(endingCourse.id),
+                            isUnlocked = isUnlocked
+                        )
+                    )
+                }
+            }
+        }
+    }
+    val targetIndex = remember(pathItems, currentLevel?.id) {
+        pathItems.indexOfFirst { it is MapPathItem.LevelItem && it.level.id == currentLevel?.id }
+            .coerceAtLeast(0)
+    }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (targetIndex - 1).coerceAtLeast(0))
 
     // Auto-scroll to the next available level whenever this page becomes active (first open,
     // world switch, or returning from a level with new progress). Keyed only on isActivePage
     // and the target id so a manual scroll never snaps back (doc/plans/046).
     LaunchedEffect(isActivePage, currentLevel?.id) {
-        if (!isActivePage || levels.isEmpty()) return@LaunchedEffect
+        if (!isActivePage || pathItems.isEmpty()) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.viewportSize.height }.first { it > 0 }
         val info = listState.layoutInfo
         val viewport = info.viewportSize.height
@@ -719,24 +850,11 @@ private fun WorldPage(
         contentPadding = PaddingValues(top = 16.dp, bottom = 40.dp, start = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        itemsIndexed(levels, key = { _, level -> level.id }) { localIndex, level ->
-            val isUnlocked = progressionEngine.isLevelUnlocked(
-                levelOrder = level.order,
-                progressByLevelId = progressByLevelId,
-                levels = levels
-            )
-            val progress = progressByLevelId[level.id]
-            val stars = progress?.starsEarned ?: 0
-            val isCurrentActiveNode = level.id == currentLevel?.id
-
-            // Gentle sine wave offset (max +/- 56dp), numbered locally within this world's path.
+        itemsIndexed(pathItems, key = { _, item -> item.key }) { localIndex, item ->
             val waveOffsetDp = (sin(localIndex * 0.7) * 56.0).toInt().dp
 
-            // Decide once, at first composition of this node, whether it should stagger-pop-in.
-            // Keying only on level.id (not on playPopInAnimation) stops the effect from restarting
-            // and snapping all nodes to full scale when the world "settles" mid-animation.
-            val shouldStagger = remember(level.id) { playPopInAnimation }
-            val popInScale = remember(level.id) { mutableStateOf(if (shouldStagger) 0f else 1f) }
+            val shouldStagger = remember(item.key) { playPopInAnimation }
+            val popInScale = remember(item.key) { mutableStateOf(if (shouldStagger) 0f else 1f) }
             val animatedPopInScale by animateFloatAsState(
                 targetValue = popInScale.value,
                 animationSpec = spring(
@@ -745,7 +863,7 @@ private fun WorldPage(
                 ),
                 label = "lixo_node_pop_in"
             )
-            LaunchedEffect(level.id) {
+            LaunchedEffect(item.key) {
                 if (shouldStagger) {
                     val firstVisible = listState.firstVisibleItemIndex
                     delay(((localIndex - firstVisible).coerceAtLeast(0) * 35L).coerceAtMost(900L))
@@ -755,84 +873,243 @@ private fun WorldPage(
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(x = waveOffsetDp)
-                    .graphicsLayer {
-                        scaleX = animatedPopInScale
-                        scaleY = animatedPopInScale
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                // Current level mascot placed beside the active node
-                if (isCurrentActiveNode && isActivePage) {
+            when (item) {
+                is MapPathItem.LevelItem -> {
+                    val level = item.level
+                    val isUnlocked = progressionEngine.isLevelUnlocked(
+                        levelOrder = level.order,
+                        progressByLevelId = progressByLevelId,
+                        levels = levels
+                    )
+                    val progress = progressByLevelId[level.id]
+                    val stars = progress?.starsEarned ?: 0
+                    val isCurrentActiveNode = level.id == currentLevel?.id
+
                     Box(
                         modifier = Modifier
-                            .align(if (waveOffsetDp >= 0.dp) Alignment.CenterStart else Alignment.CenterEnd)
-                            .padding(horizontal = 8.dp)
+                            .fillMaxWidth()
+                            .offset(x = waveOffsetDp)
+                            .graphicsLayer {
+                                scaleX = animatedPopInScale
+                                scaleY = animatedPopInScale
+                            },
+                        contentAlignment = Alignment.Center
                     ) {
-                        AvatarViewport(
-                            content = content,
-                            appearance = profile.appearance,
-                            modifier = Modifier.size(90.dp),
-                            interactiveRotation = false
-                        )
-                    }
-                }
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // "START" Speech Bubble above active node
-                    if (isCurrentActiveNode) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(LixoColors.Surface)
-                                .border(2.dp, world.faceColor, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "START",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = world.lipColor
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
-                    }
-
-                    // 3D Circular Level Node
-                    CampaignLevelNode(
-                        level = level,
-                        world = world,
-                        number = localIndex + 1,
-                        isUnlocked = isUnlocked,
-                        isCurrent = isCurrentActiveNode,
-                        stars = stars,
-                        onClick = {
-                            if (isUnlocked) {
-                                onNodeClick(level)
-                            }
-                        }
-                    )
-
-                    // Stars under completed node
-                    if (isUnlocked && stars > 0) {
-                        Spacer(Modifier.height(6.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            for (i in 1..3) {
-                                LixoIcon(
-                                    icon = LixoIcons.Star,
-                                    tint = if (i <= stars) LixoColors.Gold else LixoColors.BorderDarker,
-                                    size = 14.dp,
-                                    modifier = Modifier.padding(horizontal = 1.dp)
+                        if (isCurrentActiveNode && isActivePage) {
+                            Box(
+                                modifier = Modifier
+                                    .align(if (waveOffsetDp >= 0.dp) Alignment.CenterStart else Alignment.CenterEnd)
+                                    .padding(horizontal = 8.dp)
+                            ) {
+                                AvatarViewport(
+                                    content = content,
+                                    appearance = profile.appearance,
+                                    modifier = Modifier.size(90.dp),
+                                    interactiveRotation = false
                                 )
                             }
                         }
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (isCurrentActiveNode) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(LixoColors.Surface)
+                                        .border(2.dp, world.faceColor, RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = "START",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = world.lipColor
+                                    )
+                                }
+                                Spacer(Modifier.height(6.dp))
+                            }
+
+                            CampaignLevelNode(
+                                level = level,
+                                world = world,
+                                number = item.worldNumber,
+                                isUnlocked = isUnlocked,
+                                isCurrent = isCurrentActiveNode,
+                                stars = stars,
+                                onClick = {
+                                    if (isUnlocked) {
+                                        onNodeClick(level)
+                                    }
+                                }
+                            )
+
+                            if (isUnlocked && stars > 0) {
+                                Spacer(Modifier.height(6.dp))
+                                Row(
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    for (i in 1..3) {
+                                        LixoIcon(
+                                            icon = LixoIcons.Star,
+                                            tint = if (i <= stars) LixoColors.Gold else LixoColors.BorderDarker,
+                                            size = 14.dp,
+                                            modifier = Modifier.padding(horizontal = 1.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
+                }
+
+                is MapPathItem.BonusItem -> {
+                    val stars = progressByLevelId[item.bonusLevelId]?.starsEarned ?: 0
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(x = waveOffsetDp)
+                            .graphicsLayer {
+                                scaleX = animatedPopInScale
+                                scaleY = animatedPopInScale
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CampaignBonusNode(
+                                course = item.course,
+                                bonusLevelId = item.bonusLevelId,
+                                isUnlocked = item.isUnlocked,
+                                stars = stars,
+                                onClick = {
+                                    if (item.isUnlocked) {
+                                        onBonusNodeClick(item.course)
+                                    }
+                                }
+                            )
+                            if (item.isUnlocked && stars > 0) {
+                                Spacer(Modifier.height(6.dp))
+                                Row(
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    for (i in 1..3) {
+                                        LixoIcon(
+                                            icon = LixoIcons.Star,
+                                            tint = if (i <= stars) LixoColors.Gold else LixoColors.BorderDarker,
+                                            size = 14.dp,
+                                            modifier = Modifier.padding(horizontal = 1.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CampaignBonusNode(
+    course: Course,
+    bonusLevelId: String,
+    isUnlocked: Boolean,
+    stars: Int,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressOffset = if (isPressed && isUnlocked) 4.dp else 0.dp
+    val (faceColor, lipColor) = when {
+        !isUnlocked -> LixoColors.LockedFace to LixoColors.LockedLip
+        stars == 3 -> LixoColors.Gold to LixoColors.GoldLip
+        else -> LixoColors.Purple to LixoColors.PurpleLip
+    }
+
+    Box(
+        modifier = Modifier
+            .size(72.dp)
+            .testTag(MAP_LEVEL_NODE_TAG_PREFIX + bonusLevelId)
+            .clearAndSetSemantics {
+                contentDescription = if (isUnlocked) {
+                    "Slumpbana ${course.title}"
+                } else {
+                    "Slumpbana ${course.title}, ${LixoStrings.MAP_LEVEL_NODE_LOCKED_SUFFIX}"
+                }
+                if (isUnlocked) {
+                    onClick(label = null) { onClick.invoke(); true }
+                } else {
+                    disabled()
+                }
+            }
+            .clip(CircleShape)
+            .background(lipColor)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = isUnlocked,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .offset(y = pressOffset)
+                .padding(bottom = 5.dp)
+                .clip(CircleShape)
+                .background(faceColor),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!isUnlocked) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    LixoIcon(icon = LixoIcons.Lock, tint = LixoColors.TextDisabled, size = 24.dp)
+                    Text(
+                        text = "?",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = LixoColors.TextDisabled,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            } else {
+                val extrusionColor = lerp(lipColor, Color.Black, 0.25f)
+                val base = TextStyle(
+                    fontSize = 32.sp,
+                    lineHeight = 32.sp,
+                    fontWeight = FontWeight.Black,
+                    textAlign = TextAlign.Center
+                )
+                Box(contentAlignment = Alignment.Center) {
+                    for (dy in listOf(3.dp, 2.dp, 1.dp)) {
+                        Text(
+                            text = "?",
+                            style = base,
+                            color = extrusionColor,
+                            softWrap = false,
+                            maxLines = 1,
+                            modifier = Modifier.offset(y = dy)
+                        )
+                    }
+                    Text(
+                        text = "?",
+                        style = base.copy(
+                            shadow = Shadow(
+                                color = Color.Black.copy(alpha = 0.2f),
+                                offset = Offset(0f, 1f),
+                                blurRadius = 2f
+                            )
+                        ),
+                        color = Color.White,
+                        softWrap = false,
+                        maxLines = 1
+                    )
                 }
             }
         }

@@ -52,6 +52,7 @@ import se.lixo.app.data.local.encodeProfileBackup
 import se.lixo.app.data.remote.FirebaseSyncService
 import se.lixo.app.data.repository.ContentRepository
 import se.lixo.app.data.repository.LixoRepository
+import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.engine.AchievementEngine
 import se.lixo.app.domain.engine.EventEngine
 import se.lixo.app.domain.engine.ForcedAlignmentEngine
@@ -152,6 +153,7 @@ fun LixoApp(
 
     val profiles by repository.profiles.collectAsState()
     val activeProfileId by repository.activeProfileId.collectAsState()
+    val courses by repository.courses.collectAsState()
     val levels by repository.levels.collectAsState()
     val tasksById by repository.tasksById.collectAsState()
     val content by repository.content.active.collectAsState()
@@ -219,6 +221,7 @@ fun LixoApp(
         mutableStateOf(LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL)
     }
     var activeGameplayLevel by remember { mutableStateOf<CampaignLevel?>(null) }
+    var activeBonusSession by remember { mutableStateOf<Pair<CampaignLevel, se.lixo.app.domain.model.HomeworkTask>?>(null) }
     var autoStartTutorialForProfileId by remember { mutableStateOf<String?>(null) }
 
     // doc/plans/030 §7: the Google code scanner, injected into AvatarMapScreen as a plain
@@ -262,10 +265,14 @@ fun LixoApp(
     // System back: close level -> back to map -> back to profile selection -> (system exits).
     PlatformBackHandler(
         enabled = activeGameplayLevel != null ||
+            activeBonusSession != null ||
             currentDestination != LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
     ) {
         when {
-            activeGameplayLevel != null -> activeGameplayLevel = null
+            activeGameplayLevel != null || activeBonusSession != null -> {
+                activeGameplayLevel = null
+                activeBonusSession = null
+            }
             currentDestination == LixoMainDestination.MAP_HOME ->
                 currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
             currentDestination == LixoMainDestination.WARDROBE ->
@@ -289,8 +296,8 @@ fun LixoApp(
                 .background(LixoColors.SkyBackgroundBottom)
                 .safeDrawingPadding()
         ) {
-            val playingLevel = activeGameplayLevel
-            val playingTask = playingLevel?.let { tasksById[it.taskId] }
+            val playingLevel = activeBonusSession?.first ?: activeGameplayLevel
+            val playingTask = activeBonusSession?.second ?: playingLevel?.let { tasksById[it.taskId] }
 
             if (!profilesLoaded) {
                 // Profiles are still loading from Room: show just the sky background (no white
@@ -372,7 +379,7 @@ fun LixoApp(
                         },
                         onEquipItem = { item -> repository.equipItemOnActiveProfile(item.slot, item.id) },
                         onSelectAvatar = { repository.selectAvatarOnActiveProfile(it) },
-                        onCloseToMap = { activeGameplayLevel = null },
+                        onCloseToMap = { activeGameplayLevel = null; activeBonusSession = null },
                         content = runContent
                     )
                 } else {
@@ -397,7 +404,14 @@ fun LixoApp(
                                 profile = activeProfile,
                                 level = playingLevel,
                                 previousProgress = prevProgress,
-                                earnedStarsThisRun = scoreResult.starsEarned,
+                                earnedStarsThisRun = if (CourseBonusCurriculum.isBonusLevelId(playingLevel.id)) {
+                                    CourseBonusCurriculum.effectiveStarsForBonusRun(
+                                        starsEarnedFromEngine = scoreResult.starsEarned,
+                                        totalWrongAttempts = scoreResult.totalWrongAttempts
+                                    )
+                                } else {
+                                    scoreResult.starsEarned
+                                },
                                 completedInAiMode = true,
                                 elapsedSeconds = elapsedSeconds,
                                 achievedWpm = 0,
@@ -436,7 +450,7 @@ fun LixoApp(
                         },
                         onEquipItem = { item -> repository.equipItemOnActiveProfile(item.slot, item.id) },
                         onSelectAvatar = { repository.selectAvatarOnActiveProfile(it) },
-                        onCloseToMap = { activeGameplayLevel = null }
+                        onCloseToMap = { activeGameplayLevel = null; activeBonusSession = null }
                     )
                 }
             } else if (currentDestination == LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL) {
@@ -524,7 +538,15 @@ fun LixoApp(
                                         currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
                                     },
                                     activeEvents = activeEvents,
-                                    unlockedItemIds = unlockedItemIds
+                                    unlockedItemIds = unlockedItemIds,
+                                    courses = courses,
+                                    onSelectBonusCourse = { course ->
+                                        activeBonusSession = CourseBonusCurriculum.buildBonusLevelAndTask(
+                                            course = course,
+                                            levels = levels,
+                                            tasksById = tasksById
+                                        )
+                                    }
                                 )
                             }
                             LixoMainDestination.AVATAR_MAP -> {

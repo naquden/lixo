@@ -5,6 +5,7 @@ import kotlin.random.Random
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import se.lixo.app.domain.content.ActiveContent
+import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.content.ChestTheme
 import se.lixo.app.domain.content.ContentItem
 import se.lixo.app.domain.content.DropRules
@@ -350,7 +351,8 @@ class ProgressionAndGiftEngine(
         // doc/plans/002-level-reward-item-ids.md) if it resolves to a catalog item, isn't already
         // owned, and is chest-eligible; otherwise fall back to 001's random roll. Off-schedule
         // clears and replays never award a level item.
-        val onOnboardingSlot = !isReplay && (clearedLevelsCountBeforeRun + 1) in rules.onboarding.levels
+        val isBonusRun = CourseBonusCurriculum.isBonusLevelId(level.id)
+        val onOnboardingSlot = !isBonusRun && !isReplay && (clearedLevelsCountBeforeRun + 1) in rules.onboarding.levels
         val curatedItem = if (onOnboardingSlot) {
             content.levelRewardItemId(level.order)?.let { id ->
                 content.itemsById[id].also {
@@ -366,6 +368,17 @@ class ProgressionAndGiftEngine(
             else -> rollOnboardingItem(content, workingUnlockedIds)
         }
         progressionItem?.let { award(it, RewardSource.LEVEL) }
+
+        if (isBonusRun) {
+            val targetRarity = CourseBonusCurriculum.rewardRarityForStars(earnedStarsThisRun)
+            rollCourseBonusItem(targetRarity, content, workingUnlockedIds)?.let { bonusItem ->
+                award(
+                    item = bonusItem,
+                    source = RewardSource.COURSE_BONUS,
+                    labelDetailSv = level.title.removePrefix("Slumpbana: ")
+                )
+            }
+        }
 
         // 1c. Star-threshold item unlocks, lowest eligible first, limited to the remaining
         // progression slot(s) for this run.
@@ -667,6 +680,29 @@ class ProgressionAndGiftEngine(
             preferUnowned = true,
             weights = content.dropRules.rarityWeights
         ).newlyUnlockedItem
+    }
+
+    /**
+     * Picks a reward item of [targetRarity] for an end-of-course "?" bonus run (feature 057),
+     * preferring unowned chest-eligible items of [targetRarity], then nearest unowned rarity via
+     * [rarityFallbackOrder], and finally any item of [targetRarity] if all eligible items are owned.
+     */
+    fun rollCourseBonusItem(
+        targetRarity: Rarity,
+        content: ActiveContent,
+        unlockedItemIds: Set<String>
+    ): ContentItem? {
+        val eligible = content.items.filter { isChestEligible(it) }
+        if (eligible.isEmpty()) return null
+        val unownedByRarity = eligible.filter { it.id !in unlockedItemIds }.groupBy { it.rarity }
+        for (rarity in rarityFallbackOrder(targetRarity)) {
+            val candidates = unownedByRarity[rarity].orEmpty()
+            if (candidates.isNotEmpty()) {
+                return candidates[random.nextInt(candidates.size)]
+            }
+        }
+        val targetPool = eligible.filter { it.rarity == targetRarity }.ifEmpty { eligible }
+        return targetPool[random.nextInt(targetPool.size)]
     }
 
     /**

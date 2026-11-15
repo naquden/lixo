@@ -211,7 +211,7 @@ enum class ItemOrnament { NONE, TRIM, GEM, GLOW, SPARKLE }
  * STARS, which share one progression slot per run), then FLITKISTA, GIFT, WEEKLY_STREAK and
  * finally ACHIEVEMENT.
  */
-enum class RewardSource { LEVEL, STARS, FLITKISTA, GIFT, WEEKLY_STREAK, ACHIEVEMENT }
+enum class RewardSource { LEVEL, STARS, FLITKISTA, GIFT, WEEKLY_STREAK, ACHIEVEMENT, COURSE_BONUS }
 
 /**
  * A single reward moment produced by [se.lixo.app.domain.engine.ProgressionAndGiftEngine.recordLevelCompletion]:
