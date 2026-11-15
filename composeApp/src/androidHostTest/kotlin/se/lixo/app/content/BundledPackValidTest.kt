@@ -226,5 +226,38 @@ class BundledPackValidTest {
             assertEquals(expectedName, svStrings[item.nameKey], "$id Swedish name mismatch")
             assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
         }
+
+        // 061: TikTok / meme-trend LEGENDARY items with custom shapes, in standard chest pool at LEGENDARY odds.
+        val expectedMemeLegendary = listOf(
+            "item_arms_gloves_sex_sju_handskar" to "6-7-handskar",
+            "item_hat_aura_gloria" to "Aura-gloria",
+            "item_hat_lock_in_horlurar" to "Lock in-hörlurar",
+            "item_hand_right_tratrumma_klubba" to "Trätrumma-klubba",
+            "item_shoes_hajsneakers" to "Hajsneakers",
+            "item_pants_kaffekopps_tutu" to "Kaffekopps-tutu",
+            "item_hand_left_brainrot_samlarkort" to "Brainrot-samlarkort",
+            "item_hat_kapybara_med_apelsin" to "Kapybara med apelsin",
+            "item_armor_shirt_chill_hund_troja" to "Chill hund-tröja",
+            "item_shoulders_back_dansande_tvattbjorn" to "Dansande tvättbjörn",
+            "item_tail_studsande_dvargflodhast" to "Studsande dvärgflodhäst",
+            "item_hand_left_monsterkompis_nyckelring" to "Monsterkompis-nyckelring",
+            "item_hand_left_megatermos" to "Megatermos",
+            "item_hand_left_pistagechoklad" to "Pistagechoklad",
+            "item_hand_right_lila_milkshake" to "Lila milkshake",
+            "item_shoes_gummitofflor_med_charms" to "Gummitofflor med charms",
+            "item_hat_stora_ogon_solglasogon" to "Stora ögon-solglasögon",
+            "item_hand_left_arg_fluga" to "Arg fluga",
+            "item_shoulders_back_delad_skarm_ryggsack" to "Delad skärm-ryggsäck",
+            "item_hand_right_ljusa_ogon_mikrofon" to "Ljusa ögon-mikrofon"
+        )
+        for ((id, expectedName) in expectedMemeLegendary) {
+            val item = active.itemsById[id]
+            assertTrue(item != null, "missing 061 meme legendary item $id")
+            assertEquals(Rarity.LEGENDARY, item.rarity, "$id should be LEGENDARY")
+            assertEquals(ItemPool.STANDARD, item.pool, "$id should be in STANDARD pool")
+            assertTrue(id in legendaryPoolIds, "$id should be in standardPoolByRarity[LEGENDARY]")
+            assertEquals(expectedName, svStrings[item.nameKey], "$id Swedish name mismatch")
+            assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
+        }
     }
 }

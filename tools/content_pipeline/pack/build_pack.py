@@ -36,7 +36,13 @@ SCHEMA_VERSION = 1
 
 # append-only: new catalog files go at the END so adding one never shifts an existing item's
 # index; unlisted files follow, sorted by filename.
-EXTRA_CATALOG_FILES_ORDER = ("jul_2026.json", "geography.json", "legendary_relics.json", "nostalgic_games.json")
+EXTRA_CATALOG_FILES_ORDER = (
+    "jul_2026.json",
+    "geography.json",
+    "legendary_relics.json",
+    "nostalgic_games.json",
+    "meme_trends.json",
+)
 
 
 def _round3(v: float) -> float:
