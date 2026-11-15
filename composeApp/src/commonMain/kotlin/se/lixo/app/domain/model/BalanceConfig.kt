@@ -125,6 +125,18 @@ object BalanceConfig {
      */
     const val LAST_WORD_MISSED_FALLBACK_DELAY_MS = STUCK_WORD_PROMPT_DELAY_MS
 
+    /**
+     * Minimum fraction of story words completed before "Jag har läst klart" can appear after a
+     * stall when the AI listener misses the final paragraph, preventing skipping the whole story.
+     */
+    const val LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS = 0.80f
+
+    /**
+     * Milliseconds stalled when at least [LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS] of the story is
+     * completed before offering "Jag har läst klart".
+     */
+    const val LAST_PARAGRAPH_FALLBACK_DELAY_MS = 6_000L
+
     // --- Streak Rules (§2 "Streak") ---
     /**
      * A calendar day (00:00–24:00 local time) counts as a streak day when the child
