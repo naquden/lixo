@@ -6,6 +6,12 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 064 — 100 more-advanced everyday English words introduced across levels 11–20 (`order = 55..100`, 10 words/level) and used as the pool for the repeatable `"?"` bonus challenge (`bonus_course_en_1`) so Epic items cannot be farmed on easy words (feature) → [plan](doc/plans/064-harder-english-final-and-bonus-words.md)  
+  _Verified 2026-11-16 on emulator-5554: `EnglishChoiceOrderTest` 2/2, `EnglishPromptEmphasisTest` 1/1; host `EnglishCurriculumTest` 3/3 (150 unique words across 20 levels, 100 advanced everyday words in `order = 55..100`), `CourseBonusTest` 4/4 (`englishBonusTask_samplesFrom100AdvancedEverydayWords_neverEarlyLevels`) & full `:composeApp:testAndroidHostTest` green. Commit f886b91._
+
+- [x] 063 — Distinct character shapes so avatars (especially Bear, Knight, and Robot) are clearly distinguishable even with items equipped: brown bear with big round belly, mechanical robot arms & clamps, first colour swatch in wardrobe as no tint (`null` / avatar default) plus metallic-grey and brown swatches, and default colour reset on character switch (feature) → [plan](doc/plans/063-distinct-character-shapes-and-colors.md)  
+  _Verified 2026-11-16 on emulator-5554: `BundledCatalogRenderTest` 5/5 (all 13 bare and equipped avatars in `temp/verify/063/verify021/`), `WardrobeScreenContentTest` 9/9 (`tintSwatches_defaultNullBrownAndMetallicGrey_andResetOnAvatarSwitch`, `temp/verify/063/063_wardrobe_swatches.png`); host `AvatarSilhouetteTest` 3/3 (`bearKnightRobot_remainDistinctWhenEquippedWithStyleZero`), `ProfileStoreTest` 23/23, `BundledPackValidTest` + `test_pipelines.py` 52/52 green. Commits 178f8aa, 07a7440._
+
 - [x] 062 — Bump app version to 0.2.0 and add Room migration from 1-week-old schemas (feature) → [plan](doc/plans/062-version-0-2-0-and-room-migration.md)  
   _Verified 2026-11-16 on emulator-5554: `AppVersionTest` 1/1 (`versionName = 0.2.0`, `versionCode = 1`), `DatabaseMigrationTest` 3/3 (`v7 → v8`, `v1 pre-030 → v8`, `v1 post-030 → v8`), `ProfilePersistenceTest` 3/3 + host `ProfileStoreTest` 21/21 & full `:composeApp:testAndroidHostTest` green. Commit ebfc179._
 
@@ -47,8 +53,6 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
   - "Klossryggsäck" (`SHOULDERS_BACK`): stacked falling-block shapes (Tetris)
   - "Pellet-sköld" (`HAND_LEFT`): yellow round shield with a mouth wedge, little ghost decal (Pac-Man)
   - "Pixelinkräktar-tröja" (`ARMOR_SHIRT`): shirt with a pixel alien invader (Space Invaders)
-  - "Fickkonsol" (`HAND_LEFT`): grey handheld console with a green screen (Game Boy)
-  - "Fångstkula" (`HAND_LEFT`): red/white catch ball (Pokémon)
   - "Pixelsolglasögon" (`HAT` or face layer if one exists): black 8-bit "deal with it" shades
   - "Superstjärna" (`HAND_LEFT`): blinking rainbow star, "du blir oövervinnerlig" (Mario)
   - "Rörmokarhängslen" (`PANTS`): blue overalls with yellow buttons (Mario)
