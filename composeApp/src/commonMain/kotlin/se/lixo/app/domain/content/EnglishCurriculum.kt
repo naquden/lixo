@@ -200,159 +200,217 @@ object EnglishCurriculum {
         ),
         EnglishLevelSpec(
             order = 55,
-            titleSv = "Hemma i huset",
+            titleSv = "Vardag i hemmet",
             biomeSv = "Glosornas Hamn",
             difficulty = 4,
-            timeRequirementSeconds = 65,
-            textContent = "Lixo sits on a comfortable chair by the window. Outside the red house, the sun goes down.",
+            timeRequirementSeconds = 95,
+            textContent = "Lixo sits on a wooden chair by the window. Outside, the puppy sleeps on the soft carpet under a warm blanket.",
             items = listOf(
-                item(55, 1, "house", "hus", "The red house has a green door.", "Det röda huset har en grön dörr."),
-                item(55, 2, "door", "dörr", "Knock on the heavy wooden door.", "Knacka på den tunga trädörren."),
-                item(55, 3, "window", "fönster", "The cat looks out the window.", "Katten tittar ut genom fönstret."),
-                item(55, 4, "bed", "säng", "Go to bed and sleep well.", "Gå och lägg dig i sängen och sov gott."),
-                item(55, 5, "chair", "stol", "Sit down on the wooden chair.", "Sätt dig ner på trästolen.")
+                item(55, 1, "kitchen", "kök", "We eat breakfast in the kitchen.", "Vi äter frukost i köket."),
+                item(55, 2, "window", "fönster", "Please close the window before it rains.", "Stäng gärna fönstret innan det regnar."),
+                item(55, 3, "chair", "stol", "Sit down on the wooden chair.", "Sätt dig ner på trästolen."),
+                item(55, 4, "blanket", "filt", "Pull the warm blanket over your shoulders.", "Dra den varma filten över axlarna."),
+                item(55, 5, "pillow", "kudde", "My head rests on a soft pillow.", "Mitt huvud vilar på en mjuk kudde."),
+                item(55, 6, "mirror", "spegel", "She looks in the mirror and brushes her hair.", "Hon tittar i spegeln och borstar håret."),
+                item(55, 7, "towel", "handduk", "Dry your hands with a clean towel.", "Torka händerna med en ren handduk."),
+                item(55, 8, "stairs", "trappa", "Walk carefully down the steep stairs.", "Gå försiktigt nerför den branta trappan."),
+                item(55, 9, "carpet", "matta", "The puppy sleeps on the soft carpet.", "Valpen sover på den mjuka mattan."),
+                item(55, 10, "curtain", "gardin", "Open the curtain to let the daylight in.", "Dra ifrån gardinen för att släppa in dagsljuset.")
             )
         ),
         EnglishLevelSpec(
             order = 60,
-            titleSv = "I skolan",
+            titleSv = "Saker vi använder",
             biomeSv = "Glosornas Hamn",
             difficulty = 4,
-            timeRequirementSeconds = 65,
-            textContent = "The wise owl opens an ancient book at her desk. She writes down a riddle on clean paper.",
+            timeRequirementSeconds = 95,
+            textContent = "Lixo packs his school bag and puts the house key in his pocket. On the table, a candle glows beside a plate.",
             items = listOf(
-                item(60, 1, "book", "bok", "Open your book and read aloud.", "Öppna din bok och läs högt."),
-                item(60, 2, "pen", "penna", "Write your name with a pen.", "Skriv ditt namn med en penna."),
-                item(60, 3, "desk", "bänk", "Keep your books inside the desk.", "Ha dina böcker i bänken."),
-                item(60, 4, "paper", "papper", "Draw a friendly cat on paper.", "Rita en snäll katt på papper."),
-                item(60, 5, "bag", "väska", "Pack your school bag for tomorrow.", "Packa din skolväska inför imorgon.")
+                item(60, 1, "bag", "väska", "Pack your school bag for tomorrow.", "Packa din skolväska inför imorgon."),
+                item(60, 2, "pocket", "ficka", "I keep my house key in my pocket.", "Jag har min husnyckel i fickan."),
+                item(60, 3, "umbrella", "paraply", "Bring an umbrella when the sky is grey.", "Ta med ett paraply när himlen är grå."),
+                item(60, 4, "scissors", "sax", "Cut the wrapping paper with scissors.", "Klipp omslagspappret med en sax."),
+                item(60, 5, "plate", "tallrik", "Put the sandwiches on a big plate.", "Lägg smörgåsarna på en stor tallrik."),
+                item(60, 6, "spoon", "sked", "Stir the warm soup with a spoon.", "Rör om i den varma soppan med en sked."),
+                item(60, 7, "bottle", "flaska", "Fill your water bottle before practice.", "Fyll din vattenflaska före träningen."),
+                item(60, 8, "candle", "stearinljus", "We lit a candle on the dinner table.", "Vi tände ett stearinljus på middagsbordet."),
+                item(60, 9, "envelope", "kuvert", "Put the birthday card inside the envelope.", "Lägg födelsedagskortet i kuvertet."),
+                item(60, 10, "flashlight", "ficklampa", "We needed a flashlight in the dark attic.", "Vi behövde en ficklampa på den mörka vinden.")
             )
         ),
 
         // Biome 4: Kristallbergen (Difficulty 4-5)
         EnglishLevelSpec(
             order = 65,
-            titleSv = "I bergen",
+            titleSv = "Platser och omgivning",
             biomeSv = "Kristallbergen",
             difficulty = 4,
-            timeRequirementSeconds = 65,
-            textContent = "The companions cross a wooden bridge over the river. Ahead, a mysterious cave awaits.",
+            timeRequirementSeconds = 95,
+            textContent = "The companions cross the bridge over the wide river and follow a path through the forest toward the high mountain.",
             items = listOf(
-                item(65, 1, "mountain", "berg", "The high mountain touches the sky.", "Det höga berget nuddar himlen."),
-                item(65, 2, "stone", "sten", "Lixo sits on a warm flat stone.", "Lixo sitter på en varm platt sten."),
-                item(65, 3, "cave", "grotta", "A dark cave hides inside the mountain.", "En mörk grotta gömmer sig i berget."),
-                item(65, 4, "river", "flod", "A cold river rushes down the valley.", "En kall flod forsar nerför dalen."),
-                item(65, 5, "bridge", "bro", "Walk carefully across the rope bridge.", "Gå försiktigt över repbron.")
+                item(65, 1, "mountain", "berg", "The high mountain is covered with clouds.", "Det höga berget är täckt av moln."),
+                item(65, 2, "river", "flod", "A wide river flows through the town.", "En bred flod rinner genom staden."),
+                item(65, 3, "bridge", "bro", "We rode our bikes across the bridge.", "Vi cyklade över bron."),
+                item(65, 4, "forest", "skog", "We followed a narrow path through the forest.", "Vi följde en smal stig genom skogen."),
+                item(65, 5, "island", "ö", "The ferry takes us out to the island.", "Färjan tar oss ut till ön."),
+                item(65, 6, "beach", "strand", "We looked for shells along the beach.", "Vi letade efter snäckor längs stranden."),
+                item(65, 7, "garden", "trädgård", "Tomatoes and carrots grow in our garden.", "Tomater och morötter växer i vår trädgård."),
+                item(65, 8, "square", "torg", "People buy fresh fruit at the town square.", "Folk köper färsk frukt på torget."),
+                item(65, 9, "library", "bibliotek", "We borrowed three books from the library.", "Vi lånade tre böcker på biblioteket."),
+                item(65, 10, "neighbor", "granne", "Our friendly neighbor watered the plants.", "Vår snälla granne vattnade växterna.")
             )
         ),
         EnglishLevelSpec(
             order = 70,
-            titleSv = "Väder och vind",
+            titleSv = "Tid, måltider och vardag",
             biomeSv = "Kristallbergen",
             difficulty = 5,
-            timeRequirementSeconds = 75,
-            textContent = "Strong wind blows dark clouds over the peaks. Soon, soft white snow covers the trails.",
+            timeRequirementSeconds = 100,
+            textContent = "Early in the morning, Lixo eats a warm breakfast. By evening, everyone helps cook dinner after finishing homework.",
             items = listOf(
-                item(70, 1, "rain", "regn", "Cold rain falls on the green leaves.", "Kallt regn faller på de gröna bladen."),
-                item(70, 2, "snow", "snö", "White snow covers the mountain peaks.", "Vit snö täcker bergstopparna."),
-                item(70, 3, "wind", "vind", "A strong wind blows through the trees.", "En stark vind blåser genom träden."),
-                item(70, 4, "cloud", "moln", "A fluffy white cloud drifts slowly.", "Ett fluffigt vitt moln driver sakta."),
-                item(70, 5, "sun", "sol", "The warm sun shines after the storm.", "Den varma solen skiner efter stormen.")
+                item(70, 1, "cloud", "moln", "A dark cloud hid the afternoon sun.", "Ett mörkt moln dolde eftermiddagssolen."),
+                item(70, 2, "weather", "väder", "We stayed indoors because of the bad weather.", "Vi stannade inomhus på grund av det dåliga vädret."),
+                item(70, 3, "morning", "morgon", "The birds are loud early in the morning.", "Fåglarna låter högt tidigt på morgonen."),
+                item(70, 4, "evening", "kväll", "We play board games together in the evening.", "Vi spelar sällskapsspel tillsammans på kvällen."),
+                item(70, 5, "week", "vecka", "Grandma is visiting us next week.", "Mormor hälsar på oss nästa vecka."),
+                item(70, 6, "month", "månad", "My birthday is in the middle of the month.", "Min födelsedag är i mitten av månaden."),
+                item(70, 7, "breakfast", "frukost", "Oatmeal and berries make a good breakfast.", "Gröt och bär blir en bra frukost."),
+                item(70, 8, "dinner", "middag", "Everyone helped cook dinner tonight.", "Alla hjälpte till att laga middag ikväll."),
+                item(70, 9, "homework", "läxa", "I finished my math homework before dinner.", "Jag gjorde klart min matteläxa före middagen."),
+                item(70, 10, "vacation", "semester", "Our family went camping on our vacation.", "Vår familj åkte och campade på semestern.")
             )
         ),
         EnglishLevelSpec(
             order = 75,
-            titleSv = "Rörelser",
+            titleSv = "Vardagens aktiviteter",
             biomeSv = "Kristallbergen",
             difficulty = 5,
-            timeRequirementSeconds = 75,
-            textContent = "Bo and Lixo run across the snowy field. When evening falls, they sleep by the warm fire.",
+            timeRequirementSeconds = 100,
+            textContent = "Bo and Lixo walk to school together, listen carefully in class, and help carry heavy boxes before they clean their rooms.",
             items = listOf(
-                item(75, 1, "run", "springa", "The children run across the field.", "Barnen springer över fältet."),
-                item(75, 2, "jump", "hoppa", "The little dog can jump very high.", "Den lilla hunden kan hoppa mycket högt."),
-                item(75, 3, "swim", "simma", "Fish swim happily in the cold lake.", "Fiskar simmar glatt i den kalla sjön."),
-                item(75, 4, "sleep", "sova", "The tired kitten wants to sleep.", "Den trötta kattungen vill sova."),
-                item(75, 5, "sing", "sjunga", "Birds sing in the morning light.", "Fåglar sjunger i morgonljuset.")
+                item(75, 1, "run", "springa", "We had to run to catch the bus.", "Vi var tvungna att springa för att hinna med bussen."),
+                item(75, 2, "jump", "hoppa", "How far can you jump from the line?", "Hur långt kan du hoppa från linjen?"),
+                item(75, 3, "sleep", "sova", "You need to sleep well before a long day.", "Du behöver sova gott inför en lång dag."),
+                item(75, 4, "walk", "promenera", "We usually walk to school together.", "Vi brukar promenera till skolan tillsammans."),
+                item(75, 5, "write", "skriva", "Remember to write your name at the top.", "Kom ihåg att skriva ditt namn högst upp."),
+                item(75, 6, "listen", "lyssna", "Listen carefully to the instructions.", "Lyssna noga på instruktionerna."),
+                item(75, 7, "watch", "titta på", "Can we watch a movie after dinner?", "Kan vi titta på en film efter middagen?"),
+                item(75, 8, "carry", "bära", "Let me help you carry that heavy box.", "Låt mig hjälpa dig att bära den där tunga lådan."),
+                item(75, 9, "clean", "städa", "We always clean our rooms on Saturdays.", "Vi städar alltid våra rum på lördagar."),
+                item(75, 10, "build", "bygga", "They want to build a cabin in the woods.", "De vill bygga en koja i skogen.")
             )
         ),
         EnglishLevelSpec(
             order = 80,
-            titleSv = "Motsatser",
+            titleSv = "Känslor och tillstånd",
             biomeSv = "Kristallbergen",
             difficulty = 5,
-            timeRequirementSeconds = 75,
-            textContent = "A fast hare dashes past a slow turtle. Lixo is happy to watch the friendly race.",
+            timeRequirementSeconds = 100,
+            textContent = "Running in the warm sun makes Bo tired and thirsty, but everyone is happy and excited about the school trip.",
             items = listOf(
-                item(80, 1, "big", "stor", "An elephant is very big.", "En elefant är mycket stor."),
-                item(80, 2, "small", "liten", "A tiny mouse is very small.", "En liten mus är mycket liten."),
-                item(80, 3, "fast", "snabb", "The brown hare is very fast.", "Den bruna haren är mycket snabb."),
-                item(80, 4, "slow", "långsam", "The old turtle walks very slow.", "Den gamla sköldpaddan går mycket långsamt."),
-                item(80, 5, "happy", "glad", "Lixo is happy to reach the top.", "Lixo är glad att nå toppen.")
+                item(80, 1, "big", "stor", "They moved into a big apartment.", "De flyttade in i en stor lägenhet."),
+                item(80, 2, "small", "liten", "This jacket is too small for me now.", "Den här jackan är för liten för mig nu."),
+                item(80, 3, "fast", "snabb", "The express train is very fast.", "Snabbtåget är väldigt snabbt."),
+                item(80, 4, "slow", "långsam", "Traffic was very slow this morning.", "Trafiken var väldigt långsam i morse."),
+                item(80, 5, "happy", "glad", "She was happy to see her cousins again.", "Hon blev glad att träffa sina kusiner igen."),
+                item(80, 6, "tired", "trött", "He felt tired after the football match.", "Han kände sig trött efter fotbollsmatchen."),
+                item(80, 7, "angry", "arg", "Don't be angry about the spilled juice.", "Var inte arg över den utspillda juicen."),
+                item(80, 8, "afraid", "rädd", "The little dog is afraid of thunder.", "Den lilla hunden är rädd för åska."),
+                item(80, 9, "thirsty", "törstig", "Running in the heat makes you thirsty.", "Att springa i värmen gör dig törstig."),
+                item(80, 10, "excited", "förväntansfull", "Everyone is excited about the school trip.", "Alla är förväntansfulla inför skolresan.")
             )
         ),
 
         // Biome 5: Stjärnborgen (Difficulty 5-6)
         EnglishLevelSpec(
             order = 85,
-            titleSv = "Riddarborgen",
+            titleSv = "Beskriva vardagen",
             biomeSv = "Stjärnborgen",
             difficulty = 5,
-            timeRequirementSeconds = 75,
-            textContent = "The knight carries a shiny sword and a shield. From the castle tower, the whole kingdom is visible.",
+            timeRequirementSeconds = 100,
+            textContent = "Lixo carries a backpack of heavy books on an early train. The library is quiet while they solve a difficult puzzle.",
             items = listOf(
-                item(85, 1, "castle", "slott", "The stone castle has tall grey walls.", "Stenslottet har höga grå murar."),
-                item(85, 2, "knight", "riddare", "The brave knight rides a white horse.", "Den modige riddaren rider på en vit häst."),
-                item(85, 3, "sword", "svärd", "The shiny sword rests on the table.", "Det blanka svärdet vilar på bordet."),
-                item(85, 4, "shield", "sköld", "The sturdy shield protects the knight.", "Den robusta skölden skyddar riddaren."),
-                item(85, 5, "tower", "torn", "Look at the stars from the high tower.", "Titta på stjärnorna från det höga tornet.")
+                item(85, 1, "heavy", "tung", "My backpack is full of heavy books.", "Min ryggsäck är full av tunga böcker."),
+                item(85, 2, "empty", "tom", "The milk carton in the fridge is empty.", "Mjölkpaketet i kylskåpet är tomt."),
+                item(85, 3, "dirty", "smutsig", "Take off your dirty boots in the hall.", "Ta av dina smutsiga stövlar i hallen."),
+                item(85, 4, "quiet", "tyst", "Please be quiet while the baby sleeps.", "Var snäll och var tyst medan bebisen sover."),
+                item(85, 5, "loud", "högljudd", "The music from the speaker was too loud.", "Musiken från högtalaren var för högljudd."),
+                item(85, 6, "early", "tidig", "We caught an early train to the city.", "Vi tog ett tidigt tåg in till stan."),
+                item(85, 7, "late", "sen", "Hurry up or we will be late for class.", "Skynda dig annars blir vi sena till lektionen."),
+                item(85, 8, "easy", "enkel", "The first question on the test was easy.", "Den första frågan på provet var enkel."),
+                item(85, 9, "difficult", "svår", "That puzzle was really difficult to solve.", "Det där pusslet var riktigt svårt att lösa."),
+                item(85, 10, "important", "viktig", "It is important to wear a bike helmet.", "Det är viktigt att ha cykelhjälm.")
             )
         ),
         EnglishLevelSpec(
             order = 90,
-            titleSv = "Sagofigurer",
+            titleSv = "Samtal och tankar",
             biomeSv = "Stjärnborgen",
             difficulty = 6,
-            timeRequirementSeconds = 75,
-            textContent = "Princess Mira visits the kind queen in the hall. In the courtyard, a wizard talks to a green dragon.",
+            timeRequirementSeconds = 105,
+            textContent = "Mira helps explain the rules so the friends can choose a game, remember the plan, and wait by the bus stop.",
             items = listOf(
-                item(90, 1, "king", "kung", "The wise king sits on his throne.", "Den kloke kungen sitter på sin tron."),
-                item(90, 2, "queen", "drottning", "The kind queen wears a golden crown.", "Den snälla drottningen bär en guldkrona."),
-                item(90, 3, "princess", "prinsessa", "Princess Mira solves the riddle.", "Prinsessan Mira löser gåtan."),
-                item(90, 4, "wizard", "trollkarl", "The old wizard waves his wooden wand.", "Den gamle trollkarlen svänger sin trollstav."),
-                item(90, 5, "dragon", "drake", "A friendly green dragon breathes fire.", "En vänlig grön drake sprutar eld.")
+                item(90, 1, "borrow", "låna", "May I borrow your eraser for a second?", "Får jag låna ditt suddgummi en sekund?"),
+                item(90, 2, "forget", "glömma", "Don't forget to lock the front door.", "Glöm inte att låsa ytterdörren."),
+                item(90, 3, "remember", "minnas", "Do you remember where we parked the bikes?", "Minns du var vi ställde cyklarna?"),
+                item(90, 4, "choose", "välja", "You can choose which game we play first.", "Du får välja vilket spel vi spelar först."),
+                item(90, 5, "explain", "förklara", "Can you explain how the rules work?", "Kan du förklara hur reglerna fungerar?"),
+                item(90, 6, "promise", "lova", "I promise to call when I get home.", "Jag lovar att ringa när jag kommer hem."),
+                item(90, 7, "decide", "bestämma", "We couldn't decide what to eat for lunch.", "Vi kunde inte bestämma vad vi skulle äta till lunch."),
+                item(90, 8, "answer", "svara", "Nobody was home to answer the phone.", "Ingen var hemma och kunde svara i telefonen."),
+                item(90, 9, "believe", "tro", "I can't believe how fast the summer went.", "Jag kan inte tro hur fort sommaren gick."),
+                item(90, 10, "wait", "vänta", "Wait for me by the bus stop after school.", "Vänta på mig vid busshållplatsen efter skolan.")
             )
         ),
         EnglishLevelSpec(
             order = 95,
-            titleSv = "Skattkammaren",
+            titleSv = "Fler vardagsverb",
             biomeSv = "Stjärnborgen",
             difficulty = 6,
-            timeRequirementSeconds = 75,
-            textContent = "Lixo turns the heavy golden key in the lock. Inside, a secret treasure of fairy tales glows with magic.",
+            timeRequirementSeconds = 105,
+            textContent = "They hurry before the shop closes, search for the lost glove, and share an orange when the train arrives.",
             items = listOf(
-                item(95, 1, "key", "nyckel", "Turn the golden key in the lock.", "Vrid om den gyllene nyckeln i låset."),
-                item(95, 2, "treasure", "skatt", "They found a treasure of ancient books.", "De hittade en skatt av gamla böcker."),
-                item(95, 3, "fire", "eld", "A warm fire crackles in the hearth.", "En varm eld sprakar i den öppna spisen."),
-                item(95, 4, "crown", "krona", "The silver crown sparkles with jewels.", "Silverkronan glittrar av ädelstenar."),
-                item(95, 5, "magic", "magi", "Sparks of magic dance in the air.", "Glimtar av magi dansar i luften.")
+                item(95, 1, "arrive", "anlända", "What time does the train arrive?", "Vilken tid anländer tåget?"),
+                item(95, 2, "leave", "lämna", "We have to leave in ten minutes.", "Vi måste lämna huset om tio minuter."),
+                item(95, 3, "hurry", "skynda sig", "We need to hurry before the shop closes.", "Vi måste skynda oss innan affären stänger."),
+                item(95, 4, "change", "ändra", "Did you change your mind about the movie?", "Ändrade du dig angående filmen?"),
+                item(95, 5, "catch", "fånga", "Try to catch the ball with both hands.", "Försök fånga bollen med båda händerna."),
+                item(95, 6, "throw", "kasta", "Throw your apple core into the compost bin.", "Kasta ditt äppelskrutt i komposten."),
+                item(95, 7, "break", "ha sönder", "Be careful so you don't break the glass.", "Var försiktig så att du inte har sönder glaset."),
+                item(95, 8, "spend", "spendera", "How did you spend your weekend?", "Hur spenderade du din helg?"),
+                item(95, 9, "share", "dela", "Would you like to share this orange with me?", "Vill du dela den här apelsinen med mig?"),
+                item(95, 10, "search", "leta", "We had to search everywhere for the lost glove.", "Vi fick leta överallt efter den borttappade vanten.")
             )
         ),
         EnglishLevelSpec(
             order = 100,
-            titleSv = "Natthimlen",
+            titleSv = "Tid, ordning och sammanhang",
             biomeSv = "Stjärnborgen",
             difficulty = 6,
-            timeRequirementSeconds = 75,
-            textContent = "The bright moon illuminates the quiet night sky. Lixo has journeyed through the magical world of words!",
+            timeRequirementSeconds = 105,
+            textContent = "Yesterday it rained all day, but tomorrow the friends will walk home together after school.",
             items = listOf(
-                item(100, 1, "moon", "måne", "The silver moon shines in the night.", "Silvermånen lyser i natten."),
-                item(100, 2, "sky", "himmel", "Thousands of stars shine in the sky.", "Tusentals stjärnor lyser på himlen."),
-                item(100, 3, "night", "natt", "The quiet night brings peaceful rest.", "Den tysta natten ger fridfull vila."),
-                item(100, 4, "light", "ljus", "A soft golden light glows in the dark.", "Ett mjukt gyllene ljus glöder i mörkret."),
-                item(100, 5, "world", "värld", "Books open the door to a magical world.", "Böcker öppnar dörren till en magisk värld.")
+                item(100, 1, "tomorrow", "imorgon", "We have sports day at school tomorrow.", "Vi har friluftsdag i skolan imorgon."),
+                item(100, 2, "yesterday", "igår", "It rained almost the whole day yesterday.", "Det regnade nästan hela dagen igår."),
+                item(100, 3, "always", "alltid", "She always brushes her teeth before bed.", "Hon borstar alltid tänderna innan hon lägger sig."),
+                item(100, 4, "never", "aldrig", "He has never tried skiing before.", "Han har aldrig provat att åka skidor förut."),
+                item(100, 5, "sometimes", "ibland", "Sometimes we eat pancakes on Thursdays.", "Ibland äter vi pannkakor på torsdagar."),
+                item(100, 6, "already", "redan", "Have you already finished your lunch?", "Har du redan ätit upp din lunch?"),
+                item(100, 7, "together", "tillsammans", "We walked home together after practice.", "Vi gick hem tillsammans efter träningen."),
+                item(100, 8, "enough", "tillräckligt", "Is there enough milk for everyone?", "Finns det tillräckligt med mjölk åt alla?"),
+                item(100, 9, "suddenly", "plötsligt", "Suddenly the lights went out in the kitchen.", "Plötsligt slocknade lamporna i köket."),
+                item(100, 10, "immediately", "genast", "Please come inside immediately.", "Kom in genast är du snäll.")
             )
         )
     )
+
+    /**
+     * The 100 more-advanced everyday English vocabulary items introduced across Levels 11–20
+     * (`order = 55..100`, 10 words per level), used as the pool for the repeatable `"?"` bonus
+     * challenge (`bonus_course_en_1`) so Epic rewards cannot be farmed on beginner words.
+     */
+    val ADVANCED_EVERYDAY_ITEMS: List<EnglishGlosaItem> =
+        LEVELS.filter { it.order >= 55 }.flatMap { it.items }
 
     private val byOrder: Map<Int, EnglishLevelSpec> = LEVELS.associateBy { it.order }
 
