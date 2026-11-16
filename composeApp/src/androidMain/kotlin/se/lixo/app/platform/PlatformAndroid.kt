@@ -645,12 +645,7 @@ private fun buildLixoDatabase(ctx: Context, fileName: String): LixoDatabase =
     )
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
-        // 022 reset the schema to v1 with no explicit migration yet (see LIXO_MIGRATIONS' KDoc).
-        // Existing installs are at v7, so opening at v1 is a DOWNGRADE: both the upgrade and
-        // downgrade destructive fallbacks are required, or Room throws on the first query.
         .addMigrations(*LIXO_MIGRATIONS)
-        .fallbackToDestructiveMigration(dropAllTables = true)
-        .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
         .build()
 
 actual fun createPlatformLixoDatabase(): LixoDatabase? {

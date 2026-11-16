@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import se.lixo.app.data.local.FriendRemovalTombstone
 import se.lixo.app.data.local.ImportMode
+import se.lixo.app.data.local.ProfileEntity
 import se.lixo.app.data.local.ProfileStore
 import se.lixo.app.data.local.UnlockedItemRecord
 import se.lixo.app.data.local.toDomain
@@ -602,5 +603,75 @@ class ProfileStoreTest {
         val imported = repoB.importProfileBackup(otherDeviceBackup, ImportMode.AS_NEW).getOrThrow()
         assertEquals("Ella 2", imported.displayName)
         assertEquals(listOf("Ella", "Ella 2"), repoB.profiles.value.map { it.displayName })
+    }
+
+    // --- doc/plans/062: legacy v7 appearanceJson + unlockedAvatarsCsv decoding ---
+
+    @Test
+    fun legacyV7ProfileEntity_decodesAvatarTypeEquippedItemsAndUnlockedAvatars() {
+        val entity = ProfileEntity(
+            id = "profile_legacy",
+            displayName = "Ella",
+            nicknameJson = null,
+            friendCardId = null,
+            ageYears = 7,
+            tutorialCompleted = true,
+            tutorialSkippableByParent = true,
+            appearanceJson = """{"avatarType":"DOG","primaryTintHex":4294288931,"eyeExpressionIndex":2,"smileExpressionIndex":1,"equippedItems":{"HAT":"item_hat_1"}}""",
+            unlockedAvatarIdsCsv = "CAT,DOG,KNIGHT",
+            currentLevelOrder = 4,
+            totalStars = 15,
+            currentStreakDays = 2,
+            bestStreakDays = 5,
+            lastStreakDateIso = "2026-11-08",
+            dailyReadingGoalMinutes = 15,
+            dailyMathGoalProblems = 10,
+            createdAtEpochMillis = 1000L,
+            updatedAtEpochMillis = 2000L,
+            chestProgressHalfPoints = 1
+        )
+
+        val decoded = entity.toDomain()
+        assertEquals(
+            AvatarAppearance(
+                avatarId = "avatar_dog",
+                tintHex = null,
+                eyeIndex = 2,
+                smileIndex = 1,
+                equipped = mapOf(EquipmentSlot.HAT to "item_hat_1")
+            ),
+            decoded.appearance
+        )
+        assertEquals(setOf("avatar_cat", "avatar_dog", "avatar_knight"), decoded.unlockedAvatarIds)
+    }
+
+    @Test
+    fun legacyV7ProfileEntity_customTintHex_isPreserved() {
+        val entity = ProfileEntity(
+            id = "profile_legacy_tint",
+            displayName = "Kalle",
+            nicknameJson = null,
+            friendCardId = null,
+            ageYears = 8,
+            tutorialCompleted = true,
+            tutorialSkippableByParent = false,
+            appearanceJson = """{"avatarType":"WIZARD","primaryTintHex":4279312947,"eyeExpressionIndex":1,"smileExpressionIndex":0,"equippedItems":{}}""",
+            unlockedAvatarIdsCsv = "CAT,WIZARD",
+            currentLevelOrder = 2,
+            totalStars = 90,
+            currentStreakDays = 1,
+            bestStreakDays = 3,
+            lastStreakDateIso = null,
+            dailyReadingGoalMinutes = 15,
+            dailyMathGoalProblems = 10,
+            createdAtEpochMillis = 1000L,
+            updatedAtEpochMillis = 2000L,
+            chestProgressHalfPoints = 0
+        )
+
+        val decoded = entity.toDomain()
+        assertEquals("avatar_wizard", decoded.appearance.avatarId)
+        assertEquals(4279312947L, decoded.appearance.tintHex)
+        assertEquals(setOf("avatar_cat", "avatar_wizard"), decoded.unlockedAvatarIds)
     }
 }

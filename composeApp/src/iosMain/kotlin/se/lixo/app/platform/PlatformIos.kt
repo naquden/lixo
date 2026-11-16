@@ -165,12 +165,7 @@ actual fun createPlatformLixoDatabase(): LixoDatabase? {
         Room.databaseBuilder<LixoDatabase>(name = "$dir/lixo.db")
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
-            // 022 reset the schema to v1 with no explicit migration yet (see LIXO_MIGRATIONS'
-            // KDoc). Existing installs are at v7, so opening at v1 is a DOWNGRADE: both the
-            // upgrade and downgrade destructive fallbacks are required.
             .addMigrations(*LIXO_MIGRATIONS)
-            .fallbackToDestructiveMigration(dropAllTables = true)
-            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
             .also { cachedLixoDatabase = it }
     } catch (_: Throwable) {

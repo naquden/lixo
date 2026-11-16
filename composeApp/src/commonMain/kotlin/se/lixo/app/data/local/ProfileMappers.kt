@@ -1,13 +1,73 @@
 package se.lixo.app.data.local
 
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import se.lixo.app.domain.content.AvatarAppearance
+import se.lixo.app.domain.content.DEFAULT_AVATAR_ID
 import se.lixo.app.domain.model.ChildProfile
+import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.social.Nickname
+
+internal const val LEGACY_DEFAULT_PRIMARY_TINT_HEX = 0xFFF5A623L
+
+@Serializable
+internal data class LegacyAvatarAppearance(
+    val avatarType: String = "CAT",
+    val primaryTintHex: Long? = null,
+    val eyeExpressionIndex: Int = 0,
+    val smileExpressionIndex: Int = 0,
+    val equippedItems: Map<EquipmentSlot, String> = emptyMap()
+)
+
+private val LEGACY_APPEARANCE_KEYS = listOf(
+    "\"avatarType\"",
+    "\"equippedItems\"",
+    "\"eyeExpressionIndex\"",
+    "\"smileExpressionIndex\"",
+    "\"primaryTintHex\""
+)
+
+internal fun mapLegacyAvatarToken(token: String): String {
+    val trimmed = token.trim()
+    return when (trimmed.uppercase()) {
+        "CAT" -> "avatar_cat"
+        "DOG" -> "avatar_dog"
+        "KNIGHT" -> "avatar_knight"
+        "PRINCESS" -> "avatar_princess"
+        "WIZARD" -> "avatar_wizard"
+        "WITCH" -> "avatar_witch"
+        else -> trimmed
+    }
+}
+
+internal fun decodeUnlockedAvatarIds(csv: String): Set<String> =
+    csv.split(",")
+        .map { mapLegacyAvatarToken(it) }
+        .filter { it.isNotBlank() }
+        .toSet()
+
+internal fun normalizeUnlockedAvatarIdsCsv(csv: String): String =
+    decodeUnlockedAvatarIds(csv).joinToString(",")
+
+internal fun decodeAppearanceJson(json: String): AvatarAppearance {
+    val isLegacy = "\"avatarId\"" !in json && LEGACY_APPEARANCE_KEYS.any { it in json }
+    if (!isLegacy) {
+        return profileJson.decodeFromString<AvatarAppearance>(json)
+    }
+    val legacy = profileJson.decodeFromString<LegacyAvatarAppearance>(json)
+    val mappedAvatarId = mapLegacyAvatarToken(legacy.avatarType).ifBlank { DEFAULT_AVATAR_ID }
+    return AvatarAppearance(
+        avatarId = mappedAvatarId,
+        tintHex = legacy.primaryTintHex?.takeIf { it != LEGACY_DEFAULT_PRIMARY_TINT_HEX },
+        eyeIndex = legacy.eyeExpressionIndex,
+        smileIndex = legacy.smileExpressionIndex,
+        equipped = legacy.equippedItems
+    )
+}
 
 /**
  * Encodes defaults so a later change to [AvatarAppearance]'s defaults (e.g. `primaryTintHex`)
@@ -66,10 +126,10 @@ internal fun ProfileEntity.toDomain(): ChildProfile = ChildProfile(
     tutorialCompleted = tutorialCompleted,
     tutorialSkippableByParent = tutorialSkippableByParent,
     appearance = decodeOr("appearance", AvatarAppearance()) {
-        profileJson.decodeFromString<AvatarAppearance>(appearanceJson)
+        decodeAppearanceJson(appearanceJson)
     },
     unlockedAvatarIds = decodeOr("unlockedAvatarIds", emptySet()) {
-        unlockedAvatarIdsCsv.split(",").filter { it.isNotBlank() }.toSet()
+        decodeUnlockedAvatarIds(unlockedAvatarIdsCsv)
     },
     currentLevelOrder = currentLevelOrder,
     totalStars = totalStars,
@@ -134,7 +194,7 @@ internal fun FriendEntity.toDomain(): FriendProfile = FriendProfile(
     userId = friendUid,
     cardId = friendCardId,
     nick = decodeOr("nick", Nickname(0, 0, 0)) { profileJson.decodeFromString<Nickname>(nickJson) },
-    appearance = decodeOr("appearance", AvatarAppearance()) { profileJson.decodeFromString<AvatarAppearance>(appearanceJson) },
+    appearance = decodeOr("appearance", AvatarAppearance()) { decodeAppearanceJson(appearanceJson) },
     label = label,
     addedAtEpochMillis = addedAtEpochMillis,
     revealedAtEpochMillis = revealedAtEpochMillis
