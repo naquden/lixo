@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 062 — Bump app version to 0.2.0 and add Room migration from 1-week-old schemas (feature) → [plan](doc/plans/062-version-0-2-0-and-room-migration.md)  
+  _Verified 2026-11-16 on emulator-5554: `AppVersionTest` 1/1 (`versionName = 0.2.0`, `versionCode = 1`), `DatabaseMigrationTest` 3/3 (`v7 → v8`, `v1 pre-030 → v8`, `v1 post-030 → v8`), `ProfilePersistenceTest` 3/3 + host `ProfileStoreTest` 21/21 & full `:composeApp:testAndroidHostTest` green. Commit ebfc179._
+
 - [x] 061 — More unlockable characters: Dragon, Robot, Unicorn, Fox, Alien, Bear, Owl (13 total, star unlocks 12–245⭐ with campaign wiggle room) (feature) → [plan](doc/plans/061-more-unlockable-avatars.md)  
   _Verified 2026-11-15 on emulator-5554: `BundledCatalogRenderTest` 5/5 (all 13 bare avatars, all 13 avatars wearing styles 0..7 and custom catalog items), `WardrobeScreenContentTest` 8/8 (`avatarPicker_showsEveryPackAvatar` for all 13 characters); host `AvatarSilhouetteTest`, `AvatarUnlockByIdTest`, `AvatarTurnGeometryTest`, `BundledPackValidTest`, `ContentRepositoryBundledTest` + `test_pipelines.py` 51/51 green. Commit 573452a._
 
