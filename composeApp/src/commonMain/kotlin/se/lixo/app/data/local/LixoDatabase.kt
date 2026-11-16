@@ -6,14 +6,10 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 
 /**
- * 022 reset the schema to version 1: the whole wardrobe-item table pair and the old
- * `AvatarType`-keyed CSV columns are gone, and nothing has shipped on this schema yet, so both
- * builders ([se.lixo.app.platform]) use a destructive fallback (upgrade AND downgrade) instead of
- * an explicit [LIXO_MIGRATIONS] migration. Add a real migration here once a release ships on v1+.
- *
- * 024 added `content_pack_meta`/`content_pack_chunks` to v1 **in place** (same reasoning: nothing
- * has shipped on v1 yet). A device that already installed a pre-024 v1 build hits Room's
- * identity-hash check on the first query; `adb shell pm clear se.lixo.app` before verifying.
+ * Schema version 8 (`doc/plans/062-version-0-2-0-and-room-migration.md`): supersedes both the
+ * pre-022 schema history (`1..7`) and the 022/024/030 `version = 1` schemas, with explicit
+ * non-destructive migrations (`1..7 -> 8`) in [LIXO_MIGRATIONS]. Every future `version` bump MUST
+ * add a matching `Migration` in [LIXO_MIGRATIONS] -- there is no destructive fallback.
  */
 @Database(
     entities = [
@@ -34,7 +30,7 @@ import androidx.room.RoomDatabaseConstructor
         ContentPackMetaEntity::class,
         ContentPackChunkEntity::class
     ],
-    version = 1,
+    version = 8,
     exportSchema = true
 )
 @ConstructedBy(LixoDatabaseConstructor::class)
