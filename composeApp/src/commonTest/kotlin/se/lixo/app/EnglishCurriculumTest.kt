@@ -10,7 +10,7 @@ import se.lixo.app.domain.content.EnglishCurriculum
 class EnglishCurriculumTest {
 
     @Test
-    fun englishCurriculum_has20DistinctLevelsWith5WordsEach() {
+    fun englishCurriculum_has20DistinctLevelsWith50FoundationalAnd100AdvancedEverydayWords() {
         assertEquals(20, EnglishCurriculum.LEVELS.size)
         assertEquals((5..100 step 5).toList(), EnglishCurriculum.LEVELS.map { it.order })
 
@@ -18,7 +18,8 @@ class EnglishCurriculumTest {
         val allEnglishWords = mutableSetOf<String>()
 
         for (spec in EnglishCurriculum.LEVELS) {
-            assertEquals(5, spec.items.size, "Level ${spec.order} should have 5 items")
+            val expectedCount = if (spec.order <= 50) 5 else 10
+            assertEquals(expectedCount, spec.items.size, "Level ${spec.order} should have $expectedCount items")
             for (item in spec.items) {
                 assertTrue(item.englishWord.isNotBlank())
                 assertTrue(item.swedishTranslation.isNotBlank())
@@ -29,7 +30,8 @@ class EnglishCurriculumTest {
                 )
             }
         }
-        assertEquals(100, allEnglishWords.size)
+        assertEquals(150, allEnglishWords.size)
+        assertEquals(100, EnglishCurriculum.ADVANCED_EVERYDAY_ITEMS.size)
     }
 
     @Test

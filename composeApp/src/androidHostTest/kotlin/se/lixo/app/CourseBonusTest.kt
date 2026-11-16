@@ -133,4 +133,33 @@ class CourseBonusTest {
             assertEquals(expectedRarity, bonusReward.item.rarity, "Wrong rarity for $stars stars")
         }
     }
+
+    @Test
+    fun englishBonusTask_samplesFrom100AdvancedEverydayWords_neverEarlyLevels() {
+        val repo = testRepo()
+        val enCourse = repo.courses.value.first { it.subject == Subject.ENGLISH }
+        val levels = repo.levels.value
+        val tasks = repo.tasksById.value
+
+        val earlyWords = se.lixo.app.domain.content.EnglishCurriculum.LEVELS
+            .filter { it.order <= 50 }
+            .flatMap { it.items }
+            .map { it.englishWord.lowercase() }
+            .toSet()
+        val advancedWords = se.lixo.app.domain.content.EnglishCurriculum.ADVANCED_EVERYDAY_ITEMS
+            .map { it.englishWord.lowercase() }
+            .toSet()
+        assertEquals(100, advancedWords.size)
+
+        for (seed in 1..20) {
+            val (_, bonusTask) = CourseBonusCurriculum.buildBonusLevelAndTask(enCourse, levels, tasks, Random(seed))
+            assertEquals(10, bonusTask.englishItems.size)
+            val pickedWords = bonusTask.englishItems.map { it.englishWord.lowercase() }
+            assertEquals(10, pickedWords.distinct().size)
+            for (w in pickedWords) {
+                assertFalse(w in earlyWords, "Bonus English task must not contain early word '$w'")
+                assertTrue(w in advancedWords, "Bonus English task word '$w' must come from the 100 advanced everyday words")
+            }
+        }
+    }
 }

@@ -94,7 +94,13 @@ object CourseBonusCurriculum {
                 )
             }
             Subject.ENGLISH -> {
-                val allGlosor = courseTasks
+                val advancedLevels = courseLevels.filter { it.order >= 55 }
+                val sourceTasks = if (advancedLevels.isNotEmpty()) {
+                    advancedLevels.mapNotNull { tasksById[it.taskId] }
+                } else {
+                    courseTasks
+                }
+                val allGlosor = sourceTasks
                     .flatMap { it.englishItems }
                     .distinctBy { it.englishWord.lowercase() }
                 val picked = sampleToCount(allGlosor, QUESTION_COUNT, random)
