@@ -101,6 +101,22 @@ const val WARDROBE_ITEM_GRID_TAG = "wardrobe_item_grid"
 const val WARDROBE_AVATAR_STAGE_TAG = "wardrobe_avatar_stage"
 
 /**
+ * Colour swatches in the wardrobe base-trait bar. The first entry (`null`) means "no custom tint"
+ * (use the active avatar's own `defaultTintHex`), followed by orange, brown (Bear), metallic grey
+ * (Robot), blue, green, purple, and red.
+ */
+val WARDROBE_TINT_CHOICES: List<Long?> = listOf(
+    null,        // Ingen tint (avatar default: activeAvatar.defaultTintHex)
+    0xFFF5A623L, // Orange
+    0xFF6D4C41L, // Brun (Bear)
+    0xFF90A4AEL, // Metallgrå (Robot)
+    0xFF3498DBL, // Blå
+    0xFF2ECC71L, // Grön
+    0xFF9B59B6L, // Lila
+    0xFFE74C3CL  // Röd
+)
+
+/**
  * Share of the leftover height (after the header, chips, swatches, picker and pills are measured)
  * given to the avatar stage. Chosen, rather than the 034 plan's 0.42, from measuring the 031
  * screenshots at density 2.625: the unweighted rows take about 262-280dp, so 0.42 would shrink the
@@ -235,7 +251,7 @@ fun WardrobeScreen(
     showSwedishTtsButtons: Boolean,
     onSelectAvatar: (String) -> Unit,
     onEquipSlotItem: (EquipmentSlot, String?) -> Unit,
-    onCustomizeBaseTraits: (Long, Int, Int) -> Unit,
+    onCustomizeBaseTraits: (Long?, Int, Int) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedSlot by remember { mutableStateOf(EquipmentSlot.HAT) }
@@ -329,13 +345,11 @@ private fun WardrobeColumnContent(
     showSwedishTtsButtons: Boolean,
     onSelectAvatar: (String) -> Unit,
     onEquipSlotItem: (EquipmentSlot, String?) -> Unit,
-    onCustomizeBaseTraits: (Long, Int, Int) -> Unit,
+    onCustomizeBaseTraits: (Long?, Int, Int) -> Unit,
     onBack: () -> Unit,
     stageModifier: Modifier,
     itemsModifier: Modifier
 ) {
-    val tintChoices = listOf(0xFFF5A623L, 0xFF3498DBL, 0xFF2ECC71L, 0xFF9B59B6L, 0xFFE74C3CL)
-
     // Header
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -392,17 +406,29 @@ private fun WardrobeColumnContent(
         val activeAvatar = remember(content, profile.appearance.avatarId) {
             content.avatarsById[profile.appearance.avatarId] ?: content.defaultAvatar
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            tintChoices.forEach { hex ->
-                val isSelected = (profile.appearance.tintHex ?: parseContentHex(activeAvatar.defaultTintHex)) == hex
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            WARDROBE_TINT_CHOICES.forEach { hex ->
+                val isSelected = profile.appearance.tintHex == hex
+                val swatchColor = (hex ?: parseContentHex(activeAvatar.defaultTintHex))?.let(::Color) ?: Color.Gray
+                val swatchTag = if (hex == null) "wardrobe_tint_swatch_default" else "wardrobe_tint_swatch_${hex.toString(16)}"
                 Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(32.dp)
+                        .testTag(swatchTag)
+                        .semantics { selected = isSelected }
                         .clip(CircleShape)
-                        .background(Color(hex))
+                        .background(swatchColor)
                         .border(
                             width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) LixoColors.TextPrimary else Color.Transparent,
+                            color = when {
+                                isSelected -> LixoColors.TextPrimary
+                                hex == null -> LixoColors.Border
+                                else -> Color.Transparent
+                            },
                             shape = CircleShape
                         )
                         .clickable {
@@ -412,7 +438,15 @@ private fun WardrobeColumnContent(
                                 profile.appearance.smileIndex
                             )
                         }
-                )
+                ) {
+                    if (hex == null) {
+                        LixoIcon(
+                            icon = LixoIcons.Close,
+                            tint = LixoColors.TextPrimary,
+                            size = 14.dp
+                        )
+                    }
+                }
             }
         }
     }

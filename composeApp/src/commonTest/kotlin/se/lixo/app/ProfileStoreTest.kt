@@ -674,4 +674,41 @@ class ProfileStoreTest {
         assertEquals(4279312947L, decoded.appearance.tintHex)
         assertEquals(setOf("avatar_cat", "avatar_wizard"), decoded.unlockedAvatarIds)
     }
+
+    // --- doc/plans/063: wardrobe tint choices + reset tintHex on avatar switch ---
+
+    @Test
+    fun wardrobeTintChoices_startsWithNullDefaultAndIncludesBrownAndMetallicGrey() {
+        val choices = se.lixo.app.ui.screens.wardrobe.WARDROBE_TINT_CHOICES
+        assertNull(choices.first(), "first swatch must be null (no tint / avatar default)")
+        assertTrue(0xFF6D4C41L in choices, "brown swatch must be present for Bear")
+        assertTrue(0xFF90A4AEL in choices, "metallic grey swatch must be present for Robot")
+    }
+
+    @Test
+    fun selectAvatarOnActiveProfile_resetsTintHexToNullWhenSwitchingCharacter() = runTest {
+        val store = FakeProfileStore()
+        store.seed(
+            ChildProfile(
+                id = "p_tint",
+                displayName = "Ella",
+                unlockedAvatarIds = setOf("avatar_cat", "avatar_dog")
+            )
+        )
+        store.activeId = "p_tint"
+        val repo = newRepo(store, isDebugBuild = false)
+        repo.profilesLoaded.first { it }
+
+        repo.customizeBaseAppearanceOnActiveProfile(0xFFE74C3CL, 1, 0)
+        assertEquals(0xFFE74C3CL, repo.profiles.value.first().appearance.tintHex)
+
+        // Selecting the already-active avatar keeps custom tintHex
+        repo.selectAvatarOnActiveProfile("avatar_cat")
+        assertEquals(0xFFE74C3CL, repo.profiles.value.first().appearance.tintHex)
+
+        // Switching to a different avatar resets tintHex to null (avatar default)
+        repo.selectAvatarOnActiveProfile("avatar_dog")
+        assertEquals("avatar_dog", repo.profiles.value.first().appearance.avatarId)
+        assertNull(repo.profiles.value.first().appearance.tintHex, "switching character must reset tintHex to null (avatar default)")
+    }
 }

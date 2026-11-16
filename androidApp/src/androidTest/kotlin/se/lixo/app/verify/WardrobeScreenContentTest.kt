@@ -358,4 +358,29 @@ class WardrobeScreenContentTest {
 
         shot("034_very_large_font")
     }
+
+    @Test
+    fun tintSwatches_defaultNullBrownAndMetallicGrey_andResetOnAvatarSwitch() {
+        render()
+
+        // Default profile starts with tintHex == null
+        org.junit.Assert.assertNull(repo.profiles.value.first().appearance.tintHex)
+
+        // Select metallic grey swatch (0xFF90A4AEL)
+        compose.onNodeWithTag("wardrobe_tint_swatch_ff90a4ae").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(0xFF90A4AEL, repo.profiles.value.first().appearance.tintHex)
+
+        // Select brown swatch (0xFF6D4C41L)
+        compose.onNodeWithTag("wardrobe_tint_swatch_ff6d4c41").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(0xFF6D4C41L, repo.profiles.value.first().appearance.tintHex)
+
+        // Tap first swatch ("wardrobe_tint_swatch_default") -> resets tintHex to null
+        compose.onNodeWithTag("wardrobe_tint_swatch_default").performScrollTo().performClick()
+        compose.waitForIdle()
+        org.junit.Assert.assertNull(repo.profiles.value.first().appearance.tintHex)
+
+        shot("063_wardrobe_swatches")
+    }
 }
