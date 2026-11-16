@@ -112,4 +112,34 @@ class AvatarSilhouetteTest {
             }
         }
     }
+
+    @Test
+    fun bearKnightRobot_remainDistinctWhenEquippedWithStyleZero() {
+        val ids = listOf("avatar_bear", "avatar_knight", "avatar_robot")
+        val avatars = ids.associateWith { content.avatarsById.getValue(it) }
+        val drawLists = ids.associateWith { id ->
+            buildAvatarDrawList(content, AvatarAppearance(id, equipped = STYLE_0_EQUIPPED))
+        }
+        val silhouettes = ids.associateWith { id ->
+            silhouetteUnion(boneTransforms(avatars.getValue(id), REST_POSE, 0f, RigFrame(Offset.Zero, 1f)))
+        }
+
+        // Bear is stockiest/widest, Knight is mid-wide, Robot is slimmer mechanical chassis
+        val bearWidth = silhouettes.getValue("avatar_bear").width
+        val knightWidth = silhouettes.getValue("avatar_knight").width
+        val robotWidth = silhouettes.getValue("avatar_robot").width
+        assertTrue(bearWidth - knightWidth >= 16f, "Bear ($bearWidth) should be >=16au wider than Knight ($knightWidth)")
+        assertTrue(knightWidth - robotWidth >= 20f, "Knight ($knightWidth) should be >=20au wider than Robot ($robotWidth)")
+
+        // Each of Bear, Knight, and Robot keeps signature avatar layers visible above the shirt/sleeves/head
+        for (id in ids) {
+            val avatarLayers = drawLists.getValue(id).layers.filter { it.item == null }
+            val hasTorsoOver = avatarLayers.any { it.layer.z.name == "TORSO_OVER" }
+            val hasArmOverSleeve = avatarLayers.any { it.layer.z.name == "ARM" && it.layer.order >= 4 }
+            val hasHeadOver = avatarLayers.any { it.layer.z.name == "HEAD_OVER" }
+            assertTrue(hasTorsoOver, "$id should have TORSO_OVER signature layers visible around equipped shirts")
+            assertTrue(hasArmOverSleeve, "$id should have ARM order>=4 signature layers visible over shirt sleeves")
+            assertTrue(hasHeadOver, "$id should have HEAD_OVER signature layers visible around hats")
+        }
+    }
 }

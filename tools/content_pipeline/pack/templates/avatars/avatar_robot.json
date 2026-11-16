@@ -6,8 +6,8 @@
   "skinHex": "#546E7A",
   "defaultTintHex": "#90A4AE",
   "unlock": {"type": "stars", "stars": 112},
-  "bones": {"HEAD": [62, 52], "TORSO": [92, 80], "ARM": [42, 80], "LEG": [42, 74]},
+  "bones": {"HEAD": [68, 48], "TORSO": [88, 78], "ARM": [38, 84], "LEG": [38, 76]},
   "palette": {"primary": "#00E5FF", "secondary": "#CFD8DC", "accent": "#FF6D00"},
   "pose": {"headBob": 0.5, "breath": 0.4, "armSwing": 0.9},
-  "extras": ["robot_antenna", "robot_visor", "robot_core", "robot_joints"]
+  "extras": ["robot_antenna", "robot_visor", "robot_core", "robot_arms", "robot_joints", "robot_claws", "robot_legs"]
 }

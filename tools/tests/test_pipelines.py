@@ -540,6 +540,30 @@ class ContentPackPipelineTests(unittest.TestCase):
             signature = [p for p in avatar["parts"] if p["part"] not in self.avatar_body.BODY_PART_NAMES]
             self.assertGreaterEqual(len(signature), 2, f"{avatar['id']} has too few signature parts")
 
+    def test_bear_is_brown_with_round_belly_and_robot_has_mechanical_arms(self) -> None:
+        avatars = {a["id"]: a for a in self.build_pack.build_avatars()}
+
+        bear = avatars["avatar_bear"]
+        self.assertEqual(bear["skinHex"], "#5D4037")
+        self.assertEqual(bear["defaultTintHex"], "#6D4C41")
+        bear_tw = bear["bones"]["TORSO"]["size"][0]
+        bear_belly = next(p for p in bear["parts"] if p["part"] == "belly")
+        torso_over_layers = [l for l in bear_belly["layers"] if l["z"] == "TORSO_OVER"]
+        self.assertGreaterEqual(len(torso_over_layers), 1)
+        min_x = min(self.validate_pack.path_bounds(l["d"])[0] for l in torso_over_layers)
+        max_x = max(self.validate_pack.path_bounds(l["d"])[2] for l in torso_over_layers)
+        self.assertLess(min_x, 0.0, "bear round belly must bulge past left torso edge on TORSO_OVER")
+        self.assertGreater(max_x, bear_tw, "bear round belly must bulge past right torso edge on TORSO_OVER")
+
+        robot = avatars["avatar_robot"]
+        self.assertEqual(robot["defaultTintHex"], "#90A4AE")
+        robot_parts = {p["part"]: p for p in robot["parts"]}
+        self.assertIn("shoulder_bolts", robot_parts)
+        joint_orders = [l.get("order", 0) for l in robot_parts["shoulder_bolts"]["layers"] if l["z"] == "ARM"]
+        self.assertTrue(all(o >= 4 for o in joint_orders), "robot mechanical joints must draw above shirt sleeves")
+        self.assertGreaterEqual(len(robot_parts["arms"]["layers"]), 2)
+        self.assertGreaterEqual(len(robot_parts["hands"]["layers"]), 2)
+
     def test_built_avatars_validate(self) -> None:
         for avatar in self.build_pack.build_avatars():
             self.assertEqual(self.validate_pack.avatar_errors(avatar), [], avatar["id"])

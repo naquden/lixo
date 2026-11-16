@@ -569,7 +569,10 @@ class LixoRepository(
             list.map { profile ->
                 if (profile.id != activeId || avatarId !in content.active.value.unlockedAvatarIds(profile.unlockedAvatarIds)) profile
                 else profile.copy(
-                    appearance = profile.appearance.copy(avatarId = avatarId),
+                    appearance = profile.appearance.copy(
+                        avatarId = avatarId,
+                        tintHex = if (profile.appearance.avatarId != avatarId) null else profile.appearance.tintHex
+                    ),
                     updatedAtEpochMillis = now
                 )
             }

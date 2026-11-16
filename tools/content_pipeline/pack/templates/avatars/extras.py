@@ -59,7 +59,8 @@ def cat_ears(sizes: Sizes) -> dict:
 
 def cat_muzzle(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
-    whisker_l = [(0.2 * w, 0.66 * h, -0.08 * w, 0.6 * h), (0.2 * w, 0.72 * h, -0.1 * w, 0.74 * h)]
+    tuft_l = [(0.02 * w, 0.50 * h), (-0.18 * w, 0.58 * h), (-0.14 * w, 0.72 * h), (0.04 * w, 0.78 * h)]
+    whisker_l = [(0.2 * w, 0.66 * h, -0.22 * w, 0.58 * h), (0.2 * w, 0.72 * h, -0.24 * w, 0.74 * h)]
     whiskers = join(
         *[line(*wl) for wl in whisker_l],
         *[_mirror_line(*wl, box_w=w) for wl in whisker_l],
@@ -67,6 +68,11 @@ def cat_muzzle(sizes: Sizes) -> dict:
     return _part(
         "muzzle",
         [
+            layer(
+                "HEAD", "HEAD_OVER",
+                join(poly(tuft_l), poly(_mirror_pts(tuft_l, w))),
+                "tint", shade=-0.06, shading="flat",
+            ),
             layer("HEAD", "HEAD", ellipse(0.5 * w, 0.72 * h, 0.24 * w, 0.16 * h), "primary", order=3, shading="flat"),
             layer(
                 "HEAD", "FACE",
@@ -74,6 +80,20 @@ def cat_muzzle(sizes: Sizes) -> dict:
                 "secondary", shading="flat",
             ),
             line_layer("HEAD", "FACE", whiskers, "outline", width=1.5),
+        ],
+    )
+
+
+def cat_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.04 * lw, 0, 1.08 * lw, 0.78 * lh, 0.18 * lw),
+                "tint", shade=-0.08, order=1, shading="block", depth=4, mirror=True,
+            )
         ],
     )
 
@@ -124,10 +144,24 @@ def dog_ears(sizes: Sizes) -> dict:
             layer(
                 "HEAD", "HEAD_OVER",
                 join(
-                    round_rect(-0.16 * w, 0.05 * h, 0.26 * w, 0.78 * h, 0.1 * w),
-                    round_rect(0.9 * w, 0.05 * h, 0.26 * w, 0.78 * h, 0.1 * w),
+                    round_rect(-0.22 * w, 0.05 * h, 0.30 * w, 0.80 * h, 0.12 * w),
+                    round_rect(0.92 * w, 0.05 * h, 0.30 * w, 0.80 * h, 0.12 * w),
                 ),
                 "tint", shade=-0.3, shading="flat",
+            )
+        ],
+    )
+
+
+def dog_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.04 * lw, 0, 1.08 * lw, 0.78 * lh, 0.18 * lw),
+                "tint", shade=-0.10, order=1, shading="block", depth=4, mirror=True,
             )
         ],
     )
@@ -181,17 +215,52 @@ def dog_tail(sizes: Sizes) -> dict:
 
 def knight_pauldrons(sizes: Sizes) -> dict:
     aw, ah = sizes["ARM_L"]
+    outer_plate = [
+        (-0.32 * aw, 0.24 * ah),
+        (-0.24 * aw, -0.20 * ah),
+        (0.45 * aw, -0.18 * ah),
+        (1.18 * aw, 0.02 * ah),
+        (1.18 * aw, 0.26 * ah),
+        (0.30 * aw, 0.30 * ah),
+    ]
+    lower_lame = [
+        (-0.26 * aw, 0.24 * ah),
+        (1.14 * aw, 0.22 * ah),
+        (1.10 * aw, 0.38 * ah),
+        (-0.20 * aw, 0.40 * ah),
+    ]
+    crest_stripe = [
+        (0.08 * aw, -0.17 * ah),
+        (0.34 * aw, -0.16 * ah),
+        (0.30 * aw, 0.28 * ah),
+        (0.04 * aw, 0.28 * ah),
+    ]
     return _part(
         "pauldrons",
         [
             layer(
                 "ARM_L", "ARM",
-                round_rect(-0.2 * aw, -0.12 * ah, 1.4 * aw, 0.3 * ah, 0.2 * aw),
-                "secondary", order=3, shading="block", depth=4, mirror=True,
+                poly(lower_lame),
+                "secondary", shade=-0.12, order=4, shading="flat", stroke=("outline", 1.5), mirror=True,
             ),
-            line_layer(
-                "ARM_L", "ARM", line(-0.2 * aw, 0.18 * ah, 1.2 * aw, 0.18 * ah),
-                "outline", width=1.5, order=4, mirror=True,
+            layer(
+                "ARM_L", "ARM",
+                poly(outer_plate),
+                "secondary", order=5, shading="block", depth=4, stroke=("outline", 1.5), mirror=True,
+            ),
+            layer(
+                "ARM_L", "ARM",
+                poly(crest_stripe),
+                "accent", order=6, shading="flat", mirror=True,
+            ),
+            layer(
+                "ARM_L", "ARM",
+                join(
+                    circle(-0.10 * aw, 0.08 * ah, 2.5),
+                    circle(0.65 * aw, 0.10 * ah, 2.5),
+                    circle(0.95 * aw, 0.14 * ah, 2.5),
+                ),
+                "primary", order=7, shading="flat", mirror=True,
             ),
         ],
     )
@@ -199,6 +268,19 @@ def knight_pauldrons(sizes: Sizes) -> dict:
 
 def knight_breastplate(sizes: Sizes) -> dict:
     tw, th = sizes["TORSO"]
+    gorget = [
+        (0.14 * tw, -0.06 * th),
+        (0.86 * tw, -0.06 * th),
+        (0.94 * tw, 0.10 * th),
+        (0.50 * tw, 0.16 * th),
+        (0.06 * tw, 0.10 * th),
+    ]
+    tasset_l = [
+        (-0.04 * tw, 0.78 * th),
+        (0.46 * tw, 0.78 * th),
+        (0.42 * tw, 0.98 * th),
+        (-0.08 * tw, 0.96 * th),
+    ]
     return _part(
         "breastplate",
         [
@@ -217,15 +299,36 @@ def knight_breastplate(sizes: Sizes) -> dict:
                 poly([(0.1 * tw, 0), (0.28 * tw, 0), (0.9 * tw, 0.84 * th), (0.72 * tw, 0.84 * th)]),
                 "accent", order=2, shading="flat",
             ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                poly(gorget),
+                "secondary", order=10, shading="flat", stroke=("outline", 1.4),
+            ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                join(poly(tasset_l), poly(_mirror_pts(tasset_l, tw))),
+                "secondary", shade=-0.08, order=10, shading="flat", stroke=("outline", 1.4),
+            ),
         ],
     )
 
 
 def knight_sideburns(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
+    cheek_guard_l = [
+        (-0.14 * w, 0.18 * h),
+        (0.06 * w, 0.16 * h),
+        (0.08 * w, 0.62 * h),
+        (-0.10 * w, 0.56 * h),
+    ]
     return _part(
         "sideburns",
         [
+            layer(
+                "HEAD", "HEAD_OVER",
+                join(poly(cheek_guard_l), poly(_mirror_pts(cheek_guard_l, w))),
+                "secondary", order=2, shading="flat", stroke=("outline", 1.2),
+            ),
             layer(
                 "HEAD", "HEAD_OVER",
                 join(
@@ -522,8 +625,9 @@ def fox_ears(sizes: Sizes) -> dict:
 
 def fox_muzzle(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
-    cheek_l = [(-0.08 * w, 0.56 * h), (0.5 * w, 0.56 * h), (0.5 * w, 0.96 * h), (0.08 * w, 0.88 * h)]
-    whisker_l = [(0.18 * w, 0.68 * h, -0.10 * w, 0.64 * h), (0.18 * w, 0.74 * h, -0.10 * w, 0.76 * h)]
+    cheek_l = [(-0.18 * w, 0.58 * h), (0.5 * w, 0.54 * h), (0.5 * w, 0.96 * h), (0.04 * w, 0.90 * h)]
+    tuft_l = [(-0.02 * w, 0.46 * h), (-0.20 * w, 0.54 * h), (-0.04 * w, 0.68 * h)]
+    whisker_l = [(0.18 * w, 0.68 * h, -0.18 * w, 0.64 * h), (0.18 * w, 0.74 * h, -0.18 * w, 0.76 * h)]
     whiskers = join(
         *[line(*wl) for wl in whisker_l],
         *[_mirror_line(*wl, box_w=w) for wl in whisker_l],
@@ -531,6 +635,11 @@ def fox_muzzle(sizes: Sizes) -> dict:
     return _part(
         "muzzle",
         [
+            layer(
+                "HEAD", "HEAD_OVER",
+                join(poly(tuft_l), poly(_mirror_pts(tuft_l, w))),
+                "primary", shading="flat",
+            ),
             layer(
                 "HEAD", "HEAD",
                 join(poly(cheek_l), poly(_mirror_pts(cheek_l, w))),
@@ -555,6 +664,25 @@ def fox_bib(sizes: Sizes) -> dict:
                 "TORSO", "TORSO",
                 poly([(0.18 * tw, 0.04 * th), (0.82 * tw, 0.04 * th), (0.68 * tw, 0.44 * th), (0.5 * tw, 0.68 * th), (0.32 * tw, 0.44 * th)]),
                 "primary", order=2, shading="flat",
+            ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                poly([(0.24 * tw, -0.02 * th), (0.76 * tw, -0.02 * th), (0.64 * tw, 0.18 * th), (0.50 * tw, 0.28 * th), (0.36 * tw, 0.18 * th)]),
+                "primary", order=10, shading="flat", stroke=("outline", 1.2),
+            ),
+        ],
+    )
+
+
+def fox_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.04 * lw, 0, 1.08 * lw, 0.78 * lh, 0.18 * lw),
+                "secondary", order=1, shading="block", depth=4, mirror=True,
             )
         ],
     )
@@ -583,14 +711,14 @@ def fox_tail(sizes: Sizes) -> dict:
 
 def owl_tufts(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
-    tuft_l = [(-0.04 * w, 0.14 * h), (-0.18 * w, -0.28 * h), (0.28 * w, 0.04 * h)]
+    tuft_l = [(-0.04 * w, 0.24 * h), (-0.26 * w, -0.22 * h), (0.28 * w, 0.06 * h)]
     return _part(
         "ears",
         [
             layer(
                 "HEAD", "HEAD_OVER",
                 join(poly(tuft_l), poly(_mirror_pts(tuft_l, w))),
-                "primary", shading="flat",
+                "primary", shading="flat", stroke=("outline", 1.2),
             ),
         ],
     )
@@ -630,6 +758,46 @@ def owl_chest(sizes: Sizes) -> dict:
         [
             layer("TORSO", "TORSO", ellipse(0.5 * tw, 0.48 * th, 0.34 * tw, 0.38 * th), "accent", order=2, shading="flat"),
             layer("TORSO", "TORSO", chevrons, "primary", order=3, shading="flat"),
+            layer(
+                "TORSO", "TORSO_OVER",
+                join(
+                    ellipse(-0.02 * tw, 0.54 * th, 0.12 * tw, 0.34 * th),
+                    ellipse(1.02 * tw, 0.54 * th, 0.12 * tw, 0.34 * th),
+                ),
+                "tint", shade=-0.06, order=10, shading="flat", stroke=("outline", 1.2),
+            ),
+        ],
+    )
+
+
+def owl_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.08 * lw, 0, 1.16 * lw, 0.74 * lh, 0.28 * lw),
+                "tint", shade=-0.06, order=1, shading="block", depth=4, mirror=True,
+            )
+        ],
+    )
+
+
+def owl_talons(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "shoes",
+        [
+            layer(
+                "LEG_L", "FOOTWEAR",
+                join(
+                    round_rect(-0.08 * lw, 0.76 * lh, 0.38 * lw, 0.24 * lh, 3),
+                    round_rect(0.30 * lw, 0.76 * lh, 0.38 * lw, 0.24 * lh, 3),
+                    round_rect(0.68 * lw, 0.76 * lh, 0.38 * lw, 0.24 * lh, 3),
+                ),
+                "secondary", shading="block", depth=4, mirror=True,
+            )
         ],
     )
 
@@ -661,13 +829,13 @@ def bear_ears(sizes: Sizes) -> dict:
         "ears",
         [
             layer(
-                "HEAD", "HEAD",
-                join(circle(0.14 * w, 0.04 * h, 0.18 * w), circle(0.86 * w, 0.04 * h, 0.18 * w)),
-                "tint", shade=-0.14, shading="flat",
+                "HEAD", "HEAD_OVER",
+                join(circle(0.02 * w, 0.16 * h, 0.22 * w), circle(0.98 * w, 0.16 * h, 0.22 * w)),
+                "tint", shade=-0.14, shading="flat", stroke=("outline", 1.5),
             ),
             layer(
-                "HEAD", "HEAD",
-                join(circle(0.14 * w, 0.05 * h, 0.10 * w), circle(0.86 * w, 0.05 * h, 0.10 * w)),
+                "HEAD", "HEAD_OVER",
+                join(circle(0.02 * w, 0.17 * h, 0.12 * w), circle(0.98 * w, 0.17 * h, 0.12 * w)),
                 "primary", order=1, shading="flat",
             ),
         ],
@@ -679,9 +847,17 @@ def bear_snout(sizes: Sizes) -> dict:
     return _part(
         "snout",
         [
-            layer("HEAD", "HEAD", ellipse(0.5 * w, 0.72 * h, 0.25 * w, 0.18 * h), "primary", order=3, shading="flat"),
-            layer("HEAD", "FACE", ellipse(0.5 * w, 0.58 * h, 0.10 * w, 0.07 * h), "secondary", shading="flat"),
-            line_layer("HEAD", "FACE", line(0.5 * w, 0.64 * h, 0.5 * w, 0.74 * h), "outline", width=1.5, order=1),
+            layer(
+                "HEAD", "HEAD",
+                join(
+                    ellipse(0.06 * w, 0.66 * h, 0.18 * w, 0.22 * h),
+                    ellipse(0.94 * w, 0.66 * h, 0.18 * w, 0.22 * h),
+                ),
+                "tint", order=2, shading="flat", stroke=("outline", 1.4),
+            ),
+            layer("HEAD", "HEAD", ellipse(0.5 * w, 0.72 * h, 0.28 * w, 0.20 * h), "primary", order=3, shading="flat"),
+            layer("HEAD", "FACE", ellipse(0.5 * w, 0.58 * h, 0.12 * w, 0.08 * h), "secondary", shading="flat"),
+            line_layer("HEAD", "FACE", line(0.5 * w, 0.64 * h, 0.5 * w, 0.76 * h), "outline", width=1.6, order=1),
         ],
     )
 
@@ -691,7 +867,76 @@ def bear_belly(sizes: Sizes) -> dict:
     return _part(
         "belly",
         [
-            layer("TORSO", "TORSO", ellipse(0.5 * tw, 0.52 * th, 0.35 * tw, 0.38 * th), "primary", order=2, shading="flat"),
+            layer(
+                "TORSO", "TORSO",
+                ellipse(0.5 * tw, 0.54 * th, 0.68 * tw, 0.48 * th),
+                "tint", order=2, shading="gradient", stroke=("outline", 1.5),
+            ),
+            layer(
+                "TORSO", "TORSO",
+                ellipse(0.5 * tw, 0.56 * th, 0.44 * tw, 0.40 * th),
+                "primary", order=3, shading="flat",
+            ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                join(
+                    ellipse(-0.04 * tw, 0.58 * th, 0.14 * tw, 0.36 * th),
+                    ellipse(1.04 * tw, 0.58 * th, 0.14 * tw, 0.36 * th),
+                    ellipse(0.50 * tw, 0.88 * th, 0.54 * tw, 0.20 * th),
+                ),
+                "tint", order=10, shading="gradient", stroke=("outline", 1.5),
+            ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                join(
+                    ellipse(0.50 * tw, 0.86 * th, 0.36 * tw, 0.14 * th),
+                    poly([(0.34 * tw, -0.02 * th), (0.66 * tw, -0.02 * th), (0.58 * tw, 0.14 * th), (0.50 * tw, 0.20 * th), (0.42 * tw, 0.14 * th)]),
+                ),
+                "primary", order=11, shading="flat",
+            ),
+        ],
+    )
+
+
+def bear_arms(sizes: Sizes) -> dict:
+    aw, ah = sizes["ARM_L"]
+    hw, hh = sizes["HAND_L"]
+    return _part(
+        "arms",
+        [
+            layer(
+                "ARM_L", "ARM",
+                round_rect(-0.08 * aw, 0.02 * ah, 1.16 * aw, 0.78 * ah, 0.35 * aw),
+                "tint", order=0, shading="block", depth=4, mirror=True,
+            ),
+            layer(
+                "ARM_L", "ARM",
+                ellipse(0.96 * aw, 0.26 * ah, 0.20 * aw, 0.22 * ah),
+                "tint", shade=-0.06, order=4, shading="flat", stroke=("outline", 1.3), mirror=True,
+            ),
+            layer(
+                "HAND_L", "HAND",
+                join(
+                    round_rect(0.10 * hw, 0.78 * hh, 0.18 * hw, 0.24 * hh, 2),
+                    round_rect(0.41 * hw, 0.80 * hh, 0.18 * hw, 0.24 * hh, 2),
+                    round_rect(0.72 * hw, 0.78 * hh, 0.18 * hw, 0.24 * hh, 2),
+                ),
+                "secondary", order=2, shading="flat", mirror=True,
+            ),
+        ],
+    )
+
+
+def bear_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.08 * lw, 0, 1.16 * lw, 0.78 * lh, 0.25 * lw),
+                "tint", shade=-0.08, order=1, shading="block", depth=4, mirror=True,
+            )
         ],
     )
 
@@ -703,7 +948,7 @@ def bear_tail(sizes: Sizes) -> dict:
         [
             layer(
                 "TAIL", "TAIL",
-                join(round_rect(0, 2, aw + 12, 10, 5), circle(aw + 12, 6, 8)),
+                join(round_rect(0, 2, aw + 12, 10, 5), circle(aw + 12, 6, 10)),
                 "tint", shade=-0.16, shading="flat",
             )
         ],
@@ -721,15 +966,19 @@ def robot_antenna(sizes: Sizes) -> dict:
                 "HEAD", "HEAD_OVER",
                 join(
                     round_rect(0.46 * w, -0.34 * h, 0.08 * w, 0.36 * h, 2),
-                    round_rect(-0.10 * w, 0.32 * h, 0.10 * w, 0.28 * h, 2),
-                    round_rect(1.00 * w, 0.32 * h, 0.10 * w, 0.28 * h, 2),
+                    round_rect(-0.18 * w, 0.28 * h, 0.18 * w, 0.34 * h, 3),
+                    round_rect(1.00 * w, 0.28 * h, 0.18 * w, 0.34 * h, 3),
                 ),
-                "secondary", shading="flat",
+                "secondary", shading="flat", stroke=("outline", 1.3),
             ),
             layer(
                 "HEAD", "HEAD_OVER",
-                circle(0.5 * w, -0.38 * h, 0.10 * w),
-                "primary", order=1, shading="flat",
+                join(
+                    circle(0.5 * w, -0.38 * h, 0.10 * w),
+                    circle(-0.22 * w, 0.45 * h, 0.07 * w),
+                    circle(1.22 * w, 0.45 * h, 0.07 * w),
+                ),
+                "primary", order=1, shading="flat", stroke=("outline", 1.2),
             ),
         ],
     )
@@ -742,12 +991,18 @@ def robot_visor(sizes: Sizes) -> dict:
         [
             layer(
                 "HEAD", "HEAD",
-                round_rect(0.10 * w, 0.14 * h, 0.80 * w, 0.12 * h, 3),
-                "primary", order=2, shading="flat",
+                round_rect(0.08 * w, 0.12 * h, 0.84 * w, 0.14 * h, 3),
+                "primary", order=2, shading="flat", stroke=("outline", 1.2),
             ),
             layer(
                 "HEAD", "HEAD",
-                round_rect(0.20 * w, 0.82 * h, 0.60 * w, 0.12 * h, 2),
+                join(
+                    round_rect(0.18 * w, 0.80 * h, 0.64 * w, 0.14 * h, 2),
+                    circle(0.10 * w, 0.10 * h, 2.2),
+                    circle(0.90 * w, 0.10 * h, 2.2),
+                    circle(0.10 * w, 0.88 * h, 2.2),
+                    circle(0.90 * w, 0.88 * h, 2.2),
+                ),
                 "secondary", order=3, shading="flat",
             ),
         ],
@@ -774,6 +1029,50 @@ def robot_core(sizes: Sizes) -> dict:
                 circle(0.5 * tw, 0.44 * th, 0.07 * tw),
                 "accent", order=4, shading="flat",
             ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                join(
+                    round_rect(0.26 * tw, -0.06 * th, 0.48 * tw, 0.10 * th, 3),
+                    round_rect(-0.10 * tw, 0.26 * th, 0.12 * tw, 0.46 * th, 3),
+                    round_rect(0.98 * tw, 0.26 * th, 0.12 * tw, 0.46 * th, 3),
+                ),
+                "secondary", order=10, shading="flat", stroke=("outline", 1.3),
+            ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                join(
+                    circle(-0.04 * tw, 0.38 * th, 2.5),
+                    circle(-0.04 * tw, 0.58 * th, 2.5),
+                    circle(1.04 * tw, 0.38 * th, 2.5),
+                    circle(1.04 * tw, 0.58 * th, 2.5),
+                ),
+                "primary", order=11, shading="flat",
+            ),
+        ],
+    )
+
+
+def robot_arms(sizes: Sizes) -> dict:
+    aw, ah = sizes["ARM_L"]
+    return _part(
+        "arms",
+        [
+            layer(
+                "ARM_L", "ARM",
+                rect(0.22 * aw, 0, 0.56 * aw, 0.92 * ah),
+                "outline", shade=0.15, order=0, shading="block", depth=4, mirror=True,
+            ),
+            layer(
+                "ARM_L", "ARM",
+                join(
+                    rect(0.08 * aw, 0.08 * ah, 0.14 * aw, 0.80 * ah),
+                    rect(0.78 * aw, 0.08 * ah, 0.14 * aw, 0.80 * ah),
+                    round_rect(0.14 * aw, 0.24 * ah, 0.72 * aw, 0.08 * ah, 2),
+                    round_rect(0.14 * aw, 0.36 * ah, 0.72 * aw, 0.08 * ah, 2),
+                    round_rect(0.14 * aw, 0.74 * ah, 0.72 * aw, 0.08 * ah, 2),
+                ),
+                "secondary", order=1, shading="flat", stroke=("outline", 1.1), mirror=True,
+            ),
         ],
     )
 
@@ -786,15 +1085,77 @@ def robot_joints(sizes: Sizes) -> dict:
             layer(
                 "ARM_L", "ARM",
                 join(
-                    round_rect(-0.10 * aw, 0.04 * ah, 1.20 * aw, 0.12 * ah, 3),
-                    round_rect(-0.06 * aw, 0.46 * ah, 1.12 * aw, 0.10 * ah, 2),
+                    ellipse(0.50 * aw, 0.12 * ah, 0.68 * aw, 0.14 * ah),
+                    round_rect(-0.20 * aw, 0.48 * ah, 1.40 * aw, 0.15 * ah, 4),
+                    round_rect(-0.14 * aw, 0.66 * ah, 1.28 * aw, 0.10 * ah, 3),
+                    rect(-0.16 * aw, 0.24 * ah, 0.14 * aw, 0.44 * ah),
+                    rect(1.02 * aw, 0.24 * ah, 0.14 * aw, 0.44 * ah),
                 ),
-                "secondary", order=2, shading="flat", mirror=True,
+                "secondary", order=4, shading="flat", stroke=("outline", 1.4), mirror=True,
             ),
             layer(
                 "ARM_L", "ARM",
-                circle(0.5 * aw, 0.10 * ah, 0.12 * aw),
-                "accent", order=3, shading="flat", mirror=True,
+                join(
+                    circle(0.50 * aw, 0.12 * ah, 0.16 * aw),
+                    circle(-0.08 * aw, 0.555 * ah, 0.09 * aw),
+                    circle(1.08 * aw, 0.555 * ah, 0.09 * aw),
+                ),
+                "accent", order=5, shading="flat", mirror=True,
+            ),
+            layer(
+                "ARM_L", "ARM",
+                circle(0.50 * aw, 0.555 * ah, 0.13 * aw),
+                "primary", order=6, shading="flat", stroke=("outline", 1.2), mirror=True,
+            ),
+        ],
+    )
+
+
+def robot_claws(sizes: Sizes) -> dict:
+    hw, hh = sizes["HAND_L"]
+    jaw_l = [
+        (0.04 * hw, 0.14 * hh),
+        (-0.18 * hw, 0.52 * hh),
+        (0.16 * hw, 0.98 * hh),
+        (0.32 * hw, 0.86 * hh),
+        (0.14 * hw, 0.54 * hh),
+        (0.30 * hw, 0.24 * hh),
+    ]
+    jaw_r = _mirror_pts(jaw_l, hw)
+    return _part(
+        "hands",
+        [
+            layer(
+                "HAND_L", "HAND",
+                join(poly(jaw_l), poly(jaw_r)),
+                "secondary", order=0, shading="block", depth=4, stroke=("outline", 1.4), mirror=True,
+            ),
+            layer(
+                "HAND_L", "HAND",
+                round_rect(0.06 * hw, 0.04 * hh, 0.88 * hw, 0.22 * hh, 3),
+                "accent", order=1, shading="flat", stroke=("outline", 1.2), mirror=True,
+            ),
+        ],
+    )
+
+
+def robot_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                join(
+                    rect(0.14 * lw, 0, 0.72 * lw, 0.76 * lh),
+                    round_rect(-0.06 * lw, 0.34 * lh, 1.12 * lw, 0.14 * lh, 3),
+                ),
+                "secondary", order=1, shading="block", depth=4, stroke=("outline", 1.2), mirror=True,
+            ),
+            layer(
+                "LEG_L", "LEGS",
+                circle(0.50 * lw, 0.41 * lh, 0.12 * lw),
+                "accent", order=2, shading="flat", mirror=True,
             ),
         ],
     )
@@ -895,6 +1256,20 @@ def unicorn_tail(sizes: Sizes) -> dict:
     )
 
 
+def unicorn_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.04 * lw, 0, 1.08 * lw, 0.76 * lh, 0.16 * lw),
+                "tint", shade=-0.04, order=1, shading="block", depth=4, mirror=True,
+            )
+        ],
+    )
+
+
 def unicorn_hooves(sizes: Sizes) -> dict:
     lw, lh = sizes["LEG_L"]
     return _part(
@@ -913,8 +1288,8 @@ def unicorn_hooves(sizes: Sizes) -> dict:
 
 def alien_antennae(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
-    ear_l = [(-0.02 * w, 0.34 * h), (-0.22 * w, 0.22 * h), (-0.02 * w, 0.56 * h)]
-    stalk_l = [(0.26 * w, 0.04 * h), (0.18 * w, -0.34 * h), (0.24 * w, -0.34 * h), (0.32 * w, 0.04 * h)]
+    ear_l = [(-0.02 * w, 0.34 * h), (-0.24 * w, 0.22 * h), (-0.02 * w, 0.56 * h)]
+    stalk_l = [(0.14 * w, 0.10 * h), (-0.14 * w, -0.32 * h), (-0.06 * w, -0.34 * h), (0.22 * w, 0.08 * h)]
     return _part(
         "antennae",
         [
@@ -930,8 +1305,8 @@ def alien_antennae(sizes: Sizes) -> dict:
             ),
             layer(
                 "HEAD", "HEAD_OVER",
-                join(circle(0.21 * w, -0.36 * h, 0.08 * w), circle(0.79 * w, -0.36 * h, 0.08 * w)),
-                "accent", order=1, shading="flat",
+                join(circle(-0.10 * w, -0.35 * h, 0.09 * w), circle(1.10 * w, -0.35 * h, 0.09 * w)),
+                "accent", order=1, shading="flat", stroke=("outline", 1.2),
             ),
         ],
     )
@@ -951,6 +1326,11 @@ def alien_collar(sizes: Sizes) -> dict:
                 "TORSO", "TORSO",
                 circle(0.5 * tw, 0.22 * th, 0.10 * tw),
                 "accent", order=3, shading="flat",
+            ),
+            layer(
+                "TORSO", "TORSO_OVER",
+                poly([(-0.12 * tw, -0.06 * th), (1.12 * tw, -0.06 * th), (0.86 * tw, 0.16 * th), (0.14 * tw, 0.16 * th)]),
+                "secondary", order=10, shading="flat", stroke=("outline", 1.2),
             ),
         ],
     )
@@ -978,15 +1358,15 @@ def alien_spots(sizes: Sizes) -> dict:
 
 def dragon_horns(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
-    horn_l = [(0.10 * w, 0.08 * h), (-0.06 * w, -0.42 * h), (0.30 * w, 0.02 * h)]
-    frill_l = [(0.0 * w, 0.30 * h), (-0.18 * w, 0.24 * h), (-0.14 * w, 0.48 * h), (0.0 * w, 0.56 * h)]
+    horn_l = [(0.06 * w, 0.12 * h), (-0.18 * w, -0.44 * h), (0.28 * w, 0.02 * h)]
+    frill_l = [(0.0 * w, 0.28 * h), (-0.24 * w, 0.22 * h), (-0.20 * w, 0.50 * h), (0.0 * w, 0.58 * h)]
     return _part(
         "horns",
         [
             layer(
                 "HEAD", "HEAD_OVER",
                 join(poly(horn_l), poly(_mirror_pts(horn_l, w))),
-                "primary", shading="flat",
+                "primary", shading="flat", stroke=("outline", 1.2),
             ),
             layer(
                 "HEAD", "HEAD_OVER",
@@ -994,9 +1374,9 @@ def dragon_horns(sizes: Sizes) -> dict:
                 "accent", order=1, shading="flat",
             ),
             layer(
-                "HEAD", "HEAD",
+                "HEAD", "HEAD_OVER",
                 join(poly(frill_l), poly(_mirror_pts(frill_l, w))),
-                "secondary", shading="flat",
+                "secondary", order=2, shading="flat", stroke=("outline", 1.2),
             ),
         ],
     )
@@ -1006,17 +1386,17 @@ def dragon_wings(sizes: Sizes) -> dict:
     tw, th = sizes["TORSO"]
     wing_l = [
         (0.08 * tw, 0.14 * th),
-        (-0.24 * tw, -0.14 * th),
-        (-0.22 * tw, 0.36 * th),
-        (-0.10 * tw, 0.30 * th),
-        (-0.06 * tw, 0.48 * th),
-        (0.08 * tw, 0.40 * th),
+        (-0.48 * tw, -0.22 * th),
+        (-0.44 * tw, 0.42 * th),
+        (-0.26 * tw, 0.34 * th),
+        (-0.18 * tw, 0.56 * th),
+        (0.08 * tw, 0.44 * th),
     ]
     inner_l = [
         (0.06 * tw, 0.18 * th),
-        (-0.18 * tw, -0.02 * th),
-        (-0.16 * tw, 0.28 * th),
-        (0.06 * tw, 0.34 * th),
+        (-0.38 * tw, -0.06 * th),
+        (-0.34 * tw, 0.32 * th),
+        (0.06 * tw, 0.36 * th),
     ]
     return _part(
         "wings",
@@ -1024,7 +1404,7 @@ def dragon_wings(sizes: Sizes) -> dict:
             layer(
                 "TORSO", "BACK",
                 join(poly(wing_l), poly(_mirror_pts(wing_l, tw))),
-                "secondary", shading="flat", parallax=0.2,
+                "secondary", shading="flat", stroke=("outline", 1.4), parallax=0.2,
             ),
             layer(
                 "TORSO", "BACK",
@@ -1080,6 +1460,20 @@ def dragon_belly(sizes: Sizes) -> dict:
     )
 
 
+def dragon_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(-0.06 * lw, 0, 1.12 * lw, 0.78 * lh, 0.20 * lw),
+                "tint", shade=-0.10, order=1, shading="block", depth=4, mirror=True,
+            )
+        ],
+    )
+
+
 def dragon_tail(sizes: Sizes) -> dict:
     aw = sizes["ARM_L"][0]
     return _part(
@@ -1103,14 +1497,17 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "cat_ears": cat_ears,
     "cat_muzzle": cat_muzzle,
     "cat_stripes": cat_stripes,
+    "cat_legs": cat_legs,
     "cat_tail": cat_tail,
     "dog_ears": dog_ears,
     "dog_snout": dog_snout,
     "dog_spot": dog_spot,
+    "dog_legs": dog_legs,
     "dog_tail": dog_tail,
     "fox_ears": fox_ears,
     "fox_muzzle": fox_muzzle,
     "fox_bib": fox_bib,
+    "fox_legs": fox_legs,
     "fox_tail": fox_tail,
     "knight_pauldrons": knight_pauldrons,
     "knight_breastplate": knight_breastplate,
@@ -1118,6 +1515,8 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "owl_tufts": owl_tufts,
     "owl_face": owl_face,
     "owl_chest": owl_chest,
+    "owl_legs": owl_legs,
+    "owl_talons": owl_talons,
     "owl_tail": owl_tail,
     "princess_hair": princess_hair,
     "princess_skirt": princess_skirt,
@@ -1126,6 +1525,8 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "bear_ears": bear_ears,
     "bear_snout": bear_snout,
     "bear_belly": bear_belly,
+    "bear_arms": bear_arms,
+    "bear_legs": bear_legs,
     "bear_tail": bear_tail,
     "wizard_beard": wizard_beard,
     "wizard_brows": wizard_brows,
@@ -1133,7 +1534,10 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "robot_antenna": robot_antenna,
     "robot_visor": robot_visor,
     "robot_core": robot_core,
+    "robot_arms": robot_arms,
     "robot_joints": robot_joints,
+    "robot_claws": robot_claws,
+    "robot_legs": robot_legs,
     "witch_hair": witch_hair,
     "witch_face": witch_face,
     "witch_stockings": witch_stockings,
@@ -1141,6 +1545,7 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "unicorn_horn_ears": unicorn_horn_ears,
     "unicorn_mane": unicorn_mane,
     "unicorn_muzzle": unicorn_muzzle,
+    "unicorn_legs": unicorn_legs,
     "unicorn_tail": unicorn_tail,
     "unicorn_hooves": unicorn_hooves,
     "alien_antennae": alien_antennae,
@@ -1150,5 +1555,6 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "dragon_wings": dragon_wings,
     "dragon_snout": dragon_snout,
     "dragon_belly": dragon_belly,
+    "dragon_legs": dragon_legs,
     "dragon_tail": dragon_tail,
 }
