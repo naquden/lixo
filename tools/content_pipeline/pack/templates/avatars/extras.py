@@ -830,12 +830,12 @@ def bear_ears(sizes: Sizes) -> dict:
         [
             layer(
                 "HEAD", "HEAD_OVER",
-                join(circle(0.02 * w, 0.16 * h, 0.22 * w), circle(0.98 * w, 0.16 * h, 0.22 * w)),
-                "tint", shade=-0.14, shading="flat", stroke=("outline", 1.5),
+                join(circle(0.04 * w, 0.14 * h, 0.22 * w), circle(0.96 * w, 0.14 * h, 0.22 * w)),
+                "tint", shade=-0.14, shading="flat",
             ),
             layer(
                 "HEAD", "HEAD_OVER",
-                join(circle(0.02 * w, 0.17 * h, 0.12 * w), circle(0.98 * w, 0.17 * h, 0.12 * w)),
+                join(circle(0.04 * w, 0.15 * h, 0.12 * w), circle(0.96 * w, 0.15 * h, 0.12 * w)),
                 "primary", order=1, shading="flat",
             ),
         ],
@@ -853,7 +853,7 @@ def bear_snout(sizes: Sizes) -> dict:
                     ellipse(0.06 * w, 0.66 * h, 0.18 * w, 0.22 * h),
                     ellipse(0.94 * w, 0.66 * h, 0.18 * w, 0.22 * h),
                 ),
-                "tint", order=2, shading="flat", stroke=("outline", 1.4),
+                "tint", shade=-0.04, order=2, shading="flat",
             ),
             layer("HEAD", "HEAD", ellipse(0.5 * w, 0.72 * h, 0.28 * w, 0.20 * h), "primary", order=3, shading="flat"),
             layer("HEAD", "FACE", ellipse(0.5 * w, 0.58 * h, 0.12 * w, 0.08 * h), "secondary", shading="flat"),
@@ -869,8 +869,8 @@ def bear_belly(sizes: Sizes) -> dict:
         [
             layer(
                 "TORSO", "TORSO",
-                ellipse(0.5 * tw, 0.54 * th, 0.68 * tw, 0.48 * th),
-                "tint", order=2, shading="gradient", stroke=("outline", 1.5),
+                ellipse(0.5 * tw, 0.54 * th, 0.64 * tw, 0.50 * th),
+                "tint", order=2, shading="gradient",
             ),
             layer(
                 "TORSO", "TORSO",
@@ -880,16 +880,16 @@ def bear_belly(sizes: Sizes) -> dict:
             layer(
                 "TORSO", "TORSO_OVER",
                 join(
-                    ellipse(-0.04 * tw, 0.58 * th, 0.14 * tw, 0.36 * th),
-                    ellipse(1.04 * tw, 0.58 * th, 0.14 * tw, 0.36 * th),
-                    ellipse(0.50 * tw, 0.88 * th, 0.54 * tw, 0.20 * th),
+                    ellipse(-0.02 * tw, 0.56 * th, 0.14 * tw, 0.38 * th),
+                    ellipse(1.02 * tw, 0.56 * th, 0.14 * tw, 0.38 * th),
+                    ellipse(0.50 * tw, 0.84 * th, 0.56 * tw, 0.24 * th),
                 ),
-                "tint", order=10, shading="gradient", stroke=("outline", 1.5),
+                "tint", order=10, shading="gradient",
             ),
             layer(
                 "TORSO", "TORSO_OVER",
                 join(
-                    ellipse(0.50 * tw, 0.86 * th, 0.36 * tw, 0.14 * th),
+                    ellipse(0.50 * tw, 0.83 * th, 0.40 * tw, 0.17 * th),
                     poly([(0.34 * tw, -0.02 * th), (0.66 * tw, -0.02 * th), (0.58 * tw, 0.14 * th), (0.50 * tw, 0.20 * th), (0.42 * tw, 0.14 * th)]),
                 ),
                 "primary", order=11, shading="flat",
@@ -911,8 +911,8 @@ def bear_arms(sizes: Sizes) -> dict:
             ),
             layer(
                 "ARM_L", "ARM",
-                ellipse(0.96 * aw, 0.26 * ah, 0.20 * aw, 0.22 * ah),
-                "tint", shade=-0.06, order=4, shading="flat", stroke=("outline", 1.3), mirror=True,
+                ellipse(0.96 * aw, 0.28 * ah, 0.18 * aw, 0.24 * ah),
+                "tint", shade=-0.06, order=4, shading="flat", mirror=True,
             ),
             layer(
                 "HAND_L", "HAND",
