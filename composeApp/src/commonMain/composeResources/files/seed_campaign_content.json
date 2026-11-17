@@ -7,24 +7,24 @@
       "title": "Svenska Sagor: Viskande Skogen",
       "subject": "SWEDISH",
       "minGrade": 1,
-      "version": 3,
-      "updatedAt": 1793836800000
+      "version": 4,
+      "updatedAt": 1794816000000
     },
     {
       "id": "course_sv_2",
       "title": "Svenska Sagor: Kristallbergen",
       "subject": "SWEDISH",
       "minGrade": 2,
-      "version": 3,
-      "updatedAt": 1793836800000
+      "version": 4,
+      "updatedAt": 1794816000000
     },
     {
       "id": "course_sv_3",
       "title": "Svenska Sagor: Stjärnborgens Krönikor",
       "subject": "SWEDISH",
       "minGrade": 3,
-      "version": 3,
-      "updatedAt": 1793836800000
+      "version": 4,
+      "updatedAt": 1794816000000
     },
     {
       "id": "course_math_1",
@@ -55,8 +55,8 @@
       "title": "Engelska Glosresan",
       "subject": "ENGLISH",
       "minGrade": 2,
-      "version": 3,
-      "updatedAt": 1793836800000
+      "version": 4,
+      "updatedAt": 1794772500000
     }
   ],
   "levels": [
@@ -64,7 +64,7 @@
       "id": "level_1",
       "courseId": "course_sv_1",
       "order": 1,
-      "title": "Bana 1: Lixo i Skogen",
+      "title": "Bana 1: Den Tysta Skogen",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -88,7 +88,7 @@
       "id": "level_3",
       "courseId": "course_sv_1",
       "order": 3,
-      "title": "Bana 3: Den Lilla Fågeln",
+      "title": "Bana 3: Stjärnorna Slocknar",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -112,7 +112,7 @@
       "id": "level_5",
       "courseId": "course_en_1",
       "order": 5,
-      "title": "Bana 5: Glosäventyr i Viskande Skogen",
+      "title": "Bana 5: Mina husdjur",
       "biomeNameSv": "Viskande Skogen",
       "subject": "ENGLISH",
       "difficulty": 1,
@@ -136,7 +136,7 @@
       "id": "level_7",
       "courseId": "course_sv_1",
       "order": 7,
-      "title": "Bana 7: Hunden Bo",
+      "title": "Bana 7: Den Kloka Ugglan",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -160,7 +160,7 @@
       "id": "level_9",
       "courseId": "course_sv_1",
       "order": 9,
-      "title": "Bana 9: Blåbär i Skogen",
+      "title": "Bana 9: Den Tomma Lyktan",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -172,7 +172,7 @@
       "id": "level_10",
       "courseId": "course_en_1",
       "order": 10,
-      "title": "Bana 10: Glosäventyr i Viskande Skogen",
+      "title": "Bana 10: Färger",
       "biomeNameSv": "Viskande Skogen",
       "subject": "ENGLISH",
       "difficulty": 1,
@@ -184,7 +184,7 @@
       "id": "level_11",
       "courseId": "course_sv_1",
       "order": 11,
-      "title": "Bana 11: Regn i Skogen",
+      "title": "Bana 11: Skuggan på Stigen",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -208,7 +208,7 @@
       "id": "level_13",
       "courseId": "course_sv_1",
       "order": 13,
-      "title": "Bana 13: Den Kloka Ugglan",
+      "title": "Bana 13: Grodan vid Bäcken",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -232,7 +232,7 @@
       "id": "level_15",
       "courseId": "course_en_1",
       "order": 15,
-      "title": "Bana 15: Glosäventyr i Viskande Skogen",
+      "title": "Bana 15: I skogen",
       "biomeNameSv": "Viskande Skogen",
       "subject": "ENGLISH",
       "difficulty": 1,
@@ -256,7 +256,7 @@
       "id": "level_17",
       "courseId": "course_sv_1",
       "order": 17,
-      "title": "Bana 17: Bron och Bäcken",
+      "title": "Bana 17: Den Första Gnistan",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 1,
@@ -280,7 +280,7 @@
       "id": "level_19",
       "courseId": "course_sv_1",
       "order": 19,
-      "title": "Bana 19: Ekorrens Nötter",
+      "title": "Bana 19: Någon i Natten",
       "biomeNameSv": "Viskande Skogen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -292,11 +292,11 @@
       "id": "level_20",
       "courseId": "course_en_1",
       "order": 20,
-      "title": "Bana 20: Glosäventyr i Viskande Skogen",
+      "title": "Bana 20: Kläder för äventyr",
       "biomeNameSv": "Viskande Skogen",
       "subject": "ENGLISH",
       "difficulty": 2,
-      "timeRequirementSeconds": 65,
+      "timeRequirementSeconds": 55,
       "referenceWpm": 55,
       "taskId": "task_20"
     },
@@ -304,7 +304,7 @@
       "id": "level_21",
       "courseId": "course_sv_1",
       "order": 21,
-      "title": "Bana 21: Klockan i Byn",
+      "title": "Bana 21: Klockan som Stannade",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -328,7 +328,7 @@
       "id": "level_23",
       "courseId": "course_sv_1",
       "order": 23,
-      "title": "Bana 23: Bagarens Nyckel",
+      "title": "Bana 23: Klockmästaren",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -352,11 +352,11 @@
       "id": "level_25",
       "courseId": "course_en_1",
       "order": 25,
-      "title": "Bana 25: Glosäventyr i Sifferdalen",
+      "title": "Bana 25: Räkna till fem",
       "biomeNameSv": "Sifferdalen",
       "subject": "ENGLISH",
       "difficulty": 2,
-      "timeRequirementSeconds": 65,
+      "timeRequirementSeconds": 55,
       "referenceWpm": 55,
       "taskId": "task_25"
     },
@@ -376,7 +376,7 @@
       "id": "level_27",
       "courseId": "course_sv_1",
       "order": 27,
-      "title": "Bana 27: Grytan som Sjöng",
+      "title": "Bana 27: Hundra Trappsteg",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -400,7 +400,7 @@
       "id": "level_29",
       "courseId": "course_sv_1",
       "order": 29,
-      "title": "Bana 29: Fjärilarna i Boken",
+      "title": "Bana 29: Den Andra Gnistan",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -412,11 +412,11 @@
       "id": "level_30",
       "courseId": "course_en_1",
       "order": 30,
-      "title": "Bana 30: Glosäventyr i Sifferdalen",
+      "title": "Bana 30: Frukt och bär",
       "biomeNameSv": "Sifferdalen",
       "subject": "ENGLISH",
       "difficulty": 2,
-      "timeRequirementSeconds": 65,
+      "timeRequirementSeconds": 55,
       "referenceWpm": 55,
       "taskId": "task_30"
     },
@@ -424,7 +424,7 @@
       "id": "level_31",
       "courseId": "course_sv_1",
       "order": 31,
-      "title": "Bana 31: Ugglans Karta",
+      "title": "Bana 31: Trollkarlens Gåva",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -448,7 +448,7 @@
       "id": "level_33",
       "courseId": "course_sv_1",
       "order": 33,
-      "title": "Bana 33: Den Konstiga Kompassen",
+      "title": "Bana 33: Den Svarta Fjädern",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 2,
@@ -472,11 +472,11 @@
       "id": "level_35",
       "courseId": "course_en_1",
       "order": 35,
-      "title": "Bana 35: Glosäventyr i Sifferdalen",
+      "title": "Bana 35: Matbordet",
       "biomeNameSv": "Sifferdalen",
       "subject": "ENGLISH",
       "difficulty": 3,
-      "timeRequirementSeconds": 75,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 70,
       "taskId": "task_35"
     },
@@ -496,7 +496,7 @@
       "id": "level_37",
       "courseId": "course_sv_2",
       "order": 37,
-      "title": "Bana 37: Skattkistan under Näckrosen",
+      "title": "Bana 37: Flickan på Marknaden",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -520,7 +520,7 @@
       "id": "level_39",
       "courseId": "course_sv_2",
       "order": 39,
-      "title": "Bana 39: Marknaden i Sifferdalen",
+      "title": "Bana 39: Miras Hemlighet",
       "biomeNameSv": "Sifferdalen",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -532,11 +532,11 @@
       "id": "level_40",
       "courseId": "course_en_1",
       "order": 40,
-      "title": "Bana 40: Glosäventyr i Sifferdalen",
+      "title": "Bana 40: Kroppen",
       "biomeNameSv": "Sifferdalen",
       "subject": "ENGLISH",
       "difficulty": 3,
-      "timeRequirementSeconds": 75,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 70,
       "taskId": "task_40"
     },
@@ -544,7 +544,7 @@
       "id": "level_41",
       "courseId": "course_sv_2",
       "order": 41,
-      "title": "Bana 41: Båtarna i Hamnen",
+      "title": "Bana 41: Den Mörka Fyren",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -568,7 +568,7 @@
       "id": "level_43",
       "courseId": "course_sv_2",
       "order": 43,
-      "title": "Bana 43: Snäckorna på Stranden",
+      "title": "Bana 43: Över Vågorna",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -592,11 +592,11 @@
       "id": "level_45",
       "courseId": "course_en_1",
       "order": 45,
-      "title": "Bana 45: Glosäventyr i Glosornas Hamn",
+      "title": "Bana 45: I hamnen",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "ENGLISH",
       "difficulty": 3,
-      "timeRequirementSeconds": 75,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 70,
       "taskId": "task_45"
     },
@@ -616,7 +616,7 @@
       "id": "level_47",
       "courseId": "course_sv_2",
       "order": 47,
-      "title": "Bana 47: Fyren vid Havet",
+      "title": "Bana 47: Fyrvaktaren",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -640,7 +640,7 @@
       "id": "level_49",
       "courseId": "course_sv_2",
       "order": 49,
-      "title": "Bana 49: Brevduvan med Guldbrevet",
+      "title": "Bana 49: Brevet från Ugglan",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -652,11 +652,11 @@
       "id": "level_50",
       "courseId": "course_en_1",
       "order": 50,
-      "title": "Bana 50: Glosäventyr i Glosornas Hamn",
+      "title": "Bana 50: Min familj",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "ENGLISH",
       "difficulty": 3,
-      "timeRequirementSeconds": 75,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 70,
       "taskId": "task_50"
     },
@@ -664,7 +664,7 @@
       "id": "level_51",
       "courseId": "course_sv_2",
       "order": 51,
-      "title": "Bana 51: Svamparna som Lyste",
+      "title": "Bana 51: Grottan under Fyren",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 3,
@@ -688,7 +688,7 @@
       "id": "level_53",
       "courseId": "course_sv_2",
       "order": 53,
-      "title": "Bana 53: Den Flygande Bokhyllan",
+      "title": "Bana 53: Rädda Ögon",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 4,
@@ -712,11 +712,11 @@
       "id": "level_55",
       "courseId": "course_en_1",
       "order": 55,
-      "title": "Bana 55: Glosäventyr i Glosornas Hamn",
+      "title": "Bana 55: Hemma i huset",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "ENGLISH",
       "difficulty": 4,
-      "timeRequirementSeconds": 85,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 85,
       "taskId": "task_55"
     },
@@ -736,7 +736,7 @@
       "id": "level_57",
       "courseId": "course_sv_2",
       "order": 57,
-      "title": "Bana 57: Drakens Varma Halsduk",
+      "title": "Bana 57: Ljus som Delas",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 4,
@@ -760,7 +760,7 @@
       "id": "level_59",
       "courseId": "course_sv_2",
       "order": 59,
-      "title": "Bana 59: Grottan som Spelade",
+      "title": "Bana 59: Riddaren Ruben",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "SWEDISH",
       "difficulty": 4,
@@ -772,11 +772,11 @@
       "id": "level_60",
       "courseId": "course_en_1",
       "order": 60,
-      "title": "Bana 60: Glosäventyr i Glosornas Hamn",
+      "title": "Bana 60: I skolan",
       "biomeNameSv": "Glosornas Hamn",
       "subject": "ENGLISH",
       "difficulty": 4,
-      "timeRequirementSeconds": 85,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 85,
       "taskId": "task_60"
     },
@@ -784,7 +784,7 @@
       "id": "level_61",
       "courseId": "course_sv_2",
       "order": 61,
-      "title": "Bana 61: Riddarens Vagn",
+      "title": "Bana 61: Stenen som Nös",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 4,
@@ -808,7 +808,7 @@
       "id": "level_63",
       "courseId": "course_sv_2",
       "order": 63,
-      "title": "Bana 63: Bron mellan Bergen",
+      "title": "Bana 63: Bron över Ravinen",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 4,
@@ -832,11 +832,11 @@
       "id": "level_65",
       "courseId": "course_en_1",
       "order": 65,
-      "title": "Bana 65: Glosäventyr i Kristallbergen",
+      "title": "Bana 65: I bergen",
       "biomeNameSv": "Kristallbergen",
       "subject": "ENGLISH",
       "difficulty": 4,
-      "timeRequirementSeconds": 85,
+      "timeRequirementSeconds": 65,
       "referenceWpm": 85,
       "taskId": "task_65"
     },
@@ -856,7 +856,7 @@
       "id": "level_67",
       "courseId": "course_sv_2",
       "order": 67,
-      "title": "Bana 67: Snöleopardens Spår",
+      "title": "Bana 67: Snöleopardens Berättelse",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 4,
@@ -880,7 +880,7 @@
       "id": "level_69",
       "courseId": "course_sv_3",
       "order": 69,
-      "title": "Bana 69: Spegelsjöns Gåta",
+      "title": "Bana 69: Sjungande Grottan",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -892,11 +892,11 @@
       "id": "level_70",
       "courseId": "course_en_1",
       "order": 70,
-      "title": "Bana 70: Glosäventyr i Kristallbergen",
+      "title": "Bana 70: Väder och vind",
       "biomeNameSv": "Kristallbergen",
       "subject": "ENGLISH",
       "difficulty": 5,
-      "timeRequirementSeconds": 95,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 100,
       "taskId": "task_70"
     },
@@ -904,7 +904,7 @@
       "id": "level_71",
       "courseId": "course_sv_3",
       "order": 71,
-      "title": "Bana 71: Smedens Stjärnsköld",
+      "title": "Bana 71: Ruben Sänker Svärdet",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -928,7 +928,7 @@
       "id": "level_73",
       "courseId": "course_sv_3",
       "order": 73,
-      "title": "Bana 73: Klocktornets Melodi",
+      "title": "Bana 73: Novas Berättelse",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -952,11 +952,11 @@
       "id": "level_75",
       "courseId": "course_en_1",
       "order": 75,
-      "title": "Bana 75: Glosäventyr i Kristallbergen",
+      "title": "Bana 75: Rörelser",
       "biomeNameSv": "Kristallbergen",
       "subject": "ENGLISH",
       "difficulty": 5,
-      "timeRequirementSeconds": 95,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 100,
       "taskId": "task_75"
     },
@@ -976,7 +976,7 @@
       "id": "level_77",
       "courseId": "course_sv_3",
       "order": 77,
-      "title": "Bana 77: Ugglans Hemliga Pergament",
+      "title": "Bana 77: Miras Sägen",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -1000,7 +1000,7 @@
       "id": "level_79",
       "courseId": "course_sv_3",
       "order": 79,
-      "title": "Bana 79: Norrskenets Dans över Borgen",
+      "title": "Bana 79: Lavinen",
       "biomeNameSv": "Kristallbergen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -1012,11 +1012,11 @@
       "id": "level_80",
       "courseId": "course_en_1",
       "order": 80,
-      "title": "Bana 80: Glosäventyr i Kristallbergen",
+      "title": "Bana 80: Motsatser",
       "biomeNameSv": "Kristallbergen",
       "subject": "ENGLISH",
       "difficulty": 5,
-      "timeRequirementSeconds": 95,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 100,
       "taskId": "task_80"
     },
@@ -1024,7 +1024,7 @@
       "id": "level_81",
       "courseId": "course_sv_3",
       "order": 81,
-      "title": "Bana 81: Trädgårdens Pratande Solros",
+      "title": "Bana 81: Stjärnborgens Port",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -1048,7 +1048,7 @@
       "id": "level_83",
       "courseId": "course_sv_3",
       "order": 83,
-      "title": "Bana 83: Timglasets Sista Sandkorn",
+      "title": "Bana 83: Häxan Hilda",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 5,
@@ -1072,11 +1072,11 @@
       "id": "level_85",
       "courseId": "course_en_1",
       "order": 85,
-      "title": "Bana 85: Glosäventyr i Stjärnborgen",
+      "title": "Bana 85: Riddarborgen",
       "biomeNameSv": "Stjärnborgen",
       "subject": "ENGLISH",
       "difficulty": 5,
-      "timeRequirementSeconds": 95,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 100,
       "taskId": "task_85"
     },
@@ -1096,7 +1096,7 @@
       "id": "level_87",
       "courseId": "course_sv_3",
       "order": 87,
-      "title": "Bana 87: Kometens Hälsning",
+      "title": "Bana 87: Det Viskande Biblioteket",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 6,
@@ -1120,7 +1120,7 @@
       "id": "level_89",
       "courseId": "course_sv_3",
       "order": 89,
-      "title": "Bana 89: Kullen som Andades",
+      "title": "Bana 89: Drakens Gåta",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 6,
@@ -1132,11 +1132,11 @@
       "id": "level_90",
       "courseId": "course_en_1",
       "order": 90,
-      "title": "Bana 90: Glosäventyr i Stjärnborgen",
+      "title": "Bana 90: Sagofigurer",
       "biomeNameSv": "Stjärnborgen",
       "subject": "ENGLISH",
       "difficulty": 6,
-      "timeRequirementSeconds": 105,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 115,
       "taskId": "task_90"
     },
@@ -1144,7 +1144,7 @@
       "id": "level_91",
       "courseId": "course_sv_3",
       "order": 91,
-      "title": "Bana 91: Ekorrens Vinterförråd",
+      "title": "Bana 91: Mörkret i Tornet",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 6,
@@ -1168,7 +1168,7 @@
       "id": "level_93",
       "courseId": "course_sv_3",
       "order": 93,
-      "title": "Bana 93: Skeppet bland Molnen",
+      "title": "Bana 93: Ljuset Svarar",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 6,
@@ -1192,11 +1192,11 @@
       "id": "level_95",
       "courseId": "course_en_1",
       "order": 95,
-      "title": "Bana 95: Glosäventyr i Stjärnborgen",
+      "title": "Bana 95: Skattkammaren",
       "biomeNameSv": "Stjärnborgen",
       "subject": "ENGLISH",
       "difficulty": 6,
-      "timeRequirementSeconds": 105,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 115,
       "taskId": "task_95"
     },
@@ -1216,7 +1216,7 @@
       "id": "level_97",
       "courseId": "course_sv_3",
       "order": 97,
-      "title": "Bana 97: Drakens Gåta",
+      "title": "Bana 97: Stjärnhjärtat",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 6,
@@ -1240,7 +1240,7 @@
       "id": "level_99",
       "courseId": "course_sv_3",
       "order": 99,
-      "title": "Bana 99: Stjärnborgens Stora Bibliotek",
+      "title": "Bana 99: Hem till Stjärnorna",
       "biomeNameSv": "Stjärnborgen",
       "subject": "SWEDISH",
       "difficulty": 6,
@@ -1252,11 +1252,11 @@
       "id": "level_100",
       "courseId": "course_en_1",
       "order": 100,
-      "title": "Bana 100: Glosäventyr i Stjärnborgen",
+      "title": "Bana 100: Natthimlen",
       "biomeNameSv": "Stjärnborgen",
       "subject": "ENGLISH",
       "difficulty": 6,
-      "timeRequirementSeconds": 105,
+      "timeRequirementSeconds": 75,
       "referenceWpm": 115,
       "taskId": "task_100"
     },
@@ -1987,7 +1987,7 @@
       "levelId": "level_1",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo är en katt. Lixo bor i en stor skog. Solen är varm. Lixo vill sova. Men en myra kittlar Lixo på nosen. Atjo!",
+      "textContent": "Lixo är en liten katt. Lixo bor i en stor skog. Träden i skogen kan viska. Men i kväll är allt tyst. Lixo spetsar öronen. Vad har hänt?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2108,7 +2108,7 @@
       "levelId": "level_3",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo ser en fågel. Fågeln är liten och gul. Den sjunger fint. Lixo vill också sjunga. Men Lixo kan bara säga mjau. Fågeln skrattar.",
+      "textContent": "Lixo springer till hunden Bo. ”Hör du?” frågar Lixo. ”Skogen är tyst.” Bo tittar upp mot himlen. Där slocknar en stjärna. Sedan en till! Bo gnyr lågt.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2229,7 +2229,7 @@
       "levelId": "level_5",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The cat has a blue hat. The dog sees a bright star in the sky.",
+      "textContent": "The cat and the dog play in the woods. They see a bright star in the sky.",
       "mathProblems": [],
       "englishItems": [
         {
@@ -2248,10 +2248,24 @@
         },
         {
           "id": "en_5_3",
+          "englishWord": "cat",
+          "swedishTranslation": "katt",
+          "simpleSentenceEn": "The cat likes warm milk.",
+          "simpleSentenceSv": "Katten gillar varm mjölk."
+        },
+        {
+          "id": "en_5_4",
           "englishWord": "dog",
           "swedishTranslation": "hund",
-          "simpleSentenceEn": "The friendly dog wags its tail.",
-          "simpleSentenceSv": "Den vänliga hunden viftar på svansen."
+          "simpleSentenceEn": "The dog runs in the park.",
+          "simpleSentenceSv": "Hunden springer i parken."
+        },
+        {
+          "id": "en_5_5",
+          "englishWord": "rabbit",
+          "swedishTranslation": "kanin",
+          "simpleSentenceEn": "The rabbit has soft ears.",
+          "simpleSentenceSv": "Kaninen har mjuka öron."
         }
       ]
     },
@@ -2372,7 +2386,7 @@
       "levelId": "level_7",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Här är hunden Bo. Bo har en röd boll. Lixo kastar bollen. Bo springer fort. Men Bo kommer tillbaka med en sko! Vems sko är det?",
+      "textContent": "I en gammal ek bor en uggla. Hon är klok. ”Någon tar stjärnornas ljus”, säger hon. ”Snart är magin borta.” Lixo och Bo ser på varandra. Vad ska de göra?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2493,7 +2507,7 @@
       "levelId": "level_9",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo är hungrig. Lixo hittar blåbär. Lixo äter och äter. Nu är nosen blå. Bo skrattar: ”Du har en blå nos!”",
+      "textContent": "Ugglan ger Lixo en lykta. Den är tom och kall. ”Hitta fyra gnistor”, säger hon. ”Då kan stjärnorna lysa igen.” Bo viftar på svansen. Nu börjar äventyret!",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2502,29 +2516,43 @@
       "levelId": "level_10",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The brave knight lives in a big castle near the green forest.",
+      "textContent": "The yellow sun shines on the green grass. Lixo looks at the clear blue sky.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_10_1",
-          "englishWord": "castle",
-          "swedishTranslation": "slott",
-          "simpleSentenceEn": "The knight lives in a castle.",
-          "simpleSentenceSv": "Riddaren bor i ett slott."
+          "englishWord": "red",
+          "swedishTranslation": "röd",
+          "simpleSentenceEn": "I have a red apple.",
+          "simpleSentenceSv": "Jag har ett rött äpple."
         },
         {
           "id": "en_10_2",
-          "englishWord": "forest",
-          "swedishTranslation": "skog",
-          "simpleSentenceEn": "The owl flies in the green forest.",
-          "simpleSentenceSv": "Ugglan flyger i den gröna skogen."
+          "englishWord": "blue",
+          "swedishTranslation": "blå",
+          "simpleSentenceEn": "The sky is blue today.",
+          "simpleSentenceSv": "Himlen är blå idag."
         },
         {
           "id": "en_10_3",
-          "englishWord": "shield",
-          "swedishTranslation": "sköld",
-          "simpleSentenceEn": "The knight holds a shiny shield.",
-          "simpleSentenceSv": "Riddaren håller en blank sköld."
+          "englishWord": "green",
+          "swedishTranslation": "grön",
+          "simpleSentenceEn": "The grass is soft and green.",
+          "simpleSentenceSv": "Gräset är mjukt och grönt."
+        },
+        {
+          "id": "en_10_4",
+          "englishWord": "yellow",
+          "swedishTranslation": "gul",
+          "simpleSentenceEn": "The sun is yellow and warm.",
+          "simpleSentenceSv": "Solen är gul och varm."
+        },
+        {
+          "id": "en_10_5",
+          "englishWord": "white",
+          "swedishTranslation": "vit",
+          "simpleSentenceEn": "A white rabbit sits in the snow.",
+          "simpleSentenceSv": "En vit kanin sitter i snön."
         }
       ]
     },
@@ -2533,7 +2561,7 @@
       "levelId": "level_11",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Det regnar i skogen. Lixo blir blöt. Lixo springer in under en gran. Där sitter en groda. Grodan säger: ”Vilket fint väder!” Lixo tycker inte det.",
+      "textContent": "Stigen är mörk och smal. Lixo bär lyktan. Bo går tätt bakom. Då rör sig en skugga. Den är inte Lixos. Den är inte Bos. Vems är den?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2654,7 +2682,7 @@
       "levelId": "level_13",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "I ett högt träd bor en uggla. Ugglan är klok. Hon kan läsa. Varje kväll läser hon en saga för Lixo. Men i kväll somnar ugglan först. Hon snarkar!",
+      "textContent": "Vid en bäck sitter en groda. ”Kvack! Vart ska ni?” Lixo visar den tomma lyktan. Grodan pekar med foten. ”Gå till de gröna ljusen. Men akta er för skuggan!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2809,29 +2837,43 @@
       "levelId": "level_15",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The wizard reads an old book by the warm fire in the tower.",
+      "textContent": "A little bird sings in the tall tree. Below, a clever red fox walks quietly.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_15_1",
-          "englishWord": "book",
-          "swedishTranslation": "bok",
-          "simpleSentenceEn": "She opens a magical book.",
-          "simpleSentenceSv": "Hon öppnar en magisk bok."
+          "englishWord": "tree",
+          "swedishTranslation": "träd",
+          "simpleSentenceEn": "The bird sits in a tall tree.",
+          "simpleSentenceSv": "Fågeln sitter i ett högt träd."
         },
         {
           "id": "en_15_2",
-          "englishWord": "fire",
-          "swedishTranslation": "eld",
-          "simpleSentenceEn": "The fire is warm and bright.",
-          "simpleSentenceSv": "Elden är varm och klar."
+          "englishWord": "bird",
+          "swedishTranslation": "fågel",
+          "simpleSentenceEn": "A small bird sings a song.",
+          "simpleSentenceSv": "En liten fågel sjunger en sång."
         },
         {
           "id": "en_15_3",
-          "englishWord": "tower",
-          "swedishTranslation": "torn",
-          "simpleSentenceEn": "The princess looks out from the tower.",
-          "simpleSentenceSv": "Prinsessan tittar ut från tornet."
+          "englishWord": "fox",
+          "swedishTranslation": "räv",
+          "simpleSentenceEn": "A red fox hides in the woods.",
+          "simpleSentenceSv": "En röd räv gömmer sig i skogen."
+        },
+        {
+          "id": "en_15_4",
+          "englishWord": "bear",
+          "swedishTranslation": "björn",
+          "simpleSentenceEn": "The big bear sleeps in winter.",
+          "simpleSentenceSv": "Den stora björnen sover på vintern."
+        },
+        {
+          "id": "en_15_5",
+          "englishWord": "frog",
+          "swedishTranslation": "groda",
+          "simpleSentenceEn": "A green frog jumps into the water.",
+          "simpleSentenceSv": "En grön groda hoppar i vattnet."
         }
       ]
     },
@@ -2986,7 +3028,7 @@
       "levelId": "level_17",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo går över en liten bro. Under bron rinner en bäck. I bäcken simmar en fisk. Lixo vill säga hej. Lixo lutar sig fram och plask! Nu simmar Lixo också.",
+      "textContent": "Bakom en sten lyser små gröna svampar. Mitt bland dem dansar en gnista. Lixo öppnar lyktan. Hopp! Gnistan flyger in. Då viskar träden igen: ”Tack, Lixo!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3141,7 +3183,7 @@
       "levelId": "level_19",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "En ekorre samlar nötter. Den gömmer en nöt här och en nöt där. Men var är nötterna nu? Ekorren har glömt! Lixo och Bo letar. De hittar sju nötter.",
+      "textContent": "Mitt i natten vaknar Lixo. Någon smyger runt lyktan. Det är skuggan! Den sträcker fram en lång, mörk hand. Bo skäller så högt han kan. Skuggan flyr in bland träden. Kvar på marken ligger en svart fjäder.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3150,29 +3192,43 @@
       "levelId": "level_20",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "Five red apples grow on the tree beside the small river.",
+      "textContent": "Lixo puts on a warm jacket and one shoe. Bo finds the lost sock under the bed.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_20_1",
-          "englishWord": "apple",
-          "swedishTranslation": "äpple",
-          "simpleSentenceEn": "The horse eats a red apple.",
-          "simpleSentenceSv": "Hästen äter ett rött äpple."
+          "englishWord": "shoe",
+          "swedishTranslation": "sko",
+          "simpleSentenceEn": "Bo lost his red shoe.",
+          "simpleSentenceSv": "Bo tappade sin röda sko."
         },
         {
           "id": "en_20_2",
-          "englishWord": "tree",
-          "swedishTranslation": "träd",
-          "simpleSentenceEn": "A squirrel climbs up the tree.",
-          "simpleSentenceSv": "En ekorre klättrar upp i trädet."
+          "englishWord": "jacket",
+          "swedishTranslation": "jacka",
+          "simpleSentenceEn": "Put on your warm jacket.",
+          "simpleSentenceSv": "Ta på dig din varma jacka."
         },
         {
           "id": "en_20_3",
-          "englishWord": "river",
-          "swedishTranslation": "flod",
-          "simpleSentenceEn": "The boat sails on the river.",
-          "simpleSentenceSv": "Båten seglar på floden."
+          "englishWord": "sock",
+          "swedishTranslation": "strumpa",
+          "simpleSentenceEn": "The owl found a lost sock.",
+          "simpleSentenceSv": "Ugglan hittade en borttappad strumpa."
+        },
+        {
+          "id": "en_20_4",
+          "englishWord": "shirt",
+          "swedishTranslation": "tröja",
+          "simpleSentenceEn": "I have a green shirt.",
+          "simpleSentenceSv": "Jag har en grön tröja."
+        },
+        {
+          "id": "en_20_5",
+          "englishWord": "boot",
+          "swedishTranslation": "stövel",
+          "simpleSentenceEn": "Jump in the mud with your boot.",
+          "simpleSentenceSv": "Hoppa i leran med din stövel."
         }
       ]
     },
@@ -3181,7 +3237,7 @@
       "levelId": "level_21",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo kommer till en by. Mitt i byn står ett torn med en stor klocka. Klockan slår tre slag. Ding, dong, ding! Bo tror att det är dags för mat. Han springer till bagaren.",
+      "textContent": "På morgonen kommer de till Sifferdalen. Mitt i byn står ett högt klocktorn. Men visarna rör sig inte. Byborna står oroliga på torget. ”Klockan stannade i natt”, säger bagaren. ”Just när skuggan flög förbi.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3336,7 +3392,7 @@
       "levelId": "level_23",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Bagaren är ledsen. Han har tappat sin nyckel. Nu kan han inte öppna sitt bageri. Lixo och Bo letar. Bo hittar en sko, en pinne och till slut nyckeln! Bagaren ger dem en bulle var.",
+      "textContent": "Klockmästaren har ett långt, vitt skägg. ”Något sitter fast i klockan”, säger han. ”Men trappan är lång, och mina ben är trötta.” Lixo ser på Bo. Bo ser på trappan. Den är verkligen lång.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3491,29 +3547,43 @@
       "levelId": "level_25",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The golden key opens the treasure box under the rainbow.",
+      "textContent": "Lixo finds three shiny coins on the path. Bo counts to five and jumps for joy.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_25_1",
-          "englishWord": "key",
-          "swedishTranslation": "nyckel",
-          "simpleSentenceEn": "We found the golden key.",
-          "simpleSentenceSv": "Vi hittade den gyllene nyckeln."
+          "englishWord": "one",
+          "swedishTranslation": "ett",
+          "simpleSentenceEn": "I see one little mouse.",
+          "simpleSentenceSv": "Jag ser en liten mus."
         },
         {
           "id": "en_25_2",
-          "englishWord": "treasure",
-          "swedishTranslation": "skatt",
-          "simpleSentenceEn": "The map leads to a hidden treasure.",
-          "simpleSentenceSv": "Kartan leder till en gömd skatt."
+          "englishWord": "two",
+          "swedishTranslation": "två",
+          "simpleSentenceEn": "Lixo has two white paws.",
+          "simpleSentenceSv": "Lixo har två vita tassar."
         },
         {
           "id": "en_25_3",
-          "englishWord": "rainbow",
-          "swedishTranslation": "regnbåge",
-          "simpleSentenceEn": "A colorful rainbow shines after the rain.",
-          "simpleSentenceSv": "En färgglad regnbåge lyser efter regnet."
+          "englishWord": "three",
+          "swedishTranslation": "tre",
+          "simpleSentenceEn": "There are three apples on the table.",
+          "simpleSentenceSv": "Det ligger tre äpplen på bordet."
+        },
+        {
+          "id": "en_25_4",
+          "englishWord": "four",
+          "swedishTranslation": "fyra",
+          "simpleSentenceEn": "A dog has four legs.",
+          "simpleSentenceSv": "En hund har fyra ben."
+        },
+        {
+          "id": "en_25_5",
+          "englishWord": "five",
+          "swedishTranslation": "fem",
+          "simpleSentenceEn": "I can count five shiny coins.",
+          "simpleSentenceSv": "Jag kan räkna fem blanka mynt."
         }
       ]
     },
@@ -3668,7 +3738,7 @@
       "levelId": "level_27",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Trollkarlen har en stor gryta. Han lägger i blåbär och lite socker. Då börjar grytan sjunga! Den sjunger fel och mycket högt. Lixo håller för öronen. Trollkarlen dansar ändå.",
+      "textContent": "Lixo och Bo klättrar upp i tornet. De räknar stegen: tio, femtio, hundra! Bo flåsar. Högst upp står alla hjulen still. Mellan två hjul sitter en liten gnista fast. Skuggan måste ha tappat den!",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3823,7 +3893,7 @@
       "levelId": "level_29",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Prinsessan Mira och Bo bygger ett torn av kuddar. Sedan öppnar de en sagobok. Små fjärilar flyger ut. En fjäril landar på Bos nos. Bo tittar på den. Oj, nu går ögonen i kors!",
+      "textContent": "Lixo sticker försiktigt in tassen. Gnistan är varm och kittlar. Plopp! Den flyger fri. Genast börjar hjulen snurra. Klockan slår tolv slag, och byborna jublar. Gnistan svävar in i lyktan. Nu är de två.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3832,29 +3902,43 @@
       "levelId": "level_30",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The cat has a blue hat. The dog sees a bright star in the sky.",
+      "textContent": "Lixo picks a red apple and a green pear. Bo looks for sweet blue berries.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_30_1",
-          "englishWord": "hat",
-          "swedishTranslation": "hatt",
-          "simpleSentenceEn": "The cat has a blue hat.",
-          "simpleSentenceSv": "Katten har en blå hatt."
+          "englishWord": "apple",
+          "swedishTranslation": "äpple",
+          "simpleSentenceEn": "A sweet red apple fell down.",
+          "simpleSentenceSv": "Ett sött rött äpple föll ner."
         },
         {
           "id": "en_30_2",
-          "englishWord": "star",
-          "swedishTranslation": "stjärna",
-          "simpleSentenceEn": "I see a bright star.",
-          "simpleSentenceSv": "Jag ser en klar stjärna."
+          "englishWord": "banana",
+          "swedishTranslation": "banan",
+          "simpleSentenceEn": "The monkey eats a yellow banana.",
+          "simpleSentenceSv": "Apan äter en gul banan."
         },
         {
           "id": "en_30_3",
-          "englishWord": "dog",
-          "swedishTranslation": "hund",
-          "simpleSentenceEn": "The friendly dog wags its tail.",
-          "simpleSentenceSv": "Den vänliga hunden viftar på svansen."
+          "englishWord": "orange",
+          "swedishTranslation": "apelsin",
+          "simpleSentenceEn": "An orange is round and sweet.",
+          "simpleSentenceSv": "En apelsin är rund och söt."
+        },
+        {
+          "id": "en_30_4",
+          "englishWord": "berry",
+          "swedishTranslation": "bär",
+          "simpleSentenceEn": "We pick blue berries in the forest.",
+          "simpleSentenceSv": "Vi plockar blå bär i skogen."
+        },
+        {
+          "id": "en_30_5",
+          "englishWord": "pear",
+          "swedishTranslation": "päron",
+          "simpleSentenceEn": "The green pear tastes good.",
+          "simpleSentenceSv": "Det gröna päronet smakar gott."
         }
       ]
     },
@@ -3863,7 +3947,7 @@
       "levelId": "level_31",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Ugglan har en gammal karta. På kartan finns en stig. Stigen går förbi en sjö och upp på ett berg. Lixo vill gå dit. Men vänta! Ugglan håller kartan upp och ner.",
+      "textContent": "På torget står en trollkarl med blå hatt. ”Skuggan flög mot havet”, säger han. Han ger Lixo en liten silverklocka. ”Ring i den när ni behöver hjälp. Men bara en gång!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4018,7 +4102,7 @@
       "levelId": "level_33",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo hittar en kompass i mossan. Nålen snurrar runt, runt, runt. Lixo snurrar också. Nu är Lixo yr! Till slut pekar nålen mot ett gammalt äppelträd. Vad finns där?",
+      "textContent": "Lixo tittar på den svarta fjädern. Den glittrar som natthimlen. ”Ingen fågel har sådana fjädrar”, säger Bo. Plötsligt börjar fjädern lysa. På taket sitter skuggan och stirrar på dem. I nästa stund är den borta.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4173,29 +4257,43 @@
       "levelId": "level_35",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The brave knight lives in a big castle near the green forest.",
+      "textContent": "The baker gives Lixo fresh bread and cold milk. A tiny mouse nibbles on yellow cheese.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_35_1",
-          "englishWord": "castle",
-          "swedishTranslation": "slott",
-          "simpleSentenceEn": "The knight lives in a castle.",
-          "simpleSentenceSv": "Riddaren bor i ett slott."
+          "englishWord": "bread",
+          "swedishTranslation": "bröd",
+          "simpleSentenceEn": "The baker bakes fresh bread.",
+          "simpleSentenceSv": "Bagaren bakar färskt bröd."
         },
         {
           "id": "en_35_2",
-          "englishWord": "forest",
-          "swedishTranslation": "skog",
-          "simpleSentenceEn": "The owl flies in the green forest.",
-          "simpleSentenceSv": "Ugglan flyger i den gröna skogen."
+          "englishWord": "milk",
+          "swedishTranslation": "mjölk",
+          "simpleSentenceEn": "Cats like to drink cold milk.",
+          "simpleSentenceSv": "Katter gillar att dricka kall mjölk."
         },
         {
           "id": "en_35_3",
-          "englishWord": "shield",
-          "swedishTranslation": "sköld",
-          "simpleSentenceEn": "The knight holds a shiny shield.",
-          "simpleSentenceSv": "Riddaren håller en blank sköld."
+          "englishWord": "water",
+          "swedishTranslation": "vatten",
+          "simpleSentenceEn": "Drink a glass of cold water.",
+          "simpleSentenceSv": "Drick ett glas kallt vatten."
+        },
+        {
+          "id": "en_35_4",
+          "englishWord": "cheese",
+          "swedishTranslation": "ost",
+          "simpleSentenceEn": "The little mouse likes yellow cheese.",
+          "simpleSentenceSv": "Den lilla musen gillar gul ost."
+        },
+        {
+          "id": "en_35_5",
+          "englishWord": "egg",
+          "swedishTranslation": "ägg",
+          "simpleSentenceEn": "We boil an egg for breakfast.",
+          "simpleSentenceSv": "Vi kokar ett ägg till frukost."
         }
       ]
     },
@@ -4350,7 +4448,7 @@
       "levelId": "level_37",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Vid den lugna sjön låg en vit näckros på vattnet. Hunden Bo doppade försiktigt tassen. Då såg han något som glimmade på botten. Det var en liten skattkista! Lixo och Bo drog upp den med ett rep. Inuti fanns inget guld, bara en gammal strumpa och en lapp från ugglan: ”Tack för att ni hittade min strumpa!”",
+      "textContent": "Innan de gav sig av mot havet gick Lixo och Bo till marknaden. För tio kronor köpte Lixo två bullar och ett äpple. Bo fick en korv av slaktaren, eftersom han satt så snällt. Då kom en flicka fram till dem. Hon hade en guldkrona på huvudet och ett svärd i bältet. ”Jag heter Mira”, sa hon. ”Får jag följa med er?”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4505,7 +4603,7 @@
       "levelId": "level_39",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "På lördagen var det marknad i Sifferdalen. Lixo hade tio kronor i fickan. Det fanns äpplen, bullar och färgglada ballonger. Lixo köpte ett äpple för fem kronor och en ballong för fem kronor. Nu var pengarna slut. Plötsligt blåste det till, och ballongen lyfte Bo en liten bit upp i luften! Han landade mjukt i en hög med mjöl hos bagaren.",
+      "textContent": "Medan de vandrade längs floden berättade Mira om sitt hem. Hon var prinsessa i Stjärnborgen, där Stjärnhjärtat lyste högst upp i tornet. Men för varje natt hade det blivit lite mörkare, och nu letade hon efter hjälp. Lixo lyfte försiktigt upp lyktan. Därinne dansade två små gnistor, och Mira log för första gången.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4514,29 +4612,43 @@
       "levelId": "level_40",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The wizard reads an old book by the warm fire in the tower.",
+      "textContent": "Bo sneezes and touches his cold nose. Lixo waves a friendly hand to everyone.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_40_1",
-          "englishWord": "book",
-          "swedishTranslation": "bok",
-          "simpleSentenceEn": "She opens a magical book.",
-          "simpleSentenceSv": "Hon öppnar en magisk bok."
+          "englishWord": "head",
+          "swedishTranslation": "huvud",
+          "simpleSentenceEn": "Nod your head up and down.",
+          "simpleSentenceSv": "Nicka med huvudet upp och ner."
         },
         {
           "id": "en_40_2",
-          "englishWord": "fire",
-          "swedishTranslation": "eld",
-          "simpleSentenceEn": "The fire is warm and bright.",
-          "simpleSentenceSv": "Elden är varm och klar."
+          "englishWord": "hand",
+          "swedishTranslation": "hand",
+          "simpleSentenceEn": "Wave hello with your hand.",
+          "simpleSentenceSv": "Vinka hej med din hand."
         },
         {
           "id": "en_40_3",
-          "englishWord": "tower",
-          "swedishTranslation": "torn",
-          "simpleSentenceEn": "The princess looks out from the tower.",
-          "simpleSentenceSv": "Prinsessan tittar ut från tornet."
+          "englishWord": "eye",
+          "swedishTranslation": "öga",
+          "simpleSentenceEn": "Close your eye and make a wish.",
+          "simpleSentenceSv": "Blunda med ögat och önska dig något."
+        },
+        {
+          "id": "en_40_4",
+          "englishWord": "nose",
+          "swedishTranslation": "näsa",
+          "simpleSentenceEn": "Bo has a cold black nose.",
+          "simpleSentenceSv": "Bo har en kall svart näsa."
+        },
+        {
+          "id": "en_40_5",
+          "englishWord": "mouth",
+          "swedishTranslation": "mun",
+          "simpleSentenceEn": "Open your mouth and smile.",
+          "simpleSentenceSv": "Öppna munnen och le."
         }
       ]
     },
@@ -4545,7 +4657,7 @@
       "levelId": "level_41",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Nere i Glosornas Hamn gungade segelbåtarna i vinden. Lixo satt på bryggan och räknade dem: sju vita och tre blå. En sjöman från England vinkade och ropade ”Hello!” Lixo kände igen ordet från engelskan och ropade ”Hello!” tillbaka. Bo ville också vara med, men det blev bara ”voff”. Sjömannen skrattade och bjöd dem på en båttur.",
+      "textContent": "Nere i Glosornas Hamn ropade sjömännen till varandra på många olika språk. ”Hello!” hälsade en kapten med röd mössa. Sedan pekade han ut mot klippan, där den gamla fyren stod alldeles mörk. ”Lampan slocknade i natt”, sa han oroligt. ”Nu hittar båtarna inte hem.” Mira knöt näven. Det måste vara skuggan igen.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4700,7 +4812,7 @@
       "levelId": "level_43",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "När solen gick ner promenerade Lixo längs stranden. Överallt låg vackra snäckor som glittrade i kvällsljuset. Lixo lyfte upp den största snäckan för att lyssna på havet. Men ut ur snäckan kikade en liten krabba, som nös rakt på Lixos nos! Lixo ställde försiktigt tillbaka snäckan och sa förlåt.",
+      "textContent": "Kaptenen lånade ut en liten roddbåt. Lixo och Mira rodde, medan Bo satt längst fram och spanade. Vågorna blev större och större, och snart var Bo lite grön om nosen. Till slut dunsade båten mot klippan. Framför dem reste sig fyren, hög och tyst. Dörren stod på glänt, som om någon nyss hade gått därifrån.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4889,29 +5001,43 @@
       "levelId": "level_45",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "Five red apples grow on the tree beside the small river.",
+      "textContent": "A tall ship sails across the calm sea. Down on the shore, a little crab walks in the sand.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_45_1",
-          "englishWord": "apple",
-          "swedishTranslation": "äpple",
-          "simpleSentenceEn": "The horse eats a red apple.",
-          "simpleSentenceSv": "Hästen äter ett rött äpple."
+          "englishWord": "boat",
+          "swedishTranslation": "båt",
+          "simpleSentenceEn": "A small boat rocks on the water.",
+          "simpleSentenceSv": "En liten båt gungar på vattnet."
         },
         {
           "id": "en_45_2",
-          "englishWord": "tree",
-          "swedishTranslation": "träd",
-          "simpleSentenceEn": "A squirrel climbs up the tree.",
-          "simpleSentenceSv": "En ekorre klättrar upp i trädet."
+          "englishWord": "ship",
+          "swedishTranslation": "skepp",
+          "simpleSentenceEn": "The tall ship sails to distant lands.",
+          "simpleSentenceSv": "Det stora skeppet seglar till fjärran länder."
         },
         {
           "id": "en_45_3",
-          "englishWord": "river",
-          "swedishTranslation": "flod",
-          "simpleSentenceEn": "The boat sails on the river.",
-          "simpleSentenceSv": "Båten seglar på floden."
+          "englishWord": "fish",
+          "swedishTranslation": "fisk",
+          "simpleSentenceEn": "A silver fish jumps in the sea.",
+          "simpleSentenceSv": "En silverfisk hoppar i havet."
+        },
+        {
+          "id": "en_45_4",
+          "englishWord": "sea",
+          "swedishTranslation": "hav",
+          "simpleSentenceEn": "The blue sea is calm and deep.",
+          "simpleSentenceSv": "Det blå havet är lugnt och djupt."
+        },
+        {
+          "id": "en_45_5",
+          "englishWord": "crab",
+          "swedishTranslation": "krabba",
+          "simpleSentenceEn": "A small crab hides in the sand.",
+          "simpleSentenceSv": "En liten krabba gömmer sig i sanden."
         }
       ]
     },
@@ -5100,7 +5226,7 @@
       "levelId": "level_47",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Längst ut på klippan stod en hög fyr. Varje kväll klättrade fyrvaktaren upp för den långa trappan och putsade det stora glaset. En kväll hade hon glömt sina glasögon. Hon putsade och putsade, men det var inte glaset. Det var en mås som satt i fönstret! Måsen tyckte att det kittlades. Sedan tände hon lampan, så att båtarna hittade hem.",
+      "textContent": "Inne i fyren satt fyrvaktaren vid ett litet bord med en sjal runt axlarna. ”Skuggan kom hit i natt och tog ljuset från lampan”, berättade hon. ”Men det konstiga var att den grät. Jag hörde den snyfta hela vägen uppför trappan.” Lixo och Mira tittade förvånat på varandra. Kunde en tjuv verkligen vara ledsen?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5289,7 +5415,7 @@
       "levelId": "level_49",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "En morgon landade en vit brevduva på fönsterbrädan. I näbben hade den ett kuvert av guldpapper. Det var en inbjudan till den stora sagofestivalen i Stjärnborgen! Lixo blev så glad att det pirrade i magen. Lixo skrev ett svar och gav det till duvan. Tyvärr var duvan hungrig och åt upp halva brevet på vägen hem.",
+      "textContent": "Just då knackade det på fönstret. Utanför satt en vit brevduva med ett brev i näbben, och det var från ugglan! ”Skuggan gömmer ljuset i grottan under fyren”, stod det. ”Var försiktiga!” Längst ner hade duvan tyvärr ätit upp ett hörn, så resten av brevet gick inte att läsa. Bo nosade misstänksamt på duvan.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5298,29 +5424,43 @@
       "levelId": "level_50",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The golden key opens the treasure box under the rainbow.",
+      "textContent": "Lixo's mother bakes buns in the kitchen. Lixo and his best friend Bo listen to a story.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_50_1",
-          "englishWord": "key",
-          "swedishTranslation": "nyckel",
-          "simpleSentenceEn": "We found the golden key.",
-          "simpleSentenceSv": "Vi hittade den gyllene nyckeln."
+          "englishWord": "mother",
+          "swedishTranslation": "mamma",
+          "simpleSentenceEn": "My mother reads a fairy tale.",
+          "simpleSentenceSv": "Min mamma läser en saga."
         },
         {
           "id": "en_50_2",
-          "englishWord": "treasure",
-          "swedishTranslation": "skatt",
-          "simpleSentenceEn": "The map leads to a hidden treasure.",
-          "simpleSentenceSv": "Kartan leder till en gömd skatt."
+          "englishWord": "father",
+          "swedishTranslation": "pappa",
+          "simpleSentenceEn": "My father builds a tree house.",
+          "simpleSentenceSv": "Min pappa bygger en trädkoja."
         },
         {
           "id": "en_50_3",
-          "englishWord": "rainbow",
-          "swedishTranslation": "regnbåge",
-          "simpleSentenceEn": "A colorful rainbow shines after the rain.",
-          "simpleSentenceSv": "En färgglad regnbåge lyser efter regnet."
+          "englishWord": "sister",
+          "swedishTranslation": "syster",
+          "simpleSentenceEn": "My sister plays with a red ball.",
+          "simpleSentenceSv": "Min syster leker med en röd boll."
+        },
+        {
+          "id": "en_50_4",
+          "englishWord": "brother",
+          "swedishTranslation": "bror",
+          "simpleSentenceEn": "My little brother can run fast.",
+          "simpleSentenceSv": "Min lillebror kan springa snabbt."
+        },
+        {
+          "id": "en_50_5",
+          "englishWord": "friend",
+          "swedishTranslation": "vän",
+          "simpleSentenceEn": "Bo is Lixo's best friend.",
+          "simpleSentenceSv": "Bo är Lixos bästa vän."
         }
       ]
     },
@@ -5329,7 +5469,7 @@
       "levelId": "level_51",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "När det blev kväll i skogen hände något märkligt. Små svampar mellan stenarna började lysa i grönt och blått. Ljuset visade vägen för alla djur som var på väg hem. Bo viftade så glatt på svansen att den svepte över svamparna. Då började hela svansen lysa! Lixo behövde ingen lampa resten av vägen hem.",
+      "textContent": "En smal trappa ledde ner under klippan. Lixo höll upp lyktan, och de två gnistorna lyste upp grottans våta väggar. Det droppade från taket, och ekot härmade varje steg de tog. Längst in låg ett bo av svarta fjädrar. Mitt i boet glimmade fyrens gnista, ensam och klar. Plötsligt hörde de ett ljud bakom sig.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5484,7 +5624,7 @@
       "levelId": "level_53",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "I trollkarlens bibliotek fanns böcker från golv till tak. En dag hade böckerna fått små vingar av papper. När Lixo viskade namnet på sin favoritbok svävade den sakta ner från hyllan. Men då nös trollkarlen, och alla böcker flög iväg på en gång. En kokbok fastnade i taklampan, och en tjock ordbok jagade trollkarlen runt bordet.",
+      "textContent": "Det blev iskallt i grottan. Skuggan svepte in genom öppningen och ställde sig framför boet. Mira drog sitt svärd, och Bo morrade. Men Lixo såg något som de andra missade: skuggans ögon var inte arga, utan rädda. ”Vi vill inte skada dig”, sa Lixo mjukt. Då ylade skuggan och försvann ut över havet. Kvar i boet låg fyrens gnista.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5639,29 +5779,43 @@
       "levelId": "level_55",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The cat has a blue hat. The dog sees a bright star in the sky.",
+      "textContent": "Lixo sits on a comfortable chair by the window. Outside the red house, the sun goes down.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_55_1",
-          "englishWord": "hat",
-          "swedishTranslation": "hatt",
-          "simpleSentenceEn": "The cat has a blue hat.",
-          "simpleSentenceSv": "Katten har en blå hatt."
+          "englishWord": "house",
+          "swedishTranslation": "hus",
+          "simpleSentenceEn": "The red house has a green door.",
+          "simpleSentenceSv": "Det röda huset har en grön dörr."
         },
         {
           "id": "en_55_2",
-          "englishWord": "star",
-          "swedishTranslation": "stjärna",
-          "simpleSentenceEn": "I see a bright star.",
-          "simpleSentenceSv": "Jag ser en klar stjärna."
+          "englishWord": "door",
+          "swedishTranslation": "dörr",
+          "simpleSentenceEn": "Knock on the heavy wooden door.",
+          "simpleSentenceSv": "Knacka på den tunga trädörren."
         },
         {
           "id": "en_55_3",
-          "englishWord": "dog",
-          "swedishTranslation": "hund",
-          "simpleSentenceEn": "The friendly dog wags its tail.",
-          "simpleSentenceSv": "Den vänliga hunden viftar på svansen."
+          "englishWord": "window",
+          "swedishTranslation": "fönster",
+          "simpleSentenceEn": "The cat looks out the window.",
+          "simpleSentenceSv": "Katten tittar ut genom fönstret."
+        },
+        {
+          "id": "en_55_4",
+          "englishWord": "bed",
+          "swedishTranslation": "säng",
+          "simpleSentenceEn": "Go to bed and sleep well.",
+          "simpleSentenceSv": "Gå och lägg dig i sängen och sov gott."
+        },
+        {
+          "id": "en_55_5",
+          "englishWord": "chair",
+          "swedishTranslation": "stol",
+          "simpleSentenceEn": "Sit down on the wooden chair.",
+          "simpleSentenceSv": "Sätt dig ner på trästolen."
         }
       ]
     },
@@ -5816,7 +5970,7 @@
       "levelId": "level_57",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Högt uppe i bergen satt en liten grön drake och huttrade i snön. Den hade tappat sin halsduk i blåsten. Prinsessan Mira tog fram garn och stickor. Hela kvällen stickade hon en lång, randig halsduk. Den blev så lång att draken kunde linda den tolv varv runt halsen och ändå ha en bit över till svansen.",
+      "textContent": "Uppe i fyren tvekade Lixo. Om gnistan stannade i lyktan skulle båtarna aldrig hitta hem. Därför lade Lixo försiktigt tillbaka den i den stora lampan. Genast svepte ett starkt ljus över havet, och i hamnen tutade alla båtar av glädje. Då lossnade en liten gnista från lampan och flög rakt in i lyktan. ”Ljus som delas blir aldrig mindre”, log fyrvaktaren.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5971,7 +6125,7 @@
       "levelId": "level_59",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Riddaren Ruben kröp försiktigt in i en mörk grotta. Plötsligt började väggarna lysa i blått och lila. Det var kristaller! Varje gång han tog ett steg hördes en klar ton, precis som från ett piano. Ruben blev så glad att han började dansa. Det lät som världens konstigaste konsert, och ekot svarade med en hel låt.",
+      "textContent": "Nästa morgon lade ett stort skepp till vid kajen. Ut klev en riddare i blänkande rustning. ”Jag är riddaren Ruben”, sa han och bugade. ”I tre veckor har jag jagat ett skuggmonster.” Lixo berättade om de rädda ögonen i grottan, men Ruben skakade på huvudet. ”Monster är monster”, sa han bestämt. Ändå följde han med när de gav sig av mot Kristallbergen.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5980,29 +6134,43 @@
       "levelId": "level_60",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The brave knight lives in a big castle near the green forest.",
+      "textContent": "The wise owl opens an ancient book at her desk. She writes down a riddle on clean paper.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_60_1",
-          "englishWord": "castle",
-          "swedishTranslation": "slott",
-          "simpleSentenceEn": "The knight lives in a castle.",
-          "simpleSentenceSv": "Riddaren bor i ett slott."
+          "englishWord": "book",
+          "swedishTranslation": "bok",
+          "simpleSentenceEn": "Open your book and read aloud.",
+          "simpleSentenceSv": "Öppna din bok och läs högt."
         },
         {
           "id": "en_60_2",
-          "englishWord": "forest",
-          "swedishTranslation": "skog",
-          "simpleSentenceEn": "The owl flies in the green forest.",
-          "simpleSentenceSv": "Ugglan flyger i den gröna skogen."
+          "englishWord": "pen",
+          "swedishTranslation": "penna",
+          "simpleSentenceEn": "Write your name with a pen.",
+          "simpleSentenceSv": "Skriv ditt namn med en penna."
         },
         {
           "id": "en_60_3",
-          "englishWord": "shield",
-          "swedishTranslation": "sköld",
-          "simpleSentenceEn": "The knight holds a shiny shield.",
-          "simpleSentenceSv": "Riddaren håller en blank sköld."
+          "englishWord": "desk",
+          "swedishTranslation": "bänk",
+          "simpleSentenceEn": "Keep your books inside the desk.",
+          "simpleSentenceSv": "Ha dina böcker i bänken."
+        },
+        {
+          "id": "en_60_4",
+          "englishWord": "paper",
+          "swedishTranslation": "papper",
+          "simpleSentenceEn": "Draw a friendly cat on paper.",
+          "simpleSentenceSv": "Rita en snäll katt på papper."
+        },
+        {
+          "id": "en_60_5",
+          "englishWord": "bag",
+          "swedishTranslation": "väska",
+          "simpleSentenceEn": "Pack your school bag for tomorrow.",
+          "simpleSentenceSv": "Packa din skolväska inför imorgon."
         }
       ]
     },
@@ -6011,7 +6179,7 @@
       "levelId": "level_61",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Tidigt på morgonen tog riddaren Ruben på sig sin blå mantel. Han lastade sin sköld på riddarvagnen och åkte genom dalen. Bönderna behövde hjälp, eftersom en stor sten låg mitt på vägen. Ruben drog och drog, men stenen rörde sig inte. Då nös stenen! Det var ingen sten alls, utan ett trött troll som hade somnat på vägen.",
+      "textContent": "Stigen upp i Kristallbergen var brant och täckt av snö. Ruben gick först och skröt om hur han skulle besegra monstret. Mitt på stigen låg en jättelik sten, och Ruben sköt på den av all kraft. Då nös stenen! Det var ett sömnigt troll. ”Skuggan?” muttrade trollet och gäspade. ”Den sitter och gråter i Sjungande grottan varje natt.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6166,7 +6334,7 @@
       "levelId": "level_63",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Mellan två bergstoppar hängde en smal bro av rep och plankor. Långt där nere brusade en flod. Hunden Bo gick först, och Lixo följde tätt efter. Mitt på bron mötte de en get som också ville över. Ingen ville backa. Till slut bjöd Lixo geten på ett äpple, och då gick hon glatt baklänges hela vägen tillbaka.",
+      "textContent": "Mellan två bergstoppar hängde en smal bro av rep och plankor. Långt där nere brusade en iskall flod. Bo vägrade först att gå, så Mira bar honom i famnen. Mitt på bron slet vinden plötsligt tag i lyktan! Den gled mot kanten, men Ruben kastade sig fram och fångade den i sista stund. Efter det skröt han lite mindre.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6321,29 +6489,43 @@
       "levelId": "level_65",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The wizard reads an old book by the warm fire in the tower.",
+      "textContent": "The companions cross a wooden bridge over the river. Ahead, a mysterious cave awaits.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_65_1",
-          "englishWord": "book",
-          "swedishTranslation": "bok",
-          "simpleSentenceEn": "She opens a magical book.",
-          "simpleSentenceSv": "Hon öppnar en magisk bok."
+          "englishWord": "mountain",
+          "swedishTranslation": "berg",
+          "simpleSentenceEn": "The high mountain touches the sky.",
+          "simpleSentenceSv": "Det höga berget nuddar himlen."
         },
         {
           "id": "en_65_2",
-          "englishWord": "fire",
-          "swedishTranslation": "eld",
-          "simpleSentenceEn": "The fire is warm and bright.",
-          "simpleSentenceSv": "Elden är varm och klar."
+          "englishWord": "stone",
+          "swedishTranslation": "sten",
+          "simpleSentenceEn": "Lixo sits on a warm flat stone.",
+          "simpleSentenceSv": "Lixo sitter på en varm platt sten."
         },
         {
           "id": "en_65_3",
-          "englishWord": "tower",
-          "swedishTranslation": "torn",
-          "simpleSentenceEn": "The princess looks out from the tower.",
-          "simpleSentenceSv": "Prinsessan tittar ut från tornet."
+          "englishWord": "cave",
+          "swedishTranslation": "grotta",
+          "simpleSentenceEn": "A dark cave hides inside the mountain.",
+          "simpleSentenceSv": "En mörk grotta gömmer sig i berget."
+        },
+        {
+          "id": "en_65_4",
+          "englishWord": "river",
+          "swedishTranslation": "flod",
+          "simpleSentenceEn": "A cold river rushes down the valley.",
+          "simpleSentenceSv": "En kall flod forsar nerför dalen."
+        },
+        {
+          "id": "en_65_5",
+          "englishWord": "bridge",
+          "swedishTranslation": "bro",
+          "simpleSentenceEn": "Walk carefully across the rope bridge.",
+          "simpleSentenceSv": "Gå försiktigt över repbron."
         }
       ]
     },
@@ -6498,7 +6680,7 @@
       "levelId": "level_67",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "I den nyfallna snön syntes runda tassavtryck. Lixo och Bo följde spåren uppför berget. De ledde till en solig bergshylla där en snöleopard låg och vilade. Den var inte farlig alls, utan vänlig och lite blyg. Den hade gått i cirklar hela morgonen, eftersom den hade följt sina egna spår! Nu visade den dem en hemlig väg genom bergen.",
+      "textContent": "Vid ingången till Sjungande grottan låg en vit snöleopard och vaktade. Den betraktade dem med stora, gröna ögon. ”Ni letar efter skuggan”, sa den lugnt. ”Men vet ni vem den egentligen är?” Ingen svarade. ”För länge sedan föll en liten stjärna ner från himlen”, fortsatte leoparden. ”Den har försökt ta sig hem ända sedan dess.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6653,7 +6835,7 @@
       "levelId": "level_69",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Spegelsjön låg så blank och stilla att molnen såg ut att simma under ytan. På andra sidan sjön fanns en port i berget, men den var låst. I porten fanns en gåta inristad. Den sa att porten bara öppnades för den som kunde räkna stjärnbilderna i vattnet. Lixo väntade tålmodigt tills det blev mörkt och räknade sedan till sju. Bo räknade till åtta, men den åttonde stjärnan var bara hans egen blöta nos i vattnet. Till slut gled porten långsamt upp med ett mjukt mullrande.",
+      "textContent": "Grottans väggar glittrade av kristaller i blått och lila, och varje gång någon tog ett steg ljöd en klar ton, som från ett piano. Ruben smög så tyst han kunde, men hans rustning skramlade ändå i takt med musiken. Längst in, där kristallerna var som störst, satt den fjärde gnistan fastfrusen i en isklump. Bredvid den låg skuggan hopkrupen och sov. Den var mycket mindre än de hade trott, inte större än en räv.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6662,29 +6844,43 @@
       "levelId": "level_70",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "Five red apples grow on the tree beside the small river.",
+      "textContent": "Strong wind blows dark clouds over the peaks. Soon, soft white snow covers the trails.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_70_1",
-          "englishWord": "apple",
-          "swedishTranslation": "äpple",
-          "simpleSentenceEn": "The horse eats a red apple.",
-          "simpleSentenceSv": "Hästen äter ett rött äpple."
+          "englishWord": "rain",
+          "swedishTranslation": "regn",
+          "simpleSentenceEn": "Cold rain falls on the green leaves.",
+          "simpleSentenceSv": "Kallt regn faller på de gröna bladen."
         },
         {
           "id": "en_70_2",
-          "englishWord": "tree",
-          "swedishTranslation": "träd",
-          "simpleSentenceEn": "A squirrel climbs up the tree.",
-          "simpleSentenceSv": "En ekorre klättrar upp i trädet."
+          "englishWord": "snow",
+          "swedishTranslation": "snö",
+          "simpleSentenceEn": "White snow covers the mountain peaks.",
+          "simpleSentenceSv": "Vit snö täcker bergstopparna."
         },
         {
           "id": "en_70_3",
-          "englishWord": "river",
-          "swedishTranslation": "flod",
-          "simpleSentenceEn": "The boat sails on the river.",
-          "simpleSentenceSv": "Båten seglar på floden."
+          "englishWord": "wind",
+          "swedishTranslation": "vind",
+          "simpleSentenceEn": "A strong wind blows through the trees.",
+          "simpleSentenceSv": "En stark vind blåser genom träden."
+        },
+        {
+          "id": "en_70_4",
+          "englishWord": "cloud",
+          "swedishTranslation": "moln",
+          "simpleSentenceEn": "A fluffy white cloud drifts slowly.",
+          "simpleSentenceSv": "Ett fluffigt vitt moln driver sakta."
+        },
+        {
+          "id": "en_70_5",
+          "englishWord": "sun",
+          "swedishTranslation": "sol",
+          "simpleSentenceEn": "The warm sun shines after the storm.",
+          "simpleSentenceSv": "Den varma solen skiner efter stormen."
         }
       ]
     },
@@ -6693,7 +6889,7 @@
       "levelId": "level_71",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Byns smed stod vid sin glödande ässja medan gnistorna yrde omkring honom. Av en bit gammal stjärnmalm, som hade fallit från himlen för länge sedan, smidde han en lätt men hållbar sköld. Med en fin mejsel prydde han den med siffror och runor. Skölden blev så blank att riddaren Ruben, som kom för att hämta den, blev rädd för sin egen spegelbild och gömde sig bakom en tunna. Smeden skrattade så att hans mustasch fladdrade.",
+      "textContent": "Ruben lyfte långsamt sitt svärd, men Lixo ställde sig mellan honom och den sovande skuggan. ”Titta på den”, viskade Lixo. ”Den fryser ju.” Riddaren tvekade länge, och till slut sänkte han svärdet med en djup suck. I samma stund slog skuggan upp sina ögon, som glimmade svagt likt två avlägsna stjärnor. ”Snälla, ta inte mitt ljus”, sa den med en röst som lät som vinden. ”Utan ljus kan jag aldrig flyga hem.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6848,7 +7044,7 @@
       "levelId": "level_73",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Mitt i Sifferdalen stod ett gammalt klocktorn av röd sten. Varje gång visarna pekade på en hel timme öppnades en liten lucka högst upp. Ut kom mekaniska fåglar av mässing som spelade en vacker trudelutt för byborna. En dag tystnade fåglarna. Lixo klättrade upp i tornet och upptäckte att en kugge hade lossnat. Efter lite skruvande sjöng fåglarna igen, men nu slog klockan tretton slag i stället för tolv. Byborna bestämde genast att klockan tretton skulle vara den nya fikatiden.",
+      "textContent": "Skuggan berättade att den hette Nova och att den en gång hade varit en liten stjärna högt över Stjärnborgen. En stormig natt hade den ramlat ner, och när den slog i marken hade allt dess ljus runnit ut i mossan. Sedan dess hade Nova vandrat genom landet som en grå skugga. Varje gnista den hittade gjorde den lite starkare, men den märkte inte att världen omkring den blev allt mörkare. ”Jag ville aldrig att någon skulle bli ledsen”, snyftade Nova.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7003,29 +7199,43 @@
       "levelId": "level_75",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The golden key opens the treasure box under the rainbow.",
+      "textContent": "Bo and Lixo run across the snowy field. When evening falls, they sleep by the warm fire.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_75_1",
-          "englishWord": "key",
-          "swedishTranslation": "nyckel",
-          "simpleSentenceEn": "We found the golden key.",
-          "simpleSentenceSv": "Vi hittade den gyllene nyckeln."
+          "englishWord": "run",
+          "swedishTranslation": "springa",
+          "simpleSentenceEn": "The children run across the field.",
+          "simpleSentenceSv": "Barnen springer över fältet."
         },
         {
           "id": "en_75_2",
-          "englishWord": "treasure",
-          "swedishTranslation": "skatt",
-          "simpleSentenceEn": "The map leads to a hidden treasure.",
-          "simpleSentenceSv": "Kartan leder till en gömd skatt."
+          "englishWord": "jump",
+          "swedishTranslation": "hoppa",
+          "simpleSentenceEn": "The little dog can jump very high.",
+          "simpleSentenceSv": "Den lilla hunden kan hoppa mycket högt."
         },
         {
           "id": "en_75_3",
-          "englishWord": "rainbow",
-          "swedishTranslation": "regnbåge",
-          "simpleSentenceEn": "A colorful rainbow shines after the rain.",
-          "simpleSentenceSv": "En färgglad regnbåge lyser efter regnet."
+          "englishWord": "swim",
+          "swedishTranslation": "simma",
+          "simpleSentenceEn": "Fish swim happily in the cold lake.",
+          "simpleSentenceSv": "Fiskar simmar glatt i den kalla sjön."
+        },
+        {
+          "id": "en_75_4",
+          "englishWord": "sleep",
+          "swedishTranslation": "sova",
+          "simpleSentenceEn": "The tired kitten wants to sleep.",
+          "simpleSentenceSv": "Den trötta kattungen vill sova."
+        },
+        {
+          "id": "en_75_5",
+          "englishWord": "sing",
+          "swedishTranslation": "sjunga",
+          "simpleSentenceEn": "Birds sing in the morning light.",
+          "simpleSentenceSv": "Fåglar sjunger i morgonljuset."
         }
       ]
     },
@@ -7180,7 +7390,7 @@
       "levelId": "level_77",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Uppe i den högsta granen satt ugglan och rullade ut ett gulnat pergament. Den här gången höll hon det åt rätt håll, vilket hon var mycket stolt över. På kartan syntes en slingrande stig som ledde förbi det dånande vattenfallet och vidare upp mot Stjärnborgen. Ugglan förklarade att kartan var flera hundra år gammal och att bara den som var modig och nyfiken kunde följa den hela vägen. Lixo stoppade kartan i ryggsäcken och började vandra.",
+      "textContent": "Mira satt tyst en lång stund och funderade. Sedan berättade hon om en gammal sägen från Stjärnborgen: om Stjärnhjärtat tändes med gnistor som hade getts frivilligt, skulle dess ljus kunna bära en vilsen stjärna hela vägen hem. ”Då behöver du aldrig mer stjäla”, sa Lixo till Nova. Tillsammans värmde de isklumpen, Bo med sin varma tunga och Nova med sin svaga glöd, tills den fjärde gnistan sprang loss och flög in i lyktan.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7335,7 +7545,7 @@
       "levelId": "level_79",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "En gnistrande kall vinterkväll samlades alla vännerna på slottets takterrass med filtar och varm choklad. Plötsligt började himlen skimra. Gröna och violetta band av ljus slingrade sig fram över stjärnorna, som om någon målade med en jättestor pensel. Häxan Hilda påstod att norrskenet dansade vals, medan riddaren Ruben tyckte att det var en polka. Bo försökte dansa med, trasslade in sig i filtarna och rullade som en korv över hela terrassen. Sedan satt alla tysta och tittade upp, alldeles förtrollade.",
+      "textContent": "När de lämnade grottan hade en snöstorm dragit in över bergen. Vinden ven, och plötsligt hördes ett dovt mullrande högt ovanför dem. En lavin! Snömassorna rusade nerför sluttningen, men Nova bredde ut sig som ett mörkt tält över sina nya vänner. Snön dundrade förbi, och när det äntligen blev tyst var Nova så blek att den knappt syntes. ”Nu tror jag på dig”, sa Ruben och svepte försiktigt sin mantel om den lilla skuggan.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7344,29 +7554,43 @@
       "levelId": "level_80",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The cat has a blue hat. The dog sees a bright star in the sky.",
+      "textContent": "A fast hare dashes past a slow turtle. Lixo is happy to watch the friendly race.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_80_1",
-          "englishWord": "hat",
-          "swedishTranslation": "hatt",
-          "simpleSentenceEn": "The cat has a blue hat.",
-          "simpleSentenceSv": "Katten har en blå hatt."
+          "englishWord": "big",
+          "swedishTranslation": "stor",
+          "simpleSentenceEn": "An elephant is very big.",
+          "simpleSentenceSv": "En elefant är mycket stor."
         },
         {
           "id": "en_80_2",
-          "englishWord": "star",
-          "swedishTranslation": "stjärna",
-          "simpleSentenceEn": "I see a bright star.",
-          "simpleSentenceSv": "Jag ser en klar stjärna."
+          "englishWord": "small",
+          "swedishTranslation": "liten",
+          "simpleSentenceEn": "A tiny mouse is very small.",
+          "simpleSentenceSv": "En liten mus är mycket liten."
         },
         {
           "id": "en_80_3",
-          "englishWord": "dog",
-          "swedishTranslation": "hund",
-          "simpleSentenceEn": "The friendly dog wags its tail.",
-          "simpleSentenceSv": "Den vänliga hunden viftar på svansen."
+          "englishWord": "fast",
+          "swedishTranslation": "snabb",
+          "simpleSentenceEn": "The brown hare is very fast.",
+          "simpleSentenceSv": "Den bruna haren är mycket snabb."
+        },
+        {
+          "id": "en_80_4",
+          "englishWord": "slow",
+          "swedishTranslation": "långsam",
+          "simpleSentenceEn": "The old turtle walks very slow.",
+          "simpleSentenceSv": "Den gamla sköldpaddan går mycket långsamt."
+        },
+        {
+          "id": "en_80_5",
+          "englishWord": "happy",
+          "swedishTranslation": "glad",
+          "simpleSentenceEn": "Lixo is happy to reach the top.",
+          "simpleSentenceSv": "Lixo är glad att nå toppen."
         }
       ]
     },
@@ -7375,7 +7599,7 @@
       "levelId": "level_81",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Bakom slottets växthus växte en solros som var nästan lika hög som ett äppelträd. Varje morgon vände den sitt gula ansikte mot solen och hälsade artigt god morgon till alla som gick förbi. Trädgårdsmästaren påstod att den hade börjat prata efter en natt med stjärnfall. Lixo var tveksam ända tills solrosen en dag frågade vilken bok Lixo läste just nu. Sedan gav solrosen boktips i en hel timme, och Lixo kom för sent till middagen.",
+      "textContent": "Efter tre dagars vandring såg de äntligen Stjärnborgen resa sig på en kulle framför dem. Förr hade slottets torn glittrat som smycken, men nu stod de mörka och tysta, och bara en svag glöd syntes i det högsta fönstret. Vid porten stod två vakter, och när de fick syn på Nova riktade de genast sina spjut mot den. ”Stopp!” ropade Mira och tog av sig huvan. ”Det är jag, er prinsessa, och det här är mina vänner.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7530,7 +7754,7 @@
       "levelId": "level_83",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "På skrivbordet i observatoriet stod ett stort timglas fyllt med gyllene sand. Astronomen förklarade att timglaset var förtrollat. Den som läste ett helt kapitel högt innan sanden hade runnit ut fick ge namn åt en ny stjärna. Lixo vände på timglaset, tog ett djupt andetag och började läsa. Precis när det sista sandkornet föll vände Lixo den sista sidan. Astronomen applåderade så ivrigt att hon välte sin tekopp över stjärnkartan, och sedan dess ser Karlavagnen ut att ha badat i te.",
+      "textContent": "I slottets stora sal väntade häxan Hilda, som hade vakat över Stjärnhjärtat i många år. Hon höjde sin trollstav mot Nova, och ett silvrigt damm virvlade upp i luften. ”Stjärnstoft”, mumlade hon förvånat. ”Den talar sanning.” Därefter förklarade hon att Stjärnhjärtat bara kunde tändas vid midnatt, och att vägen dit gick genom det gamla biblioteket. Där vaktade en drake som aldrig släppte förbi någon som inte kunde lösa hans gåta.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7685,29 +7909,43 @@
       "levelId": "level_85",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The brave knight lives in a big castle near the green forest.",
+      "textContent": "The knight carries a shiny sword and a shield. From the castle tower, the whole kingdom is visible.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_85_1",
           "englishWord": "castle",
           "swedishTranslation": "slott",
-          "simpleSentenceEn": "The knight lives in a castle.",
-          "simpleSentenceSv": "Riddaren bor i ett slott."
+          "simpleSentenceEn": "The stone castle has tall grey walls.",
+          "simpleSentenceSv": "Stenslottet har höga grå murar."
         },
         {
           "id": "en_85_2",
-          "englishWord": "forest",
-          "swedishTranslation": "skog",
-          "simpleSentenceEn": "The owl flies in the green forest.",
-          "simpleSentenceSv": "Ugglan flyger i den gröna skogen."
+          "englishWord": "knight",
+          "swedishTranslation": "riddare",
+          "simpleSentenceEn": "The brave knight rides a white horse.",
+          "simpleSentenceSv": "Den modige riddaren rider på en vit häst."
         },
         {
           "id": "en_85_3",
+          "englishWord": "sword",
+          "swedishTranslation": "svärd",
+          "simpleSentenceEn": "The shiny sword rests on the table.",
+          "simpleSentenceSv": "Det blanka svärdet vilar på bordet."
+        },
+        {
+          "id": "en_85_4",
           "englishWord": "shield",
           "swedishTranslation": "sköld",
-          "simpleSentenceEn": "The knight holds a shiny shield.",
-          "simpleSentenceSv": "Riddaren håller en blank sköld."
+          "simpleSentenceEn": "The sturdy shield protects the knight.",
+          "simpleSentenceSv": "Den robusta skölden skyddar riddaren."
+        },
+        {
+          "id": "en_85_5",
+          "englishWord": "tower",
+          "swedishTranslation": "torn",
+          "simpleSentenceEn": "Look at the stars from the high tower.",
+          "simpleSentenceSv": "Titta på stjärnorna från det höga tornet."
         }
       ]
     },
@@ -7862,7 +8100,7 @@
       "levelId": "level_87",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Genom teleskopet i det högsta tornet upptäckte häxan Hilda en komet med en lång, silvervit svans. Hon förklarade för Lixo att kometen bara passerade jorden vart tionde år. Medan de tittade tycktes kometen blinka mot dem, nästan som en hälsning. Hilda sa att den som ser en komet ska önska något klokt. Lixo önskade att alla barn skulle få läsa spännande sagor. Hilda önskade sig en kvast som inte gnisslade varje gång hon svängde åt vänster.",
+      "textContent": "Biblioteket var större än något Lixo någonsin hade sett. Hyllorna sträckte sig ända upp till det välvda taket, och böckerna viskade sakta när de gick förbi, precis som träden hemma i Viskande Skogen. På väggen hängde en klocka som visade att det bara var en timme kvar till midnatt. Ruben ville springa, men Hilda höll honom tillbaka. ”Den som springer här inne går vilse bland hyllorna”, varnade hon. Bakom en tung dörr av ek hördes ett dovt och regelbundet snarkande.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8017,7 +8255,7 @@
       "levelId": "level_89",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Utanför Stjärnborgens murar låg en kulle som var täckt av mossa och ljung. En morgon märkte Lixo att kullen sakta höjdes och sänktes, som om den andades. Det var ingen kulle alls, utan en vänlig jätte som hade sovit i över hundra år! När jätten vaknade gäspade han så stort att fåglarna flög upp ur träden. Lixo berättade allt som hade hänt medan han sov, men det som förvånade jätten mest var att det fanns kanelbullar. Han åt fyrtio stycken till frukost, och bagaren fick baka hela dagen.",
+      "textContent": "Draken var gammal och grön och hade runda glasögon längst ut på nosen. Han gäspade så att hela rummet luktade rök och sa sedan med mullrande röst: ”Den som vill förbi måste lösa min gåta. Vad har en rygg men ingen mage, och massor av blad men inga grenar?” Ruben föreslog ett träd, och Bo skällde något som ingen förstod. Lixo tittade på alla hyllor runt omkring och log. ”Det är en bok!” Nöjd flyttade draken sin tunga svans åt sidan.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8026,29 +8264,43 @@
       "levelId": "level_90",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The wizard reads an old book by the warm fire in the tower.",
+      "textContent": "Princess Mira visits the kind queen in the hall. In the courtyard, a wizard talks to a green dragon.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_90_1",
-          "englishWord": "book",
-          "swedishTranslation": "bok",
-          "simpleSentenceEn": "She opens a magical book.",
-          "simpleSentenceSv": "Hon öppnar en magisk bok."
+          "englishWord": "king",
+          "swedishTranslation": "kung",
+          "simpleSentenceEn": "The wise king sits on his throne.",
+          "simpleSentenceSv": "Den kloke kungen sitter på sin tron."
         },
         {
           "id": "en_90_2",
-          "englishWord": "fire",
-          "swedishTranslation": "eld",
-          "simpleSentenceEn": "The fire is warm and bright.",
-          "simpleSentenceSv": "Elden är varm och klar."
+          "englishWord": "queen",
+          "swedishTranslation": "drottning",
+          "simpleSentenceEn": "The kind queen wears a golden crown.",
+          "simpleSentenceSv": "Den snälla drottningen bär en guldkrona."
         },
         {
           "id": "en_90_3",
-          "englishWord": "tower",
-          "swedishTranslation": "torn",
-          "simpleSentenceEn": "The princess looks out from the tower.",
-          "simpleSentenceSv": "Prinsessan tittar ut från tornet."
+          "englishWord": "princess",
+          "swedishTranslation": "prinsessa",
+          "simpleSentenceEn": "Princess Mira solves the riddle.",
+          "simpleSentenceSv": "Prinsessan Mira löser gåtan."
+        },
+        {
+          "id": "en_90_4",
+          "englishWord": "wizard",
+          "swedishTranslation": "trollkarl",
+          "simpleSentenceEn": "The old wizard waves his wooden wand.",
+          "simpleSentenceSv": "Den gamle trollkarlen svänger sin trollstav."
+        },
+        {
+          "id": "en_90_5",
+          "englishWord": "dragon",
+          "swedishTranslation": "drake",
+          "simpleSentenceEn": "A friendly green dragon breathes fire.",
+          "simpleSentenceSv": "En vänlig grön drake sprutar eld."
         }
       ]
     },
@@ -8057,7 +8309,7 @@
       "levelId": "level_91",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Häxan Hilda flög lågt över ängen där klöver och blåklockor doftade sommar. Nedanför såg hon den lilla ekorren, som precis som förra året hade glömt var den hade gömt sina nötter. Vintern närmade sig, och förrådet i eken var fortfarande nästan tomt. Hilda landade, svängde med sin trollstav och lät en mild vind skaka hasselbuskarna. Snart regnade det nötter över gräset, och ekorren tackade henne med ett glatt litet skutt. En hasselnöt hade dock fastnat i Hildas hatt, och den upptäckte hon inte förrän på kvällen.",
+      "textContent": "Halvvägs upp i tornet slocknade plötsligt det sista ljuset i Stjärnhjärtat, och ett kompakt mörker sänkte sig över trappan. Till och med gnistorna i lyktan bleknade, Bo gnydde och Nova blev nästan genomskinlig. Då kom Lixo att tänka på trollkarlens silverklocka, som hade legat bortglömd i fickan ända sedan Sifferdalen. Med darrande tass tog Lixo fram den och ringde, en enda gång. Klangen var klar och spröd, och den spred sig långt ut över landet, ända bort till skogen, byn och havet.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8212,7 +8464,7 @@
       "levelId": "level_93",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Från Stjärnborgens högsta torn kunde man ibland se ett skepp som seglade bland molnen. Seglen var vävda av spindeltråd och dimma, och skeppet styrdes av en gammal kapten med ett långt, vitt skägg. En kväll kastade kaptenen ner en repstege och bjöd in Lixo på en resa. Medan skeppet gled tyst över de sovande byarna fick Lixo lära sig att navigera efter stjärnorna. När vinden plötsligt mojnade hängde kaptenen upp sitt skägg som extra segel, och så seglade de vidare.",
+      "textContent": "Långt borta i Viskande Skogen hörde ugglan klangen, och genast lyste svamparna starkare än någonsin. I Sifferdalen tände klockmästaren alla lampor i tornet, och ute vid havet vred fyrvaktaren sin stråle mot Stjärnborgen. Till och med kristallerna i bergen började glöda. Från alla håll strömmade ljus in genom tornets fönster, så att trappan framför dem lystes upp. Med lyktan i famnen rusade Lixo uppför de sista stegen och nådde toppen precis när klockan slog midnatt.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8367,29 +8619,43 @@
       "levelId": "level_95",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "Five red apples grow on the tree beside the small river.",
+      "textContent": "Lixo turns the heavy golden key in the lock. Inside, a secret treasure of fairy tales glows with magic.",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_95_1",
-          "englishWord": "apple",
-          "swedishTranslation": "äpple",
-          "simpleSentenceEn": "The horse eats a red apple.",
-          "simpleSentenceSv": "Hästen äter ett rött äpple."
+          "englishWord": "key",
+          "swedishTranslation": "nyckel",
+          "simpleSentenceEn": "Turn the golden key in the lock.",
+          "simpleSentenceSv": "Vrid om den gyllene nyckeln i låset."
         },
         {
           "id": "en_95_2",
-          "englishWord": "tree",
-          "swedishTranslation": "träd",
-          "simpleSentenceEn": "A squirrel climbs up the tree.",
-          "simpleSentenceSv": "En ekorre klättrar upp i trädet."
+          "englishWord": "treasure",
+          "swedishTranslation": "skatt",
+          "simpleSentenceEn": "They found a treasure of ancient books.",
+          "simpleSentenceSv": "De hittade en skatt av gamla böcker."
         },
         {
           "id": "en_95_3",
-          "englishWord": "river",
-          "swedishTranslation": "flod",
-          "simpleSentenceEn": "The boat sails on the river.",
-          "simpleSentenceSv": "Båten seglar på floden."
+          "englishWord": "fire",
+          "swedishTranslation": "eld",
+          "simpleSentenceEn": "A warm fire crackles in the hearth.",
+          "simpleSentenceSv": "En varm eld sprakar i den öppna spisen."
+        },
+        {
+          "id": "en_95_4",
+          "englishWord": "crown",
+          "swedishTranslation": "krona",
+          "simpleSentenceEn": "The silver crown sparkles with jewels.",
+          "simpleSentenceSv": "Silverkronan glittrar av ädelstenar."
+        },
+        {
+          "id": "en_95_5",
+          "englishWord": "magic",
+          "swedishTranslation": "magi",
+          "simpleSentenceEn": "Sparks of magic dance in the air.",
+          "simpleSentenceSv": "Glimtar av magi dansar i luften."
         }
       ]
     },
@@ -8544,7 +8810,7 @@
       "levelId": "level_97",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Djupt inne i Stjärnborgen fanns en hemlig läsesal som vaktades av en gammal drake med runda glasögon. Draken släppte bara in besökare som kunde lösa en av hans gåtor. Han frågade vad det är som har en rygg men ingen mage, och massor av sidor men inga armar. Lixo funderade en stund och svarade att det måste vara en bok. Sedan frågade Lixo vad det är som går och går men aldrig kommer fram. Draken funderade så länge att han somnade, så Lixo viskade svaret i hans öra: klockan.",
+      "textContent": "Mitt i tornrummet svävade Stjärnhjärtat, grått och kallt som en sten. Lixo öppnade lyktan, och de fyra gnistorna flög ut och cirklade runt det, men ingenting hände. ”Något fattas”, viskade Hilda och pekade på en inskription i golvet. Bokstäverna var nästan bortnötta, men Lixo läste dem högt, långsamt och tydligt: ”Ljus som delas blir aldrig mindre.” I samma ögonblick lade Nova sin sista lilla glöd mot Stjärnhjärtat, och ett bländande sken fyllde hela rummet.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8699,7 +8965,7 @@
       "levelId": "level_99",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Äntligen öppnades de tunga ekportarna till Stjärnborgens innersta sal. Lixo klev försiktigt in och tappade nästan andan. Hyllorna sträckte sig ända upp mot det välvda taket, och där väntade tusentals berättelser och kloka gåtor. Alla vänner från resan stod redan där: ugglan, Bo, prinsessan Mira, riddaren Ruben, häxan Hilda och till och med det trötta trollet. Brevduvan kom flygande med andra halvan av Lixos brev, bagaren bjöd på kanelbullar, och trollkarlens gryta sjöng falskt men glatt. Tillsammans firade de att Lixo hade läst sig hela vägen genom sagoriket.",
+      "textContent": "När skenet äntligen bleknade lyste Stjärnhjärtat starkare än någonsin, och ute på himlen tändes stjärnorna igen, en efter en. Nova var inte längre en grå skugga, utan en glittrande liten stjärna som svävade framför dem. ”Tack för att ni trodde på mig”, sa den och kramade var och en av sina vänner, till och med Ruben, som låtsades att han hade fått något i ögat. Sedan steg Nova mot himlen. Än i dag blinkar en stjärna lite extra när Lixo tittar upp, och träden i Viskande Skogen har aldrig slutat viska.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8708,29 +8974,43 @@
       "levelId": "level_100",
       "type": "ENGLISH_VOCAB",
       "subject": "ENGLISH",
-      "textContent": "The golden key opens the treasure box under the rainbow.",
+      "textContent": "The bright moon illuminates the quiet night sky. Lixo has journeyed through the magical world of words!",
       "mathProblems": [],
       "englishItems": [
         {
           "id": "en_100_1",
-          "englishWord": "key",
-          "swedishTranslation": "nyckel",
-          "simpleSentenceEn": "We found the golden key.",
-          "simpleSentenceSv": "Vi hittade den gyllene nyckeln."
+          "englishWord": "moon",
+          "swedishTranslation": "måne",
+          "simpleSentenceEn": "The silver moon shines in the night.",
+          "simpleSentenceSv": "Silvermånen lyser i natten."
         },
         {
           "id": "en_100_2",
-          "englishWord": "treasure",
-          "swedishTranslation": "skatt",
-          "simpleSentenceEn": "The map leads to a hidden treasure.",
-          "simpleSentenceSv": "Kartan leder till en gömd skatt."
+          "englishWord": "sky",
+          "swedishTranslation": "himmel",
+          "simpleSentenceEn": "Thousands of stars shine in the sky.",
+          "simpleSentenceSv": "Tusentals stjärnor lyser på himlen."
         },
         {
           "id": "en_100_3",
-          "englishWord": "rainbow",
-          "swedishTranslation": "regnbåge",
-          "simpleSentenceEn": "A colorful rainbow shines after the rain.",
-          "simpleSentenceSv": "En färgglad regnbåge lyser efter regnet."
+          "englishWord": "night",
+          "swedishTranslation": "natt",
+          "simpleSentenceEn": "The quiet night brings peaceful rest.",
+          "simpleSentenceSv": "Den tysta natten ger fridfull vila."
+        },
+        {
+          "id": "en_100_4",
+          "englishWord": "light",
+          "swedishTranslation": "ljus",
+          "simpleSentenceEn": "A soft golden light glows in the dark.",
+          "simpleSentenceSv": "Ett mjukt gyllene ljus glöder i mörkret."
+        },
+        {
+          "id": "en_100_5",
+          "englishWord": "world",
+          "swedishTranslation": "värld",
+          "simpleSentenceEn": "Books open the door to a magical world.",
+          "simpleSentenceSv": "Böcker öppnar dörren till en magisk värld."
         }
       ]
     },

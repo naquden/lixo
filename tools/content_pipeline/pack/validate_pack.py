@@ -611,7 +611,7 @@ def validate(pack: dict) -> List[str]:
     return errors
 
 
-def stability_errors(new: dict, old: dict) -> List[str]:
+def stability_errors(new: dict, old: dict, allow_star_unlock_change: bool = False) -> List[str]:
     errors: List[str] = []
     old_item_ids = {i["id"] for i in old.get("items", [])}
     new_item_ids = {i["id"] for i in new.get("items", [])}
@@ -640,10 +640,11 @@ def stability_errors(new: dict, old: dict) -> List[str]:
         if new_achievements.get(achievement_id) != item_id:
             errors.append(f"achievementRewards[{achievement_id}] changed or missing (was {item_id})")
 
-    old_star_unlocks = {(s["stars"], s["itemId"]) for s in old.get("dropRules", {}).get("starUnlocks", [])}
-    new_star_unlocks = {(s["stars"], s["itemId"]) for s in new.get("dropRules", {}).get("starUnlocks", [])}
-    for missing in old_star_unlocks - new_star_unlocks:
-        errors.append(f"starUnlock {missing} missing")
+    if not allow_star_unlock_change:
+        old_star_unlocks = {(s["stars"], s["itemId"]) for s in old.get("dropRules", {}).get("starUnlocks", [])}
+        new_star_unlocks = {(s["stars"], s["itemId"]) for s in new.get("dropRules", {}).get("starUnlocks", [])}
+        for missing in old_star_unlocks - new_star_unlocks:
+            errors.append(f"starUnlock {missing} missing")
 
     old_slots = {i["id"]: i["slot"] for i in old.get("items", [])}
     new_slots = {i["id"]: i["slot"] for i in new.get("items", [])}
