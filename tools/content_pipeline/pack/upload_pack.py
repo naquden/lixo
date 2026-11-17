@@ -163,6 +163,11 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--database", default=FIRESTORE_DATABASE_ID)
     parser.add_argument("--dry-run", action="store_true", help="Print the writes; upload nothing.")
     parser.add_argument("--validate-only", action="store_true", help="Validate + stability diff only; no writes, no network.")
+    parser.add_argument(
+        "--allow-star-unlock-change",
+        action="store_true",
+        help="Allow starUnlocks thresholds to change relative to the last published pack.",
+    )
     args = parser.parse_args(argv)
 
     pack_path = Path(args.pack)
@@ -187,7 +192,9 @@ def main(argv: List[str] | None = None) -> int:
         print("no published pack — stability diff skipped")
     else:
         old = json.loads(old_path.read_text(encoding="utf-8"))
-        errors.extend(validate_pack.stability_errors(pack, old))
+        errors.extend(
+            validate_pack.stability_errors(pack, old, allow_star_unlock_change=args.allow_star_unlock_change)
+        )
 
     if errors:
         for e in errors:

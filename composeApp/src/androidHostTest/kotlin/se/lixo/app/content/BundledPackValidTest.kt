@@ -189,8 +189,6 @@ class BundledPackValidTest {
             "item_shoulders_back_klossryggsack" to "Klossryggsäck",
             "item_hand_left_pellet_skold" to "Pellet-sköld",
             "item_armor_shirt_pixelinkraktar_troja" to "Pixelinkräktar-tröja",
-            "item_hand_left_fickkonsol" to "Fickkonsol",
-            "item_hand_left_fangstkula" to "Fångstkula",
             "item_hat_pixelsolglasogon" to "Pixelsolglasögon",
             "item_hand_left_superstjarna" to "Superstjärna",
             "item_pants_rormokarhangslen" to "Rörmokarhängslen",

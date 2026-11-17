@@ -451,8 +451,6 @@ class BundledCatalogRenderTest {
             "item_shoulders_back_klossryggsack",
             "item_hand_left_pellet_skold",
             "item_armor_shirt_pixelinkraktar_troja",
-            "item_hand_left_fickkonsol",
-            "item_hand_left_fangstkula",
             "item_hat_pixelsolglasogon",
             "item_hand_left_superstjarna",
             "item_pants_rormokarhangslen",

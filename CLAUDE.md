@@ -45,3 +45,7 @@ Verify UI changes with **Compose instrumented tests** that render the real compo
 - Every plan's **Tests / verification** section should list the instrumented tests to add, alongside the commonTest unit tests.
 
 Only implement directly if the user explicitly says so (e.g. "implement now", "run the tasks", "do it directly").
+
+## Content authoring
+
+Always use a thinking model (e.g. Claude Opus or a `pro`-tier thinking model) to design and proofread new app content—such as levels (`banor`), stories (`sagor`), math (`matte`), English (`eng`), and flags (`flaggor`). Correctness and proofreading (spelling, facts, translations, and difficulty progression) are critical.
