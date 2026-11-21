@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "entries": [
     {
       "wordNormalized": "a",
@@ -239,6 +239,14 @@
       "syllables": "av-lägs-na",
       "explanationSv": "Som ligger mycket långt borta.",
       "exampleSentenceSv": "De såg avlägsna berg vid horisonten.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "avslöjade",
+      "displayWord": "avslöjade",
+      "syllables": "av-slö-ja-de",
+      "explanationSv": "Visade något som tidigare hade varit dolt eller hemligt.",
+      "exampleSentenceSv": "Draken flyttade sin svans och avslöjade trappan bakom sig.",
       "languageIso": "sv-SE"
     },
     {
@@ -682,6 +690,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "blockerade",
+      "displayWord": "blockerade",
+      "syllables": "bloc-ke-ra-de",
+      "explanationSv": "Stod i vägen så att man inte kunde komma förbi.",
+      "exampleSentenceSv": "Den stora stenen blockerade hela stigen upp i berget.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "blows",
       "displayWord": "blows",
       "syllables": "blows",
@@ -791,6 +807,14 @@
       "syllables": "Bo",
       "explanationSv": "Namnet på en hund som är god vän med Lixo.",
       "exampleSentenceSv": "Bo viftade glatt på svansen när han såg Lixo.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "bodde",
+      "displayWord": "bodde",
+      "syllables": "bod-de",
+      "explanationSv": "Hade sitt hem på en viss plats (dåtid av bo).",
+      "exampleSentenceSv": "Lixo bodde i en mysig glänta i Viskande Skogen.",
       "languageIso": "sv-SE"
     },
     {
@@ -928,6 +952,14 @@
       "explanationSv": "Engelska för ’låda’. Det är ett engelskt ord från en av Lixos glosresor.",
       "exampleSentenceSv": "The key is in the box. (Nyckeln är i lådan.)",
       "languageIso": "en-US"
+    },
+    {
+      "wordNormalized": "bra",
+      "displayWord": "bra",
+      "syllables": "bra",
+      "explanationSv": "Något som är gott, fint eller lyckat.",
+      "exampleSentenceSv": "Det gick riktigt bra när de hjälptes åt.",
+      "languageIso": "sv-SE"
     },
     {
       "wordNormalized": "brant",
@@ -1898,6 +1930,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "ekdörren",
+      "displayWord": "ekdörren",
+      "syllables": "ek-dör-ren",
+      "explanationSv": "Den tunga dörren gjord av stadigt ekträ.",
+      "exampleSentenceSv": "Lixo sköt försiktigt upp den gamla ekdörren.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "eken",
       "displayWord": "eken",
       "syllables": "e-ken",
@@ -2154,6 +2194,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "ficka",
+      "displayWord": "ficka",
+      "syllables": "fic-ka",
+      "explanationSv": "En liten påse sydd på kläder där man kan förvara småsaker.",
+      "exampleSentenceSv": "Han stoppade den blanka stenen i sin ficka.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "fickan",
       "displayWord": "fickan",
       "syllables": "fic-kan",
@@ -2346,6 +2394,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "flydde",
+      "displayWord": "flydde",
+      "syllables": "flyd-de",
+      "explanationSv": "Sprang eller flög snabbt bort från något farligt (dåtid av fly).",
+      "exampleSentenceSv": "Skuggan flydde snabbt in bland de mörka träden.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "flyga",
       "displayWord": "flyga",
       "syllables": "fly-ga",
@@ -2383,6 +2439,14 @@
       "syllables": "flyt-ta-de",
       "explanationSv": "Ändrade plats på något så att det hamnade någon annanstans.",
       "exampleSentenceSv": "Hon flyttade stolen närmare fönstret.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "flåsade",
+      "displayWord": "flåsade",
+      "syllables": "flå-sa-de",
+      "explanationSv": "Andades tungt och snabbt efter att ha sprungit eller klättrat.",
+      "exampleSentenceSv": "Bo flåsade tungt när de kom upp för alla trappsteg.",
       "languageIso": "sv-SE"
     },
     {
@@ -2474,6 +2538,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "framme",
+      "displayWord": "framme",
+      "syllables": "fram-me",
+      "explanationSv": "Att ha kommit fram till målet eller platsen man skulle till.",
+      "exampleSentenceSv": "Äntligen var vännerna framme vid den djupa ravinen.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "fresh",
       "displayWord": "fresh",
       "syllables": "fresh",
@@ -2535,6 +2607,14 @@
       "syllables": "fry-ser",
       "explanationSv": "Känner sig väldigt kall, eller blir till is.",
       "exampleSentenceSv": "Ta på dig vantarna så att du inte fryser.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "fråga",
+      "displayWord": "fråga",
+      "syllables": "frå-ga",
+      "explanationSv": "Att be någon om ett svar för att få veta något.",
+      "exampleSentenceSv": "De bestämde sig för att fråga den kloka ugglan om råd.",
       "languageIso": "sv-SE"
     },
     {
@@ -2775,6 +2855,14 @@
       "syllables": "för-bi",
       "explanationSv": "Betyder att passera något utan att stanna.",
       "exampleSentenceSv": "Bilen körde förbi huset.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "fören",
+      "displayWord": "fören",
+      "syllables": "fö-ren",
+      "explanationSv": "Den främsta delen av en båt eller ett skepp.",
+      "exampleSentenceSv": "Bo satt längst fram i fören och spanade ut över vågorna.",
       "languageIso": "sv-SE"
     },
     {
@@ -3058,6 +3146,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "gjort",
+      "displayWord": "gjort",
+      "syllables": "gjort",
+      "explanationSv": "Att ha utfört eller klarat av något (av göra).",
+      "exampleSentenceSv": "Trollkarlen sa att de hade gjort ett riktigt bra jobb.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "glaciären",
       "displayWord": "glaciären",
       "syllables": "gla-ci-ä-ren",
@@ -3215,6 +3311,14 @@
       "syllables": "gniss-la-de",
       "explanationSv": "Lät med ett högt, gnällande ljud, som en dörr som behöver olja.",
       "exampleSentenceSv": "Den gamla porten gnisslade varje gång den öppnades.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "gnisslande",
+      "displayWord": "gnisslande",
+      "syllables": "gniss-lan-de",
+      "explanationSv": "Som ger ifrån sig ett skarpt, skrapande ljud när det rör sig.",
+      "exampleSentenceSv": "Den gamla dörren öppnades med ett gnisslande ljud.",
       "languageIso": "sv-SE"
     },
     {
@@ -3482,6 +3586,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "gubben",
+      "displayWord": "gubben",
+      "syllables": "gub-ben",
+      "explanationSv": "En vänlig benämning på en äldre man.",
+      "exampleSentenceSv": "Den snälla gubben log stort när de ville hjälpa honom.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "gul",
       "displayWord": "gul",
       "syllables": "gul",
@@ -3546,6 +3658,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "gärna",
+      "displayWord": "gärna",
+      "syllables": "gär-na",
+      "explanationSv": "Med glädje eller lust; när man verkligen vill något.",
+      "exampleSentenceSv": "Lixo sa att Mira gärna fick följa med på äventyret.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "gäspade",
       "displayWord": "gäspade",
       "syllables": "gäs-pa-de",
@@ -3607,6 +3727,14 @@
       "syllables": "gått",
       "explanationSv": "Har rört sig till fots, perfektform av att gå.",
       "exampleSentenceSv": "De hade gått länge innan de hittade grottan.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "gömd",
+      "displayWord": "gömd",
+      "syllables": "gömd",
+      "explanationSv": "Undanstoppad så att den inte syns.",
+      "exampleSentenceSv": "Silverklockan hade legat gömd i fickan hela resan.",
       "languageIso": "sv-SE"
     },
     {
@@ -3738,6 +3866,14 @@
       "languageIso": "en-US"
     },
     {
+      "wordNormalized": "handen",
+      "displayWord": "handen",
+      "syllables": "han-den",
+      "explanationSv": "Den yttersta delen av armen, med fingrar och tumme.",
+      "exampleSentenceSv": "Riddaren lade handen på svärdet när han såg skuggan.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "hans",
       "displayWord": "hans",
       "syllables": "hans",
@@ -3823,6 +3959,14 @@
       "syllables": "ha-vet",
       "explanationSv": "Bestämd form av hav, den stora, salta vattenmassan.",
       "exampleSentenceSv": "Vågorna slog mot stranden när havet var oroligt.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "havets",
+      "displayWord": "havets",
+      "syllables": "ha-vets",
+      "explanationSv": "Som hör till havet.",
+      "exampleSentenceSv": "Långt framme kunde de höra bruset från havets vågor.",
       "languageIso": "sv-SE"
     },
     {
@@ -4018,6 +4162,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "hjälpa",
+      "displayWord": "hjälpa",
+      "syllables": "hjäl-pa",
+      "explanationSv": "Att ge stöd åt någon så att något blir lättare att klara av.",
+      "exampleSentenceSv": "Vännerna ville hjälpa stjärnorna att lysa igen.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "hon",
       "displayWord": "hon",
       "syllables": "hon",
@@ -4047,6 +4199,14 @@
       "syllables": "hopp",
       "explanationSv": "Ett litet skutt upp i luften.",
       "exampleSentenceSv": "Med ett glatt hopp landade grodan i vattnet.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "hoppfullt",
+      "displayWord": "hoppfullt",
+      "syllables": "hopp-fullt",
+      "explanationSv": "På ett sätt som visar att man tror att allt ska gå bra.",
+      "exampleSentenceSv": "Mira log hoppfullt när hon såg gnistorna i lyktan.",
       "languageIso": "sv-SE"
     },
     {
@@ -4466,6 +4626,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "insvept",
+      "displayWord": "insvept",
+      "syllables": "in-svept",
+      "explanationSv": "Omsluten eller inlindad i något varmt, som en filt eller mantel.",
+      "exampleSentenceSv": "Den lilla skuggan låg tryggt insvept i Rubens varma mantel.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "inte",
       "displayWord": "inte",
       "syllables": "inte",
@@ -4538,6 +4706,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "ja",
+      "displayWord": "ja",
+      "syllables": "ja",
+      "explanationSv": "Ett ord man säger när man håller med eller svarar jakande.",
+      "exampleSentenceSv": "”Ja, vi följer med!” ropade vännerna i kör.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "jacket",
       "displayWord": "jacket",
       "syllables": "jack-et",
@@ -4599,6 +4775,14 @@
       "syllables": "ju",
       "explanationSv": "Ett litet ord som påminner om något som alla redan kan se eller förstå.",
       "exampleSentenceSv": "Det snöar ju ute!",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "jublade",
+      "displayWord": "jublade",
+      "syllables": "jub-la-de",
+      "explanationSv": "Ropade och hurrade högt av glädje (dåtid av jubla).",
+      "exampleSentenceSv": "Hela byn jublade när klocktornet började slå igen.",
       "languageIso": "sv-SE"
     },
     {
@@ -4858,6 +5042,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "klippa",
+      "displayWord": "klippa",
+      "syllables": "klip-pa",
+      "explanationSv": "Ett stort, brant stycke berg vid havet eller i fjällen.",
+      "exampleSentenceSv": "Ute på en hög klippa i havet stod den gamla fyren.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "klippan",
       "displayWord": "klippan",
       "syllables": "klip-pan",
@@ -4922,6 +5114,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "klättra",
+      "displayWord": "klättra",
+      "syllables": "klätt-ra",
+      "explanationSv": "Att ta sig uppåt med hjälp av händer, fötter eller tassar.",
+      "exampleSentenceSv": "Lixo och Bo erbjöd sig att klättra uppför den långa trappan.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "klättrade",
       "displayWord": "klättrade",
       "syllables": "klätt-ra-de",
@@ -4978,6 +5178,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "koja",
+      "displayWord": "koja",
+      "syllables": "ko-ja",
+      "explanationSv": "Ett litet, enkelt hus, som en hundkoja eller en lekkoja i skogen.",
+      "exampleSentenceSv": "Hunden Bo satt utanför sin koja och lyssnade på tystnaden.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "kokbok",
       "displayWord": "kokbok",
       "syllables": "kok-bok",
@@ -5007,6 +5215,14 @@
       "syllables": "ko-me-ten",
       "explanationSv": "Den bestämda formen av komet.",
       "exampleSentenceSv": "Alla stannade utomhus för att titta på kometen.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "komma",
+      "displayWord": "komma",
+      "syllables": "kom-ma",
+      "explanationSv": "Att ta sig till en plats eller anlända.",
+      "exampleSentenceSv": "De undrade hur de skulle komma ut till fyren på klippan.",
       "languageIso": "sv-SE"
     },
     {
@@ -5255,6 +5471,14 @@
       "syllables": "kän-de",
       "explanationSv": "Visste eller lade märke till något genom känslan eller minnet, dåtid av känna.",
       "exampleSentenceSv": "Lixo kände igen doften av färskt bröd direkt.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "köpa",
+      "displayWord": "köpa",
+      "syllables": "kö-pa",
+      "explanationSv": "Att skaffa något genom att betala pengar för det.",
+      "exampleSentenceSv": "De gick till marknaden för att köpa mat inför resan.",
       "languageIso": "sv-SE"
     },
     {
@@ -5616,6 +5840,14 @@
       "explanationSv": "Engelska för ’borttappad’. Det är ett engelskt ord från en av Lixos glosresor.",
       "exampleSentenceSv": "Bo finds the lost sock. (Bo hittar den borttappade strumpan.)",
       "languageIso": "en-US"
+    },
+    {
+      "wordNormalized": "lovade",
+      "displayWord": "lovade",
+      "syllables": "lo-va-de",
+      "explanationSv": "Sa bestämt att man verkligen skulle göra något (dåtid av lova).",
+      "exampleSentenceSv": "Lixo satte sig ner och lovade att lyssna på hela berättelsen.",
+      "languageIso": "sv-SE"
     },
     {
       "wordNormalized": "lucka",
@@ -6514,6 +6746,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "mörkret",
+      "displayWord": "mörkret",
+      "syllables": "mörk-ret",
+      "explanationSv": "När det inte finns något ljus alls.",
+      "exampleSentenceSv": "De höll upp lyktan för att se bättre i mörkret.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "mörkt",
       "displayWord": "mörkt",
       "syllables": "mörkt",
@@ -6698,6 +6938,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "novas",
+      "displayWord": "Novas",
+      "syllables": "No-vas",
+      "explanationSv": "Som tillhör den lilla stjärnskuggan Nova.",
+      "exampleSentenceSv": "Mira tänkte länge på Novas sorgsna ord.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "nu",
       "displayWord": "nu",
       "syllables": "nu",
@@ -6823,6 +7071,14 @@
       "syllables": "nä-ven",
       "explanationSv": "Handen, särskilt när man håller i något eller knyter den.",
       "exampleSentenceSv": "Han höll tre blanka kulor i näven.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "nå",
+      "displayWord": "nå",
+      "syllables": "nå",
+      "explanationSv": "Att sträcka sig så långt att man kan röra vid eller ta något.",
+      "exampleSentenceSv": "Lixo undrade om tassen skulle nå ända fram till gnistan.",
       "languageIso": "sv-SE"
     },
     {
@@ -7000,6 +7256,14 @@
       "explanationSv": "Engelska för ’öppnar’. Det är ett engelskt ord från en av Lixos glosresor.",
       "exampleSentenceSv": "The knight opens the box. (Riddaren öppnar lådan.)",
       "languageIso": "en-US"
+    },
+    {
+      "wordNormalized": "ord",
+      "displayWord": "ord",
+      "syllables": "ord",
+      "explanationSv": "En samling bokstäver som betyder något när man talar eller läser.",
+      "exampleSentenceSv": "Varje ord i sagan gjorde äventyret ännu mer spännande.",
+      "languageIso": "sv-SE"
     },
     {
       "wordNormalized": "ordbok",
@@ -7218,6 +7482,14 @@
       "languageIso": "en-US"
     },
     {
+      "wordNormalized": "plockade",
+      "displayWord": "plockade",
+      "syllables": "ploc-ka-de",
+      "explanationSv": "Tog upp något försiktigt med fingrarna eller tassen.",
+      "exampleSentenceSv": "Lixo plockade försiktigt upp den varma gnistan ur boet.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "plopp",
       "displayWord": "plopp",
       "syllables": "plopp",
@@ -7410,6 +7682,22 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "ravin",
+      "displayWord": "ravin",
+      "syllables": "ra-vin",
+      "explanationSv": "En djup, smal dal med branta klippväggar.",
+      "exampleSentenceSv": "Mellan de två bergstopparna låg en mycket djup ravin.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "ravinen",
+      "displayWord": "ravinen",
+      "syllables": "ra-vi-nen",
+      "explanationSv": "Den djupa och smala dalen mellan bergen.",
+      "exampleSentenceSv": "En smal hängbro sträckte sig tvärs över ravinen.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "reads",
       "displayWord": "reads",
       "syllables": "reads",
@@ -7431,6 +7719,14 @@
       "syllables": "re-dan",
       "explanationSv": "Betyder att något har hänt tidigare än väntat.",
       "exampleSentenceSv": "Hon hade redan ätit frukost.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "redo",
+      "displayWord": "redo",
+      "syllables": "re-do",
+      "explanationSv": "Färdig och förberedd att sätta igång.",
+      "exampleSentenceSv": "På morgonen var vännerna redo att fortsätta sin vandring.",
       "languageIso": "sv-SE"
     },
     {
@@ -7615,6 +7911,14 @@
       "syllables": "Ru-ben",
       "explanationSv": "Ett namn som en pojke eller man kan ha.",
       "exampleSentenceSv": "Lixo har en kompis som heter Ruben.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "rubens",
+      "displayWord": "Rubens",
+      "syllables": "Ru-bens",
+      "explanationSv": "Som tillhör riddaren Ruben.",
+      "exampleSentenceSv": "Nova vilade tryggt inne i Rubens stora mantel.",
       "languageIso": "sv-SE"
     },
     {
@@ -7890,6 +8194,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "samlade",
+      "displayWord": "samlade",
+      "syllables": "sam-la-de",
+      "explanationSv": "Hopsamlade på ett och samma ställe.",
+      "exampleSentenceSv": "Nu var äntligen alla fyra gnistor samlade i lyktan.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "samlades",
       "displayWord": "samlades",
       "syllables": "sam-la-des",
@@ -7951,6 +8263,14 @@
       "syllables": "satt",
       "explanationSv": "Dåtid av sitta, var i en sittande ställning.",
       "exampleSentenceSv": "Lixo satt tyst och lyssnade på fågelsången.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "satte",
+      "displayWord": "satte",
+      "syllables": "sat-te",
+      "explanationSv": "Slog sig ner eller placerade något (dåtid av sätta).",
+      "exampleSentenceSv": "Lixo satte sig försiktigt ner i snön bredvid Nova.",
       "languageIso": "sv-SE"
     },
     {
@@ -8162,6 +8482,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "silverklockan",
+      "displayWord": "silverklockan",
+      "syllables": "sil-ver-kloc-kan",
+      "explanationSv": "Den lilla klockan av blankt silver som trollkarlen gav dem.",
+      "exampleSentenceSv": "Lixo stoppade silverklockan säkert i sin ficka.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "silvervit",
       "displayWord": "silvervit",
       "syllables": "sil-ver-vit",
@@ -8370,6 +8698,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "skakiga",
+      "displayWord": "skakiga",
+      "syllables": "ska-ki-ga",
+      "explanationSv": "Lite darriga efter att ha varit med om något läskigt.",
+      "exampleSentenceSv": "Lite skakiga i benen klev de av hängbron på andra sidan.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "skattkista",
       "displayWord": "skattkista",
       "syllables": "skatt-kis-ta",
@@ -8570,6 +8906,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "skyndade",
+      "displayWord": "skyndade",
+      "syllables": "skyn-da-de",
+      "explanationSv": "Rörde sig mycket snabbt för att hinna i tid (dåtid av skynda).",
+      "exampleSentenceSv": "De skyndade uppför trappan innan klockan skulle slå midnatt.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "skägg",
       "displayWord": "skägg",
       "syllables": "skägg",
@@ -8754,6 +9098,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "smala",
+      "displayWord": "smala",
+      "syllables": "sma-la",
+      "explanationSv": "Inte breda; trånga så man knappt får plats i bredd.",
+      "exampleSentenceSv": "De klättrade uppför den smala trappan i klocktornet.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "small",
       "displayWord": "small",
       "syllables": "small",
@@ -8815,6 +9167,14 @@
       "syllables": "smög",
       "explanationSv": "Gick på tå så tyst som möjligt.",
       "exampleSentenceSv": "De smög förbi det sovande trollet.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "snabbt",
+      "displayWord": "snabbt",
+      "syllables": "snabbt",
+      "explanationSv": "Med hög fart; på kort tid.",
+      "exampleSentenceSv": "Skuggan gled snabbt iväg mellan trädstammarna.",
       "languageIso": "sv-SE"
     },
     {
@@ -8938,11 +9298,27 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "snöiga",
+      "displayWord": "snöiga",
+      "syllables": "snö-i-ga",
+      "explanationSv": "Täckta av vit snö.",
+      "exampleSentenceSv": "Långt borta syntes de höga, snöiga bergen.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "snöleopard",
       "displayWord": "snöleopard",
       "syllables": "snö-le-o-pard",
       "explanationSv": "Ett stort, pälsklätt kattdjur som lever högt upp i snöiga berg.",
       "exampleSentenceSv": "Snöleoparden smög tyst mellan de snötäckta klipporna.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "snöleoparden",
+      "displayWord": "snöleoparden",
+      "syllables": "snö-le-o-par-den",
+      "explanationSv": "Den stora, vita katt som vaktade vid grottans ingång.",
+      "exampleSentenceSv": "Snöleoparden klev åt sidan och lät vännerna gå förbi.",
       "languageIso": "sv-SE"
     },
     {
@@ -9138,6 +9514,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "spetsade",
+      "displayWord": "spetsade",
+      "syllables": "spet-sa-de",
+      "explanationSv": "Vinklade upp öronen för att lyssna extra noga (dåtid av spetsa).",
+      "exampleSentenceSv": "Lixo spetsade öronen när skogen plötsligt blev helt tyst.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "spetsar",
       "displayWord": "spetsar",
       "syllables": "spet-sar",
@@ -9306,6 +9690,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "stentrappa",
+      "displayWord": "stentrappa",
+      "syllables": "sten-trap-pa",
+      "explanationSv": "En trappa byggd av tunga stenblock.",
+      "exampleSentenceSv": "En smal stentrappa ledde långt ner under klippan.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "stickade",
       "displayWord": "stickade",
       "syllables": "stic-ka-de",
@@ -9359,6 +9751,14 @@
       "syllables": "stil-la",
       "explanationSv": "Utan rörelse, lugn och tyst.",
       "exampleSentenceSv": "Vattnet låg helt stilla i den tidiga morgonen.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "stirrade",
+      "displayWord": "stirrade",
+      "syllables": "stir-ra-de",
+      "explanationSv": "Tittade länge och oavvänt på något (dåtid av stirra).",
+      "exampleSentenceSv": "Uppe på taket satt skuggan och stirrade ner på dem.",
       "languageIso": "sv-SE"
     },
     {
@@ -9535,6 +9935,14 @@
       "syllables": "sto-ra",
       "explanationSv": "Bestämd eller pluralform av stor, som har stor storlek.",
       "exampleSentenceSv": "De stora träden kastade långa skuggor på marken.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "stormen",
+      "displayWord": "stormen",
+      "syllables": "stor-men",
+      "explanationSv": "Det hårda och blåsiga ovädret.",
+      "exampleSentenceSv": "Utanför grottan började stormen tjuta allt starkare.",
       "languageIso": "sv-SE"
     },
     {
@@ -9727,6 +10135,22 @@
       "syllables": "svagt",
       "explanationSv": "Med liten styrka, nästan omärkligt.",
       "exampleSentenceSv": "Stjärnan glimmade svagt bakom molnslöjan.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "svala",
+      "displayWord": "svala",
+      "syllables": "sva-la",
+      "explanationSv": "Behagligt kyliga, inte för varma och inte iskalla.",
+      "exampleSentenceSv": "De steg in i den svala grottan där kristallerna lyste.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "svalde",
+      "displayWord": "svalde",
+      "syllables": "sval-de",
+      "explanationSv": "Förde ner något genom halsen, eller tog mod till sig när man är nervös.",
+      "exampleSentenceSv": "Lixo svalde och frågade hur de kunde hjälpa ugglan.",
       "languageIso": "sv-SE"
     },
     {
@@ -10290,6 +10714,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "tjuta",
+      "displayWord": "tjuta",
+      "syllables": "tju-ta",
+      "explanationSv": "Låta med ett långt, ylande ljud, som vinden i en storm.",
+      "exampleSentenceSv": "Vinden började tjuta mellan de höga bergstopparna.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "tjuv",
       "displayWord": "tjuv",
       "syllables": "tjuv",
@@ -10399,6 +10831,14 @@
       "syllables": "torn-rum-met",
       "explanationSv": "Kammaren högst upp i ett torn.",
       "exampleSentenceSv": "I tornrummet svävade det magiska Stjärnhjärtat.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "torntrappan",
+      "displayWord": "torntrappan",
+      "syllables": "torn-trap-pan",
+      "explanationSv": "Den långa trappan som snirklar sig upp inne i ett torn.",
+      "exampleSentenceSv": "De sprang uppför torntrappan så fort benen bar dem.",
       "languageIso": "sv-SE"
     },
     {
@@ -10562,6 +11002,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "tryggt",
+      "displayWord": "tryggt",
+      "syllables": "tryggt",
+      "explanationSv": "På ett säkert och lugnt sätt, utan att behöva vara rädd.",
+      "exampleSentenceSv": "Mira höll Bo tryggt i famnen medan de gick över bron.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "träbron",
       "displayWord": "träbron",
       "syllables": "trä-bron",
@@ -10623,6 +11071,14 @@
       "syllables": "tung-a",
       "explanationSv": "Något som väger mycket och är svårt att lyfta.",
       "exampleSentenceSv": "De tunga lådorna fick Lixo dra med hela kroppen.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "tungt",
+      "displayWord": "tungt",
+      "syllables": "tungt",
+      "explanationSv": "Med mycket ansträngning eller stor vikt.",
+      "exampleSentenceSv": "Bo andades tungt efter den långa klättringen.",
       "languageIso": "sv-SE"
     },
     {
@@ -10802,6 +11258,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "tänkte",
+      "displayWord": "tänkte",
+      "syllables": "tänk-te",
+      "explanationSv": "Funderade i huvudet på något (dåtid av tänka).",
+      "exampleSentenceSv": "Mira satt tyst och tänkte på den gamla sägnen.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "tätt",
       "displayWord": "tätt",
       "syllables": "tätt",
@@ -10871,6 +11335,14 @@
       "syllables": "upp-täck-te",
       "explanationSv": "Hittade eller fick syn på något för första gången.",
       "exampleSentenceSv": "Lixo upptäckte en hemlig dörr bakom bokhyllan.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "uppåt",
+      "displayWord": "uppåt",
+      "syllables": "upp-åt",
+      "explanationSv": "I riktning mot toppen eller himlen.",
+      "exampleSentenceSv": "De började klättra uppåt mot klocktornets topp.",
       "languageIso": "sv-SE"
     },
     {
@@ -10986,6 +11458,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "vakterna",
+      "displayWord": "vakterna",
+      "syllables": "vak-ter-na",
+      "explanationSv": "Personerna som har till uppgift att vakta en port eller ett slott.",
+      "exampleSentenceSv": "Vakterna vid porten kände genast igen prinsessan Mira.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "vals",
       "displayWord": "vals",
       "syllables": "vals",
@@ -11087,6 +11567,14 @@
       "syllables": "var-na-de",
       "explanationSv": "Sa till i förväg så att någon kunde akta sig för en fara.",
       "exampleSentenceSv": "Ugglan varnade dem för den hala isen.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "varsin",
+      "displayWord": "varsin",
+      "syllables": "var-sin",
+      "explanationSv": "En var åt var och en av två eller flera personer.",
+      "exampleSentenceSv": "Lixo och Mira tog varsin åra och började ro mot fyren.",
       "languageIso": "sv-SE"
     },
     {
@@ -11215,6 +11703,14 @@
       "syllables": "vi-la-de",
       "explanationSv": "Låg eller satt stilla för att slappna av och samla kraft.",
       "exampleSentenceSv": "Efter den långa vandringen vilade de under ett träd.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "vild",
+      "displayWord": "vild",
+      "syllables": "vild",
+      "explanationSv": "Otyglad, stark och kraftfull.",
+      "exampleSentenceSv": "En vild snöstorm hade dragit in över Kristallbergen.",
       "languageIso": "sv-SE"
     },
     {
@@ -11399,6 +11895,14 @@
       "syllables": "vis-kar",
       "explanationSv": "Säger något mycket tyst och hemlighetsfullt.",
       "exampleSentenceSv": "Träden i skogen viskar när vinden blåser.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "visste",
+      "displayWord": "visste",
+      "syllables": "vis-ste",
+      "explanationSv": "Kände till eller hade kunskap om något (dåtid av veta).",
+      "exampleSentenceSv": "Lixo visste att resan till havet skulle bli lång.",
       "languageIso": "sv-SE"
     },
     {
@@ -11594,6 +12098,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "väsande",
+      "displayWord": "väsande",
+      "syllables": "vä-san-de",
+      "explanationSv": "Ett skarpt, pysande ljud, som en arg katt eller iskall vind.",
+      "exampleSentenceSv": "Plötsligt hörde de ett iskallt väsande bakom sig i grottan.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "vävda",
       "displayWord": "vävda",
       "syllables": "väv-da",
@@ -11615,6 +12127,14 @@
       "syllables": "växt-hus",
       "explanationSv": "Ett hus av glas där man odlar växter som behöver mycket värme.",
       "exampleSentenceSv": "I växthuset mognade tomaterna även på vintern.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "vågor",
+      "displayWord": "vågor",
+      "syllables": "vå-gor",
+      "explanationSv": "Vatten som rör sig upp och ner i havet eller i en sjö.",
+      "exampleSentenceSv": "De hörde havets vågor slå mot klipporna långt framme.",
       "languageIso": "sv-SE"
     },
     {
@@ -11938,6 +12458,14 @@
       "languageIso": "sv-SE"
     },
     {
+      "wordNormalized": "åra",
+      "displayWord": "åra",
+      "syllables": "å-ra",
+      "explanationSv": "En lång träpinne med platt blad som man använder för att ro en båt.",
+      "exampleSentenceSv": "Lixo höll stadigt i sin åra när båten gungade.",
+      "languageIso": "sv-SE"
+    },
+    {
       "wordNormalized": "året",
       "displayWord": "året",
       "syllables": "å-ret",
@@ -12047,6 +12575,14 @@
       "syllables": "öpp-nar",
       "explanationSv": "Gör så att något som varit stängt går att komma in i eller se.",
       "exampleSentenceSv": "Varje morgon öppnar Lixo gardinerna för att se vädret.",
+      "languageIso": "sv-SE"
+    },
+    {
+      "wordNormalized": "öppning",
+      "displayWord": "öppning",
+      "syllables": "öpp-ning",
+      "explanationSv": "En ingång eller ett hål där man kan gå in eller ut.",
+      "exampleSentenceSv": "På andra sidan bron syntes den mörka grottans öppning.",
       "languageIso": "sv-SE"
     },
     {

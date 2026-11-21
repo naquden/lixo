@@ -7,7 +7,7 @@
       "title": "Svenska Sagor: Viskande Skogen",
       "subject": "SWEDISH",
       "minGrade": 1,
-      "version": 4,
+      "version": 5,
       "updatedAt": 1794816000000
     },
     {
@@ -15,7 +15,7 @@
       "title": "Svenska Sagor: Kristallbergen",
       "subject": "SWEDISH",
       "minGrade": 2,
-      "version": 4,
+      "version": 5,
       "updatedAt": 1794816000000
     },
     {
@@ -23,7 +23,7 @@
       "title": "Svenska Sagor: Stjärnborgens Krönikor",
       "subject": "SWEDISH",
       "minGrade": 3,
-      "version": 4,
+      "version": 5,
       "updatedAt": 1794816000000
     },
     {
@@ -1987,7 +1987,7 @@
       "levelId": "level_1",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo är en liten katt. Lixo bor i en stor skog. Träden i skogen kan viska. Men i kväll är allt tyst. Lixo spetsar öronen. Vad har hänt?",
+      "textContent": "Lixo var en liten katt. Han bodde i en stor skog. Träden där kunde viska. Men i kväll var allt tyst. Lixo spetsade öronen. Vad hade hänt? Lixo sprang fort till hunden Bo.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2108,7 +2108,7 @@
       "levelId": "level_3",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo springer till hunden Bo. ”Hör du?” frågar Lixo. ”Skogen är tyst.” Bo tittar upp mot himlen. Där slocknar en stjärna. Sedan en till! Bo gnyr lågt.",
+      "textContent": "Bo satt utanför sin koja. ”Hör du?” sa Lixo. ”Skogen är helt tyst!” Bo tittade upp mot himlen. Då slocknade en stjärna. Sedan en till! Bo gnydde lågt. ”Vi måste fråga ugglan”, sa Lixo.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2386,7 +2386,7 @@
       "levelId": "level_7",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "I en gammal ek bor en uggla. Hon är klok. ”Någon tar stjärnornas ljus”, säger hon. ”Snart är magin borta.” Lixo och Bo ser på varandra. Vad ska de göra?",
+      "textContent": "De sprang till en gammal ek. Där satt den kloka ugglan. ”Någon tar stjärnornas ljus”, sa hon. ”Snart är magin borta.” Lixo svalde. ”Hur kan vi hjälpa till?” frågade han. Ugglan flög ner mot dem.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2507,7 +2507,7 @@
       "levelId": "level_9",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Ugglan ger Lixo en lykta. Den är tom och kall. ”Hitta fyra gnistor”, säger hon. ”Då kan stjärnorna lysa igen.” Bo viftar på svansen. Nu börjar äventyret!",
+      "textContent": "Ugglan gav Lixo en lykta. Den var tom och kall. ”Hitta fyra gnistor”, sa hon. ”Då kan stjärnorna lysa igen.” Bo viftade på svansen. De gick ut på den mörka stigen. Vad väntade där ute?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2561,7 +2561,7 @@
       "levelId": "level_11",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Stigen är mörk och smal. Lixo bär lyktan. Bo går tätt bakom. Då rör sig en skugga. Den är inte Lixos. Den är inte Bos. Vems är den?",
+      "textContent": "Stigen var mörk och smal. Lixo bar lyktan. Bo gick tätt bakom. Då rörde sig en skugga. Den var inte Lixos. Den var inte Bos. Skuggan gled snabbt mot bäcken. Vem kunde det vara?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -2682,7 +2682,7 @@
       "levelId": "level_13",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Vid en bäck sitter en groda. ”Kvack! Vart ska ni?” Lixo visar den tomma lyktan. Grodan pekar med foten. ”Gå till de gröna ljusen. Men akta er för skuggan!”",
+      "textContent": "De sprang efter skuggan ner till bäcken. Men den var borta. På en sten satt en groda. ”Kvack! Den flög nyss förbi!” sa den. Lixo visade lyktan. Grodan pekade mot skogen. ”Gå till de gröna ljusen. Men akta er!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3028,7 +3028,7 @@
       "levelId": "level_17",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Bakom en sten lyser små gröna svampar. Mitt bland dem dansar en gnista. Lixo öppnar lyktan. Hopp! Gnistan flyger in. Då viskar träden igen: ”Tack, Lixo!”",
+      "textContent": "De smög mot de gröna ljusen. Bakom en sten lyste små svampar. Mitt bland dem dansade en gnista! Lixo öppnade lyktan. Hopp! Gnistan flög in. Träden viskade mjukt: ”Tack, Lixo!” Sedan lade de sig att sova. Men någon tittade på dem.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3183,7 +3183,7 @@
       "levelId": "level_19",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Mitt i natten vaknar Lixo. Någon smyger runt lyktan. Det är skuggan! Den sträcker fram en lång, mörk hand. Bo skäller så högt han kan. Skuggan flyr in bland träden. Kvar på marken ligger en svart fjäder.",
+      "textContent": "Mitt i natten vaknade Lixo. Någon smög runt lyktan. Det var skuggan! Den sträckte fram en lång, mörk hand. Bo skällde så högt han kunde. Skuggan flydde bort över träden. Kvar på marken låg en svart fjäder. Lixo tog försiktigt upp den.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3237,7 +3237,7 @@
       "levelId": "level_21",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "På morgonen kommer de till Sifferdalen. Mitt i byn står ett högt klocktorn. Men visarna rör sig inte. Byborna står oroliga på torget. ”Klockan stannade i natt”, säger bagaren. ”Just när skuggan flög förbi.”",
+      "textContent": "Lixo stoppade fjädern i fickan. På morgonen följde de spåren till Sifferdalen. Mitt i byn stod ett högt klocktorn. Men visarna rörde sig inte. Byborna stod oroliga på torget. ”Klockan stannade i natt”, sa bagaren. ”Just när en mörk skugga flög förbi!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3392,7 +3392,7 @@
       "levelId": "level_23",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Klockmästaren har ett långt, vitt skägg. ”Något sitter fast i klockan”, säger han. ”Men trappan är lång, och mina ben är trötta.” Lixo ser på Bo. Bo ser på trappan. Den är verkligen lång.",
+      "textContent": "Bagaren pekade mot tornets dörr. Där stod klockmästaren med sitt långa, vita skägg. ”Något sitter fast uppe i klockan”, sa han ledsen. ”Men trappan är lång och mina ben är trötta.” Lixo tittade på Bo. De log mot gubben. ”Vi kan klättra upp!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3738,7 +3738,7 @@
       "levelId": "level_27",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo och Bo klättrar upp i tornet. De räknar stegen: tio, femtio, hundra! Bo flåsar. Högst upp står alla hjulen still. Mellan två hjul sitter en liten gnista fast. Skuggan måste ha tappat den!",
+      "textContent": "Klockmästaren öppnade dörren till den smala trappan. Lixo och Bo klättrade uppåt. De räknade stegen: tio, femtio, hundra! Bo flåsade tungt. Högst upp stod alla hjulen stilla. Mellan två stora hjul satt en liten gnista fast. Skuggan måste ha tappat den! Skulle Lixo nå den?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3893,7 +3893,7 @@
       "levelId": "level_29",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo sticker försiktigt in tassen. Gnistan är varm och kittlar. Plopp! Den flyger fri. Genast börjar hjulen snurra. Klockan slår tolv slag, och byborna jublar. Gnistan svävar in i lyktan. Nu är de två.",
+      "textContent": "Lixo sträckte försiktigt in tassen mellan hjulen. Gnistan var varm och kittlades. Plopp! Den flög fri. Genast började hjulen snurra igen. Klockan slog tolv slag, och nere på torget jublade byborna. Gnistan svävade in i lyktan. Nu lyste två gnistor där inne! Nere på torget väntade någon.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -3947,7 +3947,7 @@
       "levelId": "level_31",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "På torget står en trollkarl med blå hatt. ”Skuggan flög mot havet”, säger han. Han ger Lixo en liten silverklocka. ”Ring i den när ni behöver hjälp. Men bara en gång!”",
+      "textContent": "När de kom ner mötte de en trollkarl i blå hatt. ”Bra gjort!” sa han. ”Jag såg skuggan flyga mot havet.” Sedan gav han Lixo en liten silverklocka. ”Ring i den när ni behöver hjälp”, viskade han. ”Men bara en gång!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4102,7 +4102,7 @@
       "levelId": "level_33",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Lixo tittar på den svarta fjädern. Den glittrar som natthimlen. ”Ingen fågel har sådana fjädrar”, säger Bo. Plötsligt börjar fjädern lysa. På taket sitter skuggan och stirrar på dem. I nästa stund är den borta.",
+      "textContent": "Lixo stoppade silverklockan i fickan. Där kände tassen den svarta fjädern från skogen. Den glittrade som natthimlen. ”Ingen fågel har sådana fjädrar”, sa Bo. Plötsligt började fjädern lysa starkt! De tittade upp. På taket satt skuggan och stirrade på dem. Sedan flög den mot havet.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4448,7 +4448,7 @@
       "levelId": "level_37",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Innan de gav sig av mot havet gick Lixo och Bo till marknaden. För tio kronor köpte Lixo två bullar och ett äpple. Bo fick en korv av slaktaren, eftersom han satt så snällt. Då kom en flicka fram till dem. Hon hade en guldkrona på huvudet och ett svärd i bältet. ”Jag heter Mira”, sa hon. ”Får jag följa med er?”",
+      "textContent": "Skuggan var på väg mot havet, och Lixo visste att resan skulle bli lång. Innan de gav sig av skyndade de till marknaden för att köpa mat. För tio kronor köpte Lixo två bullar och ett äpple, och Bo fick en korv av slaktaren. Då steg en flicka med guldkrona och svärd fram till dem. ”Jag såg också skuggan”, sa hon. ”Jag heter Mira. Får jag följa med er?”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4603,7 +4603,7 @@
       "levelId": "level_39",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Medan de vandrade längs floden berättade Mira om sitt hem. Hon var prinsessa i Stjärnborgen, där Stjärnhjärtat lyste högst upp i tornet. Men för varje natt hade det blivit lite mörkare, och nu letade hon efter hjälp. Lixo lyfte försiktigt upp lyktan. Därinne dansade två små gnistor, och Mira log för första gången.",
+      "textContent": "”Ja, gärna!” sa Lixo, och Bo viftade glatt på svansen. Medan de vandrade längs floden mot havet berättade Mira om sitt hem. Hon var prinsessa i Stjärnborgen, där Stjärnhjärtat lyste högt i tornet. Men för varje natt hade det blivit mörkare. Lixo lyfte upp lyktan med de två gnistorna, och Mira log hoppfullt. Långt framme hörde de nu havets vågor.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4657,7 +4657,7 @@
       "levelId": "level_41",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Nere i Glosornas Hamn ropade sjömännen till varandra på många olika språk. ”Hello!” hälsade en kapten med röd mössa. Sedan pekade han ut mot klippan, där den gamla fyren stod alldeles mörk. ”Lampan slocknade i natt”, sa han oroligt. ”Nu hittar båtarna inte hem.” Mira knöt näven. Det måste vara skuggan igen.",
+      "textContent": "Snart kom de ner till Glosornas Hamn, där sjömännen ropade till varandra på många olika språk. ”Hello!” hälsade en kapten med röd mössa när de gick förbi. Sedan pekade han oroligt ut mot en hög klippa, där den gamla fyren stod alldeles mörk. ”Lampan slocknade i natt”, sa han. ”Nu hittar båtarna inte hem.” Mira knöt näven. Det måste vara skuggan igen! Men hur skulle de komma ut till klippan?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -4812,7 +4812,7 @@
       "levelId": "level_43",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Kaptenen lånade ut en liten roddbåt. Lixo och Mira rodde, medan Bo satt längst fram och spanade. Vågorna blev större och större, och snart var Bo lite grön om nosen. Till slut dunsade båten mot klippan. Framför dem reste sig fyren, hög och tyst. Dörren stod på glänt, som om någon nyss hade gått därifrån.",
+      "textContent": "Kaptenen hörde dem och lånade ut sin lilla roddbåt. Lixo och Mira tog varsin åra, medan Bo satt längst fram i fören och spanade ut mot klippan. Vågorna blev större och större, och snart var Bo lite grön om nosen. Till slut dunsade båten mot stenarna. Framför dem reste sig fyren, hög och tyst. Dörren stod på glänt, som om någon nyss hade gått in.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5226,7 +5226,7 @@
       "levelId": "level_47",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Inne i fyren satt fyrvaktaren vid ett litet bord med en sjal runt axlarna. ”Skuggan kom hit i natt och tog ljuset från lampan”, berättade hon. ”Men det konstiga var att den grät. Jag hörde den snyfta hela vägen uppför trappan.” Lixo och Mira tittade förvånat på varandra. Kunde en tjuv verkligen vara ledsen?",
+      "textContent": "Lixo höll lyktan högt och sköt försiktigt upp den gnisslande dörren. Där inne satt inte skuggan, utan fyrvaktaren vid ett litet bord med en sjal runt axlarna. ”Skuggan kom hit i natt och tog ljuset från lampan”, berättade hon darrande. ”Men det konstiga var att den grät. Jag hörde den snyfta hela vägen uppför trappan.” Lixo och Mira såg förvånat på varandra. Kunde en tjuv verkligen vara ledsen?",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5415,7 +5415,7 @@
       "levelId": "level_49",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Just då knackade det på fönstret. Utanför satt en vit brevduva med ett brev i näbben, och det var från ugglan! ”Skuggan gömmer ljuset i grottan under fyren”, stod det. ”Var försiktiga!” Längst ner hade duvan tyvärr ätit upp ett hörn, så resten av brevet gick inte att läsa. Bo nosade misstänksamt på duvan.",
+      "textContent": "Just då knackade det ivrigt på fönstret. Utanför satt en vit brevduva med ett brev i näbben, och det var från ugglan! ”Skuggan gömmer ljuset i grottan under fyren”, läste Lixo högt. ”Var försiktiga!” Längst ner hade duvan tyvärr ätit upp ett hörn, så resten gick inte att läsa. Bo nosade misstänksamt på duvan. Då pekade fyrvaktaren mot en liten dörr i golvet.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5469,7 +5469,7 @@
       "levelId": "level_51",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "En smal trappa ledde ner under klippan. Lixo höll upp lyktan, och de två gnistorna lyste upp grottans våta väggar. Det droppade från taket, och ekot härmade varje steg de tog. Längst in låg ett bo av svarta fjädrar. Mitt i boet glimmade fyrens gnista, ensam och klar. Plötsligt hörde de ett ljud bakom sig.",
+      "textContent": "Bakom dörren ledde en smal stentrappa ner under klippan. Lixo höll upp lyktan, och de två gnistorna lyste upp grottans våta väggar. Det droppade från taket, och ekot härmade varje steg de tog. Längst in låg ett bo av svarta fjädrar, precis som den i Lixos ficka. Mitt i boet glimmade fyrens gnista, ensam och klar. Plötsligt hörde de ett iskallt väsande bakom sig!",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5624,7 +5624,7 @@
       "levelId": "level_53",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Det blev iskallt i grottan. Skuggan svepte in genom öppningen och ställde sig framför boet. Mira drog sitt svärd, och Bo morrade. Men Lixo såg något som de andra missade: skuggans ögon var inte arga, utan rädda. ”Vi vill inte skada dig”, sa Lixo mjukt. Då ylade skuggan och försvann ut över havet. Kvar i boet låg fyrens gnista.",
+      "textContent": "Luften i grottan blev genast iskall. Skuggan svepte in genom öppningen och ställde sig framför boet. Mira drog sitt svärd, och Bo morrade lågt. Men Lixo såg något som de andra missade: skuggans ögon var inte arga, utan rädda. ”Vi vill inte skada dig”, sa Lixo mjukt. Då ylade skuggan och flög ut över havet, bort mot de snöiga bergen. Kvar i boet låg fyrens gnista.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -5970,7 +5970,7 @@
       "levelId": "level_57",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Uppe i fyren tvekade Lixo. Om gnistan stannade i lyktan skulle båtarna aldrig hitta hem. Därför lade Lixo försiktigt tillbaka den i den stora lampan. Genast svepte ett starkt ljus över havet, och i hamnen tutade alla båtar av glädje. Då lossnade en liten gnista från lampan och flög rakt in i lyktan. ”Ljus som delas blir aldrig mindre”, log fyrvaktaren.",
+      "textContent": "Lixo plockade försiktigt upp gnistan och bar den tillbaka upp i fyren. Där tvekade Lixo. Om gnistan stannade i lyktan skulle båtarna aldrig hitta hem. Därför lade Lixo tillbaka den i den stora lampan. Genast svepte ett starkt ljus över havet, och båtarna tutade av glädje. Då lossnade en liten gnista och flög in i lyktan. ”Ljus som delas blir aldrig mindre”, log fyrvaktaren. Nu hade de tre gnistor!",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6125,7 +6125,7 @@
       "levelId": "level_59",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Nästa morgon lade ett stort skepp till vid kajen. Ut klev en riddare i blänkande rustning. ”Jag är riddaren Ruben”, sa han och bugade. ”I tre veckor har jag jagat ett skuggmonster.” Lixo berättade om de rädda ögonen i grottan, men Ruben skakade på huvudet. ”Monster är monster”, sa han bestämt. Ändå följde han med när de gav sig av mot Kristallbergen.",
+      "textContent": "Nästa morgon lade ett stort skepp till vid kajen när vännerna gjorde sig redo att följa efter skuggan. Ut klev en riddare i blänkande rustning. ”Jag är riddaren Ruben”, sa han och bugade. ”I tre veckor har jag jagat ett skuggmonster mot bergen.” Lixo berättade om de rädda ögonen i grottan, men Ruben skakade på huvudet. ”Monster är monster”, sa han bestämt. Ändå gick han med dem mot Kristallbergen.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6179,7 +6179,7 @@
       "levelId": "level_61",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Stigen upp i Kristallbergen var brant och täckt av snö. Ruben gick först och skröt om hur han skulle besegra monstret. Mitt på stigen låg en jättelik sten, och Ruben sköt på den av all kraft. Då nös stenen! Det var ett sömnigt troll. ”Skuggan?” muttrade trollet och gäspade. ”Den sitter och gråter i Sjungande grottan varje natt.”",
+      "textContent": "Stigen upp i Kristallbergen var brant och täckt av snö. Ruben gick först och skröt om hur han skulle besegra monstret. Mitt på stigen låg en jättelik sten som blockerade vägen, och Ruben sköt på den av all kraft. Då nös stenen! Det var ett sömnigt troll. ”Skuggan?” muttrade trollet och pekade bort mot en djup ravin. ”Den sitter och gråter i Sjungande grottan varje natt.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6334,7 +6334,7 @@
       "levelId": "level_63",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Mellan två bergstoppar hängde en smal bro av rep och plankor. Långt där nere brusade en iskall flod. Bo vägrade först att gå, så Mira bar honom i famnen. Mitt på bron slet vinden plötsligt tag i lyktan! Den gled mot kanten, men Ruben kastade sig fram och fångade den i sista stund. Efter det skröt han lite mindre.",
+      "textContent": "Framme vid ravinen hängde en smal bro av rep och plankor mellan två bergstoppar. Långt där nere brusade en iskall flod. Bo vägrade först att gå, så Mira bar honom tryggt i famnen. Mitt på bron slet vinden plötsligt tag i lyktan! Den gled mot kanten, men Ruben kastade sig fram och fångade den i sista stund. Skakiga nådde de andra sidan, där grottans öppning väntade.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6680,7 +6680,7 @@
       "levelId": "level_67",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Vid ingången till Sjungande grottan låg en vit snöleopard och vaktade. Den betraktade dem med stora, gröna ögon. ”Ni letar efter skuggan”, sa den lugnt. ”Men vet ni vem den egentligen är?” Ingen svarade. ”För länge sedan föll en liten stjärna ner från himlen”, fortsatte leoparden. ”Den har försökt ta sig hem ända sedan dess.”",
+      "textContent": "Vid ingången till Sjungande grottan låg en vit snöleopard och vaktade. Den betraktade vännerna med stora, gröna ögon. ”Ni letar efter skuggan”, sa den lugnt. ”Men vet ni vem den egentligen är?” Ingen svarade. ”För länge sedan föll en liten stjärna ner från himlen”, fortsatte leoparden. ”Den har försökt ta sig hem ända sedan dess.” Sedan klev leoparden åt sidan och lät dem gå in i mörkret.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6835,7 +6835,7 @@
       "levelId": "level_69",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Grottans väggar glittrade av kristaller i blått och lila, och varje gång någon tog ett steg ljöd en klar ton, som från ett piano. Ruben smög så tyst han kunde, men hans rustning skramlade ändå i takt med musiken. Längst in, där kristallerna var som störst, satt den fjärde gnistan fastfrusen i en isklump. Bredvid den låg skuggan hopkrupen och sov. Den var mycket mindre än de hade trott, inte större än en räv.",
+      "textContent": "De steg försiktigt förbi snöleoparden och in i den svala grottan. Väggarna glittrade av kristaller i blått och lila, och varje gång någon tog ett steg ljöd en klar ton, som från ett piano. Ruben smög så tyst han kunde, men hans rustning skramlade ändå i takt med musiken. Längst in, där kristallerna var som störst, satt den fjärde gnistan fastfrusen i en isklump. Bredvid den låg skuggan hopkrupen och sov, inte större än en liten räv. Ruben lade handen på sitt svärd.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -6889,7 +6889,7 @@
       "levelId": "level_71",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Ruben lyfte långsamt sitt svärd, men Lixo ställde sig mellan honom och den sovande skuggan. ”Titta på den”, viskade Lixo. ”Den fryser ju.” Riddaren tvekade länge, och till slut sänkte han svärdet med en djup suck. I samma stund slog skuggan upp sina ögon, som glimmade svagt likt två avlägsna stjärnor. ”Snälla, ta inte mitt ljus”, sa den med en röst som lät som vinden. ”Utan ljus kan jag aldrig flyga hem.”",
+      "textContent": "Ruben lyfte långsamt sitt svärd, men Lixo ställde sig genast mellan riddaren och den sovande skuggan. ”Titta på den”, viskade Lixo. ”Den fryser ju.” Riddaren tvekade länge, och till slut sänkte han svärdet med en djup suck. I samma stund slog skuggan upp sina ögon, som glimmade svagt likt två avlägsna stjärnor. ”Snälla, ta inte mitt ljus”, sa den med en röst som lät som vinden. ”Utan ljus kan jag aldrig flyga hem.”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7044,7 +7044,7 @@
       "levelId": "level_73",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Skuggan berättade att den hette Nova och att den en gång hade varit en liten stjärna högt över Stjärnborgen. En stormig natt hade den ramlat ner, och när den slog i marken hade allt dess ljus runnit ut i mossan. Sedan dess hade Nova vandrat genom landet som en grå skugga. Varje gnista den hittade gjorde den lite starkare, men den märkte inte att världen omkring den blev allt mörkare. ”Jag ville aldrig att någon skulle bli ledsen”, snyftade Nova.",
+      "textContent": "Lixo satte sig lugnt ner i snön och lovade att lyssna. Då berättade skuggan att den hette Nova och att den en gång hade varit en liten stjärna högt över Stjärnborgen. En stormig natt hade den ramlat ner, och när den slog i marken hade allt dess ljus runnit ut i mossan. Sedan dess hade Nova vandrat genom landet som en grå skugga. Varje gnista den hittade gjorde den lite starkare, men den märkte inte att världen omkring den blev allt mörkare. ”Jag ville aldrig att någon skulle bli ledsen”, snyftade Nova.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7390,7 +7390,7 @@
       "levelId": "level_77",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Mira satt tyst en lång stund och funderade. Sedan berättade hon om en gammal sägen från Stjärnborgen: om Stjärnhjärtat tändes med gnistor som hade getts frivilligt, skulle dess ljus kunna bära en vilsen stjärna hela vägen hem. ”Då behöver du aldrig mer stjäla”, sa Lixo till Nova. Tillsammans värmde de isklumpen, Bo med sin varma tunga och Nova med sin svaga glöd, tills den fjärde gnistan sprang loss och flög in i lyktan.",
+      "textContent": "Mira satt tyst en lång stund och tänkte på Novas ord. Sedan berättade hon om en gammal sägen från Stjärnborgen: om Stjärnhjärtat tändes med gnistor som hade getts frivilligt, skulle dess ljus kunna bära en vilsen stjärna hem. ”Då behöver du aldrig mer stjäla”, sa Lixo mjukt till Nova. Tillsammans värmde de isklumpen, Bo med sin varma tunga och Nova med sin svaga glöd, tills den fjärde gnistan flög in i lyktan. Nu var alla fyra samlade, men utanför grottan började stormen tjuta.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7545,7 +7545,7 @@
       "levelId": "level_79",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "När de lämnade grottan hade en snöstorm dragit in över bergen. Vinden ven, och plötsligt hördes ett dovt mullrande högt ovanför dem. En lavin! Snömassorna rusade nerför sluttningen, men Nova bredde ut sig som ett mörkt tält över sina nya vänner. Snön dundrade förbi, och när det äntligen blev tyst var Nova så blek att den knappt syntes. ”Nu tror jag på dig”, sa Ruben och svepte försiktigt sin mantel om den lilla skuggan.",
+      "textContent": "När de skyndade ut ur grottan hade en vild snöstorm dragit in över bergen. Vinden ven, och plötsligt hördes ett dovt mullrande högt ovanför dem. En lavin! Snömassorna rusade nerför sluttningen, men Nova kastade sig fram och bredde ut sig som ett mörkt tält över sina nya vänner. Snön dundrade förbi, och när det äntligen blev tyst var Nova så blek att den knappt syntes. ”Nu tror jag på dig”, sa Ruben och svepte försiktigt sin mantel om den lilla skuggan. Tillsammans skyndade de vidare mot Stjärnborgen.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7599,7 +7599,7 @@
       "levelId": "level_81",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Efter tre dagars vandring såg de äntligen Stjärnborgen resa sig på en kulle framför dem. Förr hade slottets torn glittrat som smycken, men nu stod de mörka och tysta, och bara en svag glöd syntes i det högsta fönstret. Vid porten stod två vakter, och när de fick syn på Nova riktade de genast sina spjut mot den. ”Stopp!” ropade Mira och tog av sig huvan. ”Det är jag, er prinsessa, och det här är mina vänner.”",
+      "textContent": "Efter tre dagars vandring med Nova tryggt insvept i Rubens mantel såg de äntligen Stjärnborgen resa sig på en kulle framför dem. Förr hade slottets torn glittrat som smycken, men nu stod de mörka och tysta, och bara en svag glöd syntes i det högsta fönstret. Vid porten stod två vakter, och när Nova kikade fram riktade de genast sina spjut mot den. ”Stopp!” ropade Mira och drog av sig huvan. ”Det är jag, er prinsessa, och det här är mina vänner!”",
       "mathProblems": [],
       "englishItems": []
     },
@@ -7754,7 +7754,7 @@
       "levelId": "level_83",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "I slottets stora sal väntade häxan Hilda, som hade vakat över Stjärnhjärtat i många år. Hon höjde sin trollstav mot Nova, och ett silvrigt damm virvlade upp i luften. ”Stjärnstoft”, mumlade hon förvånat. ”Den talar sanning.” Därefter förklarade hon att Stjärnhjärtat bara kunde tändas vid midnatt, och att vägen dit gick genom det gamla biblioteket. Där vaktade en drake som aldrig släppte förbi någon som inte kunde lösa hans gåta.",
+      "textContent": "Vakterna kände genast igen prinsessan, sänkte sina spjut och öppnade den tunga porten. Inne i slottets stora sal väntade häxan Hilda, som hade vakat över Stjärnhjärtat i många år. Hon höjde sin trollstav mot Nova, och ett silvrigt damm virvlade upp i luften. ”Stjärnstoft”, mumlade hon förvånat. ”Den talar sanning.” Sedan förklarade hon att Stjärnhjärtat bara kunde tändas vid midnatt, och att vägen dit gick genom det gamla biblioteket. Där vaktade en drake som aldrig släppte förbi någon som inte kunde lösa hans gåta.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8100,7 +8100,7 @@
       "levelId": "level_87",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Biblioteket var större än något Lixo någonsin hade sett. Hyllorna sträckte sig ända upp till det välvda taket, och böckerna viskade sakta när de gick förbi, precis som träden hemma i Viskande Skogen. På väggen hängde en klocka som visade att det bara var en timme kvar till midnatt. Ruben ville springa, men Hilda höll honom tillbaka. ”Den som springer här inne går vilse bland hyllorna”, varnade hon. Bakom en tung dörr av ek hördes ett dovt och regelbundet snarkande.",
+      "textContent": "Hilda ledde dem in i biblioteket, som var större än något Lixo någonsin hade sett. Hyllorna sträckte sig ända upp till det välvda taket, och böckerna viskade sakta när de gick förbi, precis som träden hemma i Viskande Skogen. På väggen hängde en klocka som visade att det bara var en timme kvar till midnatt. Ruben ville springa, men Hilda höll honom tillbaka. ”Den som springer här inne går vilse bland hyllorna”, varnade hon. Bakom en tung dörr av ek hördes ett dovt och regelbundet snarkande.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8255,7 +8255,7 @@
       "levelId": "level_89",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Draken var gammal och grön och hade runda glasögon längst ut på nosen. Han gäspade så att hela rummet luktade rök och sa sedan med mullrande röst: ”Den som vill förbi måste lösa min gåta. Vad har en rygg men ingen mage, och massor av blad men inga grenar?” Ruben föreslog ett träd, och Bo skällde något som ingen förstod. Lixo tittade på alla hyllor runt omkring och log. ”Det är en bok!” Nöjd flyttade draken sin tunga svans åt sidan.",
+      "textContent": "Lixo sköt försiktigt upp ekdörren, och där inne låg en gammal, grön drake med runda glasögon längst ut på nosen. Han vaknade och gäspade så att hela rummet luktade rök, och sa sedan med mullrande röst: ”Den som vill förbi måste lösa min gåta. Vad har en rygg men ingen mage, och massor av blad men inga grenar?” Ruben föreslog ett träd, och Bo skällde något som ingen förstod. Lixo tittade på alla hyllor och log. ”Det är en bok!” Nöjd flyttade draken sin svans och avslöjade trappan upp i tornet.",
       "mathProblems": [],
       "englishItems": []
     },
@@ -8309,7 +8309,7 @@
       "levelId": "level_91",
       "type": "READING",
       "subject": "SWEDISH",
-      "textContent": "Halvvägs upp i tornet slocknade plötsligt det sista ljuset i Stjärnhjärtat, och ett kompakt mörker sänkte sig över trappan. Till och med gnistorna i lyktan bleknade, Bo gnydde och Nova blev nästan genomskinlig. Då kom Lixo att tänka på trollkarlens silverklocka, som hade legat bortglömd i fickan ända sedan Sifferdalen. Med darrande tass tog Lixo fram den och ringde, en enda gång. Klangen var klar och spröd, och den spred sig långt ut över landet, ända bort till skogen, byn och havet.",
+      "textContent": "De skyndade uppför torntrappan, men halvvägs upp slocknade plötsligt det sista ljuset i Stjärnhjärtat, och ett kompakt mörker sänkte sig omkring dem. Till och med gnistorna i lyktan bleknade, Bo gnydde och Nova blev nästan genomskinlig. Då kom Lixo att tänka på trollkarlens silverklocka, som hade legat gömd i fickan ända sedan Sifferdalen. Med darrande tass tog Lixo fram den och ringde, en enda gång. Klangen var klar och spröd, och den spred sig långt ut över landet, ända bort till skogen, byn och havet.",
       "mathProblems": [],
       "englishItems": []
     },
