@@ -693,9 +693,12 @@ class LixoRepository(
         val levelProgress = _levelProgressByProfile.value[profileId].orEmpty().values
             .sortedBy { it.levelOrder }
             .map { it.toBackup() }
+        val firebaseUid = (_cloudUid.value ?: cloudGateway.currentSignedInUid() ?: _privacySettings.value.optionalCloudUserId)
+            ?.takeIf { it.isNotBlank() }
         return ProfileBackup(
             exportedAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
             appVersionCode = appVersionCode,
+            firebaseUid = firebaseUid,
             profile = profile.toBackupProfile(),
             levelProgress = levelProgress,
             unlockedItems = unlockedItems
@@ -707,14 +710,16 @@ class LixoRepository(
         _profiles.value.any { it.id == backup.profile.id }
 
     /**
-     * Restores [backup] per [mode] (doc/plans/045 §C). Never touches `_friendsByProfile`,
-     * tombstones or `_cloudUid`: [ImportMode.REPLACE_EXISTING] keeps the existing local
+     * Restores [backup] per [mode] (doc/plans/045 §C, doc/plans/070). Never touches
+     * `_friendsByProfile` or tombstones: [ImportMode.REPLACE_EXISTING] keeps the existing local
      * `friendCardId` (and its nickname, since the cloud card was published under that nickname),
      * so friends already added on this device are never orphaned; [ImportMode.AS_NEW] always
      * imports with `friendCardId = null` (a new card is created later, if ever, by
-     * `ensureMyCard`). Unlocked items are unioned into the universal pool and never removed.
-     * Appearance is sanitized against the active content pack so an import from an
-     * older/newer/different pack can't crash rendering.
+     * `ensureMyCard`). A non-blank [ProfileBackup.firebaseUid] is restored into [_cloudUid] and
+     * persisted via [ProfileStore.saveCloudUid] (resetting [cloudUidVerified] so a later
+     * [ensureCloudIdentity] still verifies against the live Firebase Auth session). Unlocked items
+     * are unioned into the universal pool and never removed. Appearance is sanitized against the
+     * active content pack so an import from an older/newer/different pack can't crash rendering.
      */
     suspend fun importProfileBackup(backup: ProfileBackup, mode: ImportMode): Result<ChildProfile> {
         _profilesLoaded.first { it }
@@ -726,6 +731,17 @@ class LixoRepository(
             return Result.failure(IllegalStateException("Profile ${backup.profile.id} already exists"))
         }
         val now = Clock.System.now().toEpochMilliseconds()
+
+        val importedUid = backup.firebaseUid?.trim()?.takeIf { it.isNotEmpty() }
+        if (importedUid != null) {
+            cloudIdentityMutex.withLock {
+                if (_cloudUid.value != importedUid) {
+                    _cloudUid.value = importedUid
+                    cloudUidVerified = false
+                    enqueueProfileWrite { saveCloudUid(importedUid) }
+                }
+            }
+        }
 
         val incomingItems = backup.unlockedItems
             .filter { it.itemId.isNotBlank() }

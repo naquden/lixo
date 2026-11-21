@@ -7,6 +7,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import se.lixo.app.data.local.ImportMode
+import se.lixo.app.data.remote.CloudSyncGateway
 import se.lixo.app.data.remote.FirebaseSyncService
 import se.lixo.app.data.remote.fake.FakeFriendCloud
 import se.lixo.app.data.repository.ContentRepository
@@ -20,9 +21,13 @@ import se.lixo.app.domain.social.Nickname
 
 class ProfileImportTest {
 
-    private fun newRepo(store: FakeProfileStore, uid: String = "uid_import") =
+    private fun newRepo(
+        store: FakeProfileStore,
+        uid: String = "uid_import",
+        gateway: CloudSyncGateway = FirebaseSyncService()
+    ) =
         LixoRepository(
-            FirebaseSyncService(),
+            gateway,
             friendCloud = FakeFriendCloud(uid),
             lexiconCache = null,
             isDebugBuild = false,
@@ -199,5 +204,96 @@ class ProfileImportTest {
         assertFalse(repo.backupConflictsWithExisting(nonExistentBackup))
         val replaceMissing = repo.importProfileBackup(nonExistentBackup, ImportMode.REPLACE_EXISTING)
         assertTrue(replaceMissing.isFailure)
+    }
+
+    @Test
+    fun exportAndImport_preservesFirebaseUid() = runTest {
+        val sourceStore = FakeProfileStore().apply { cloudUid = "uid_source_123" }
+        val source = newRepo(sourceStore, "uid_source_123")
+        source.profilesLoaded.first { it }
+        val ella = source.createProfile("Ella", 8)
+        source.awaitPendingProfileWrites()
+
+        val backup = source.buildProfileBackup(ella.id)!!
+        assertEquals("uid_source_123", backup.firebaseUid)
+
+        val destStore = FakeProfileStore()
+        val dest = newRepo(destStore, "uid_dest")
+        dest.profilesLoaded.first { it }
+        dest.importProfileBackup(backup, ImportMode.AS_NEW).getOrThrow()
+        dest.awaitPendingProfileWrites()
+
+        assertEquals("uid_source_123", dest.cloudUid.value)
+        assertEquals("uid_source_123", destStore.cloudUid)
+    }
+
+    @Test
+    fun export_fallsBackToGatewayCurrentSignedInUid_whenCloudUidUnset() = runTest {
+        val gateway = object : CloudSyncGateway by FirebaseSyncService() {
+            override fun currentSignedInUid(): String = "uid_live_auth"
+        }
+        val sourceStore = FakeProfileStore()
+        val source = newRepo(sourceStore, "uid_live_auth", gateway)
+        source.profilesLoaded.first { it }
+        val ella = source.createProfile("Ella", 8)
+        source.awaitPendingProfileWrites()
+
+        val backup = source.buildProfileBackup(ella.id)!!
+        assertEquals("uid_live_auth", backup.firebaseUid)
+    }
+
+    @Test
+    fun import_legacyBackupWithoutFirebaseUid_keepsExistingCloudUid() = runTest {
+        val sourceStore = FakeProfileStore()
+        val source = newRepo(sourceStore)
+        source.profilesLoaded.first { it }
+        val ella = source.createProfile("Ella", 8)
+        source.awaitPendingProfileWrites()
+        val legacyBackup = source.buildProfileBackup(ella.id)!!.copy(firebaseUid = null)
+
+        val destStore = FakeProfileStore().apply { cloudUid = "uid_existing" }
+        val dest = newRepo(destStore, "uid_existing")
+        dest.profilesLoaded.first { it }
+        dest.importProfileBackup(legacyBackup, ImportMode.AS_NEW).getOrThrow()
+        dest.awaitPendingProfileWrites()
+
+        assertEquals("uid_existing", dest.cloudUid.value)
+        assertEquals("uid_existing", destStore.cloudUid)
+    }
+
+    @Test
+    fun import_differentFirebaseUid_resetsVerificationFlag() = runTest {
+        var liveUid = "uid_device_a"
+        var ensureCalls = 0
+        val gateway = object : CloudSyncGateway by FirebaseSyncService() {
+            override suspend fun ensureSignedIn(): Result<String> {
+                ensureCalls += 1
+                return Result.success(liveUid)
+            }
+        }
+        val store = FakeProfileStore()
+        val repo = newRepo(store, liveUid, gateway)
+        repo.profilesLoaded.first { it }
+        val ella = repo.createProfile("Ella", 8)
+        repo.awaitPendingProfileWrites()
+
+        // First verification caches cloudUidVerified = true for uid_device_a.
+        assertEquals("uid_device_a", repo.ensureCloudIdentity().getOrThrow())
+        assertEquals(1, ensureCalls)
+        assertEquals("uid_device_a", repo.ensureCloudIdentity().getOrThrow())
+        assertEquals(1, ensureCalls)
+
+        // Import a backup carrying a different firebaseUid.
+        val backup = repo.buildProfileBackup(ella.id)!!.copy(firebaseUid = "uid_imported_b")
+        repo.importProfileBackup(backup, ImportMode.REPLACE_EXISTING).getOrThrow()
+        repo.awaitPendingProfileWrites()
+        assertEquals("uid_imported_b", repo.cloudUid.value)
+        assertEquals("uid_imported_b", store.cloudUid)
+
+        // Subsequent ensureCloudIdentity() must NOT short-circuit on the old verified flag;
+        // it reconciles against cloudGateway.ensureSignedIn().
+        assertEquals("uid_device_a", repo.ensureCloudIdentity().getOrThrow())
+        assertEquals(2, ensureCalls)
+        assertEquals("uid_device_a", repo.cloudUid.value)
     }
 }

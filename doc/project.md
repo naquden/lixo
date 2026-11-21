@@ -204,7 +204,7 @@ Mål: genialiskt, användarvänligt, snyggt, mycket animationer, ikondrivet, få
 - Dagliga mål justerbara. **Inga push-notiser.**
 - **Statistik** syns på telefonen i föräldravyn — ingen PDF för utvecklingssamtal.
 - Vänlista synlig för föräldern. **Inga bonusgåvor.**
-- **Säkerhetskopia:** föräldern kan exportera aktiv profil (profil, nivåframsteg, stjärnor, avatar, upplåsta föremål — aldrig kompisar/kompiskort) till en JSON-fil på valfri plats via systemets filväljare (Android SAF / iOS Filer) och importera den igen (ersätt befintlig eller lägg till som ny). Lixo laddar aldrig upp filen.
+- **Säkerhetskopia:** föräldern kan exportera aktiv profil (profil, nivåframsteg, stjärnor, avatar, upplåsta föremål samt anonymt Firebase användar-ID `firebaseUid` — aldrig kompisar/kompiskort) till en JSON-fil på valfri plats via systemets filväljare (Android SAF / iOS Filer) och importera den igen (ersätt befintlig eller lägg till som ny). Lixo laddar aldrig upp filen.
 
 ## **Notiser**
 

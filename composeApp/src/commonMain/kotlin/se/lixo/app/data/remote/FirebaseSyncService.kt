@@ -165,6 +165,9 @@ interface CloudSyncGateway {
      * lazily on the next friend action.
      */
     suspend fun ensureSignedIn(): Result<String>
+
+    /** Currently signed-in Firebase Auth uid without triggering a network sign-in, or null. */
+    fun currentSignedInUid(): String? = null
 }
 
 @Serializable
@@ -501,6 +504,8 @@ class FirebaseSyncService(
             Result.failure(t)
         }
     }
+
+    override fun currentSignedInUid(): String? = runCatching { authInstance.currentUser?.uid }.getOrNull()
 
     // --- FriendCloud (doc/plans/030 §4) ---
 
