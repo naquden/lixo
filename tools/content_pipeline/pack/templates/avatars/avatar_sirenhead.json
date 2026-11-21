@@ -1,0 +1,13 @@
+{
+  "id": "avatar_sirenhead",
+  "nameKey": "avatar_sirenhead.name",
+  "order": 13,
+  "humanoid": false,
+  "skinHex": "#7A3E36",
+  "defaultTintHex": "#8D4A40",
+  "unlock": {"type": "stars", "stars": 290},
+  "bones": {"HEAD": [70, 56], "TORSO": [50, 92], "ARM": [22, 100], "LEG": [24, 104]},
+  "palette": {"primary": "#F5EEDC", "secondary": "#2A1714", "accent": "#FFCA28"},
+  "pose": {"headBob": 0.7, "breath": 0.6, "armSwing": 0.5},
+  "extras": ["sirenhead_sirens", "sirenhead_ribs", "sirenhead_cable", "sirenhead_legs", "sirenhead_claws"]
+}
