@@ -96,12 +96,10 @@ class ItemUnlockedEquippedCenteringTest {
 
         val confirmBounds = compose.onNodeWithText(LixoStrings.EQUIPPED_CONFIRM).getUnclippedBoundsInRoot()
         val confirmCenterX = (confirmBounds.left + confirmBounds.right) / 2f
-        // Confirmation text sits beside the 28dp check icon + 8dp spacer, so its center is slightly right of card center (~18dp),
-        // whereas the buggy left-aligned column shifted the whole block ~70+dp left.
-        val confirmDeltaDp = abs((confirmCenterX - 18.dp).value - rootCenterX.value)
+        val confirmDeltaDp = abs(confirmCenterX.value - rootCenterX.value)
         assertTrue(
             "Confirmation row should be horizontally centered (delta=${confirmDeltaDp}dp, confirmCenterX=$confirmCenterX, rootCenterX=$rootCenterX)",
-            confirmDeltaDp <= 4f
+            confirmDeltaDp <= 2f
         )
 
         shot("verify_068_equipped_centered")

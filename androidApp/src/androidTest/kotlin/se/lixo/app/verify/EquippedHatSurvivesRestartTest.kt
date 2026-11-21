@@ -23,7 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import se.lixo.app.data.local.ProfileStore
 import se.lixo.app.data.repository.LixoRepository
-import se.lixo.app.domain.model.AvatarAppearance
+import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.Rarity
@@ -123,7 +123,10 @@ class EquippedHatSurvivesRestartTest {
         compose.waitForIdle()
 
         assertEquals(legendaryHatId, repoA.profiles.value.single().appearance.equipped[EquipmentSlot.HAT])
-        runBlocking { repoA.awaitPendingProfileWrites() }
+        compose.waitUntil(5_000) {
+            runBlocking { store.loadProfiles() }.singleOrNull { it.id == "p_065" }
+                ?.appearance?.equipped?.get(EquipmentSlot.HAT) == legendaryHatId
+        }
 
         // 2. Cold start with a fresh repository, tap the "Spela" button on the profile card.
         val repoB = newRepo()
@@ -136,11 +139,8 @@ class EquippedHatSurvivesRestartTest {
         compose.waitForIdle()
 
         assertEquals(legendaryHatId, repoB.profiles.value.single().appearance.equipped[EquipmentSlot.HAT])
-        runBlocking {
-            repoB.awaitPendingProfileWrites()
-            val persisted = store.loadProfiles().single { it.id == "p_065" }
-            assertEquals(legendaryHatId, persisted.appearance.equipped[EquipmentSlot.HAT])
-        }
+        val persisted = runBlocking { store.loadProfiles() }.single { it.id == "p_065" }
+        assertEquals(legendaryHatId, persisted.appearance.equipped[EquipmentSlot.HAT])
 
         shot("065_map_legendary_hat_kept")
     }
