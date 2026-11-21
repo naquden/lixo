@@ -4,9 +4,10 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Pending
 
-_None._
-
 ## Done
+
+- [x] 070 — Include Firebase user ID (`firebaseUid` / `cloudUid`) when exporting and importing a user profile (feature) → [plan](doc/plans/070-profile-backup-firebase-uid.md)  
+  _Verified 2026-11-21 on emulator-5554: `se.lixo.app.verify.ProfileBackupTest` 5/5 (`exportProfile_writesValidBackup` asserts `decoded.firebaseUid`, `importBackup_asNewProfile_onFreshRepository` verifies restore to `cloudUid` and Room persistence across repo reopen); host `ProfileBackupTest` 8/8, `ProfileImportTest` 10/10 & full `:composeApp:testAndroidHostTest` + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit cd132a8._
 
 - [x] 069 — New `FACE` (`"Ansikte"`) equipment slot (10th slot, wearable together with `HAT`) with 8 base face styles + custom face items (`Bedragartunga` rendered in front of the mouth via `z: "FRONT"`, `Pixelbrillor`, `Ninjamask`, `Rymdvisir`) + new unlockable character Astronaut (`Astronaut`, 330⭐, after 066) (feature) → [plan](doc/plans/069-astronaut-avatar-and-impostor-tongue.md)  
   _Verified 2026-11-21 on emulator-5554: `BundledCatalogRenderTest` 5/5 (15 bare avatars incl. translucent Astronaut helmet bubble in `temp/verify/065_069/bare_avatar_astronaut.png`, all 10 slots × 8 styles, custom items), `WardrobeScreenContentTest` 10/10 (`faceSlotChip_existsAndEquipsAlongsideHat`, `temp/verify/065_069/069_wardrobe_face_and_hat.png`); host `BundledPackValidTest`, `ContentRepositoryBundledTest`, `AvatarUnlockByIdTest`, `AvatarTurnGeometryTest`, `ZOrderTest` (`hatAndFaceFrontItem_renderTogether_withFrontAfterHatAndFace`), `ContentPackValidatorTest` & full `:composeApp:testAndroidHostTest` 485/485 + Python pipeline 52/52 & `validate_pack.py` green. Commits 47b817b, 005e71e._
