@@ -90,7 +90,10 @@ fun ItemUnlockedDialog(
             cornerRadius = 24.dp,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
                     text = LixoStrings.ITEM_UNLOCKED_TITLE,
                     style = MaterialTheme.typography.headlineLarge,
@@ -204,7 +207,10 @@ fun AvatarUnlockedDialog(
             cornerRadius = 24.dp,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
                     text = LixoStrings.AVATAR_UNLOCKED_TITLE,
                     style = MaterialTheme.typography.headlineLarge,
@@ -290,7 +296,10 @@ fun NextChallengeDialog(
             cornerRadius = 24.dp,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
                     text = LixoStrings.NEXT_CHALLENGE_TITLE,
                     style = MaterialTheme.typography.headlineLarge,
