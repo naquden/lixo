@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import se.lixo.app.data.local.BackupAppearance
 import se.lixo.app.data.local.BackupLevelProgress
@@ -61,6 +62,7 @@ class ProfileBackupTest {
     private fun sampleBackup(): ProfileBackup = ProfileBackup(
         exportedAtEpochMillis = 123_456L,
         appVersionCode = 7,
+        firebaseUid = "firebase_uid_abc123",
         profile = sampleProfile().toBackupProfile(),
         levelProgress = listOf(
             BackupLevelProgress(levelId = "level_1", levelOrder = 1, starsEarned = 3, bestTimeSeconds = 30, bestWpm = 40),
@@ -83,6 +85,23 @@ class ProfileBackupTest {
         assertEquals(backup.unlockedItems, decoded.unlockedItems)
         assertEquals(backup.appVersionCode, decoded.appVersionCode)
         assertEquals(backup.exportedAtEpochMillis, decoded.exportedAtEpochMillis)
+        assertEquals(backup.firebaseUid, decoded.firebaseUid)
+    }
+
+    @Test
+    fun decode_legacyBackupWithoutFirebaseUid_defaultsToNull() {
+        val legacyJson = """
+            {
+              "format":"lixo-profile-backup",
+              "schemaVersion":1,
+              "exportedAtEpochMillis":123456,
+              "appVersionCode":7,
+              "profile":{"id":"profile_legacy","displayName":"Legacy"}
+            }
+        """.trimIndent()
+        val decoded = decodeProfileBackup(legacyJson).getOrThrow()
+        assertNull(decoded.firebaseUid)
+        assertEquals("profile_legacy", decoded.profile.id)
     }
 
     @Test

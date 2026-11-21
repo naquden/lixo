@@ -97,6 +97,7 @@ data class ProfileBackup(
     val schemaVersion: Int = PROFILE_BACKUP_SCHEMA_VERSION,
     val exportedAtEpochMillis: Long,
     val appVersionCode: Int? = null,
+    val firebaseUid: String? = null,
     val profile: BackupProfile,
     val levelProgress: List<BackupLevelProgress> = emptyList(),
     val unlockedItems: List<BackupUnlockedItem> = emptyList()

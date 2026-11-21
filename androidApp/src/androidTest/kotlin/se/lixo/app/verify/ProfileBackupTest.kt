@@ -113,7 +113,7 @@ class ProfileBackupTest {
     }
 
     private fun newRepo(dbFile: String, uid: String) = LixoRepository(
-        FakeCloudGateway(),
+        FakeCloudGateway(uid),
         friendCloud = FakeFriendCloud(uid),
         lexiconCache = null,
         isDebugBuild = false,
@@ -199,6 +199,7 @@ class ProfileBackupTest {
 
     @Test
     fun exportProfile_writesValidBackup() {
+        runBlocking { createAndroidProfileStore(ctx, TEST_DB).saveCloudUid("uid_045_export") }
         val repo = newRepo(TEST_DB, "uid_045_export")
         compose.waitUntil(5_000) { repo.profilesLoaded.value }
         val ellaId = seedElla(repo)
@@ -213,6 +214,7 @@ class ProfileBackupTest {
 
         val decoded = decodeProfileBackup(picker.saved!!).getOrThrow()
         assertEquals(ellaId, decoded.profile.id)
+        assertEquals("uid_045_export", decoded.firebaseUid)
         assertEquals(7, decoded.profile.totalStars)
         assertTrue(decoded.levelProgress.any { it.levelId == repo.levels.value.first().id })
         assertTrue(decoded.unlockedItems.any { it.itemId == TestContent.active.itemsById.keys.first() })
@@ -276,6 +278,7 @@ class ProfileBackupTest {
 
     @Test
     fun importBackup_asNewProfile_onFreshRepository() {
+        runBlocking { createAndroidProfileStore(ctx, TEST_DB).saveCloudUid("uid_045_asnew_a") }
         val repoA = newRepo(TEST_DB, "uid_045_asnew_a")
         compose.waitUntil(5_000) { repoA.profilesLoaded.value }
         seedElla(repoA)
@@ -310,16 +313,21 @@ class ProfileBackupTest {
 
         val ellaId = repoA.profiles.value.first { it.displayName == "Ella" }.id
         compose.waitUntil(5_000) { repoB.activeProfileId.value == ellaId }
+        assertEquals("uid_045_asnew_a", repoB.cloudUid.value)
         compose.onNodeWithText("Tom").assertExists()
         // "Ella" shows both as the sibling chip and in the name card (doc/plans/050).
         compose.onAllNodesWithText("Ella")[0].assertExists()
         compose.onNodeWithText("7").assertExists()
         shot("import_as_new")
 
-        val repoC = newRepo(TEST_DB_FRESH, "uid_045_asnew_c")
+        compose.waitUntil(5_000) {
+            runBlocking { createAndroidProfileStore(ctx, TEST_DB_FRESH).loadCloudUid() } == "uid_045_asnew_a"
+        }
+        val repoC = newRepo(TEST_DB_FRESH, "uid_045_asnew_a")
         compose.waitUntil(5_000) { repoC.profilesLoaded.value }
         val ellaC = repoC.profiles.value.first { it.id == ellaId }
         assertEquals(7, ellaC.totalStars)
+        assertEquals("uid_045_asnew_a", repoC.cloudUid.value)
         assertTrue(repoC.levelProgressByProfile.value[ellaId]?.values.orEmpty().any { it.starsEarned == 3 })
     }
 
