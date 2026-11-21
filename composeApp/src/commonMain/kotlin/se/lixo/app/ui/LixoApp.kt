@@ -64,7 +64,6 @@ import se.lixo.app.domain.model.BalanceConfig
 import se.lixo.app.domain.model.CampaignLevel
 import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.EMAIL_BACKUP_FEATURE_ENABLED
-import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.model.TaskType
 import se.lixo.app.platform.EmailLinkAuthDispatcher
@@ -463,18 +462,13 @@ fun LixoApp(
                     onSelectProfile = { autoStartTutorialForProfileId = null; repository.selectProfile(it.id) },
                     onCreateSiblingProfile = { name -> repository.createProfile(name, BalanceConfig.PROFILE_DEFAULT_AGE_YEARS) },
                     startTutorialImmediately = autoStartTutorialForProfileId == activeProfile.id,
+                    onEnterMap = {
+                        autoStartTutorialForProfileId = null
+                        currentDestination = LixoMainDestination.MAP_HOME
+                    },
                     onTutorialCompleted = { profile ->
                         autoStartTutorialForProfileId = null
-                        val tutorialRewardItemId = content.dropRules.tutorialRewardItemId
-                        repository.unlockWardrobeItem(tutorialRewardItemId)
-                        val updated = profile.copy(
-                            tutorialCompleted = true,
-                            appearance = profile.appearance.copy(
-                                equipped = profile.appearance.equipped +
-                                    (EquipmentSlot.HAT to tutorialRewardItemId)
-                            )
-                        )
-                        repository.updateProfile(updated)
+                        repository.completeTutorial(profile.id)
                         currentDestination = LixoMainDestination.MAP_HOME
                     }
                 )

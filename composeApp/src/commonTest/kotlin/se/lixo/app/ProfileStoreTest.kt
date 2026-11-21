@@ -711,4 +711,47 @@ class ProfileStoreTest {
         assertEquals("avatar_dog", repo.profiles.value.first().appearance.avatarId)
         assertNull(repo.profiles.value.first().appearance.tintHex, "switching character must reset tintHex to null (avatar default)")
     }
+
+    // --- doc/plans/065: completeTutorial idempotency ---
+
+    @Test
+    fun completeTutorial_equipsStarterHatOnce() = runTest {
+        val store = FakeProfileStore()
+        val repo = newRepo(store, isDebugBuild = false)
+        repo.profilesLoaded.first { it }
+        val ella = repo.createProfile("Ella", 7)
+        val rewardId = repo.content.active.value.dropRules.tutorialRewardItemId
+
+        repo.completeTutorial(ella.id)
+
+        val updated = repo.profiles.value.single { it.id == ella.id }
+        assertTrue(updated.tutorialCompleted)
+        assertEquals(rewardId, updated.appearance.equipped[EquipmentSlot.HAT])
+        assertTrue(rewardId in repo.unlockedItemIds.value)
+    }
+
+    @Test
+    fun completeTutorial_isNoOpForCompletedProfile_keepsChosenHat() = runTest {
+        val store = FakeProfileStore()
+        val repoA = newRepo(store, isDebugBuild = false)
+        repoA.profilesLoaded.first { it }
+        val ella = repoA.createProfile("Ella", 7)
+        val rewardId = repoA.content.active.value.dropRules.tutorialRewardItemId
+        val otherHatId = repoA.content.active.value.itemsById.values
+            .first { it.slot == EquipmentSlot.HAT && it.id != rewardId }.id
+
+        repoA.completeTutorial(ella.id)
+        repoA.unlockWardrobeItem(otherHatId)
+        repoA.equipItemOnActiveProfile(EquipmentSlot.HAT, otherHatId)
+        assertEquals(otherHatId, repoA.profiles.value.single { it.id == ella.id }.appearance.equipped[EquipmentSlot.HAT])
+
+        // Calling completeTutorial again must be a no-op and never overwrite the chosen hat.
+        repoA.completeTutorial(ella.id)
+        assertEquals(otherHatId, repoA.profiles.value.single { it.id == ella.id }.appearance.equipped[EquipmentSlot.HAT])
+
+        repoA.awaitPendingProfileWrites()
+        val repoB = newRepo(store, isDebugBuild = false)
+        repoB.profilesLoaded.first { it }
+        assertEquals(otherHatId, repoB.profiles.value.single { it.id == ella.id }.appearance.equipped[EquipmentSlot.HAT])
+    }
 }

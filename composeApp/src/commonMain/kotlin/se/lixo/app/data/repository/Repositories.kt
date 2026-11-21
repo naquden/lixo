@@ -562,6 +562,31 @@ class LixoRepository(
         scheduleCardUpsertDebounced()
     }
 
+    /**
+     * doc/plans/065: marks [profileId]'s tutorial as completed and grants + equips the tutorial
+     * reward hat, exactly once. No-op for a profile whose tutorial is already completed, so the
+     * player's chosen hat is never overwritten. Reads the current profile from [_profiles]
+     * (never a stale UI snapshot).
+     */
+    fun completeTutorial(profileId: String) {
+        val current = _profiles.value.firstOrNull { it.id == profileId } ?: return
+        if (current.tutorialCompleted) return
+        val rewardId = tutorialRewardItemId
+        unlockWardrobeItem(rewardId)
+        val now = Clock.System.now().toEpochMilliseconds()
+        updateProfiles { list ->
+            list.map { p ->
+                if (p.id != profileId || p.tutorialCompleted) p
+                else p.copy(
+                    tutorialCompleted = true,
+                    appearance = p.appearance.copy(equipped = p.appearance.equipped + (EquipmentSlot.HAT to rewardId)),
+                    updatedAtEpochMillis = now
+                )
+            }
+        }
+        scheduleCardUpsertDebounced()
+    }
+
     fun selectAvatarOnActiveProfile(avatarId: String) {
         val activeId = _activeProfileId.value ?: return
         val now = Clock.System.now().toEpochMilliseconds()
