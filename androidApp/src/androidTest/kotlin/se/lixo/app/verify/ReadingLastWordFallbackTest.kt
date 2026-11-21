@@ -218,6 +218,8 @@ class ReadingLastWordFallbackTest {
             score!!.struggledWordsToLog.contains(f.words.last().normalizedText)
         )
         compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
+        compose.onNodeWithText("ord per minut", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithText("WPM", substring = true).assertDoesNotExist()
         shot("043_fallback_finished")
     }
 
