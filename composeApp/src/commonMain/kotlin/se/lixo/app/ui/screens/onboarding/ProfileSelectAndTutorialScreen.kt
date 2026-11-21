@@ -70,6 +70,9 @@ import se.lixo.app.ui.theme.dashedBorder
  * - Clean two-step tutorial with microphone permission and reading demo.
  * - [startTutorialImmediately] opens the tutorial straight after first-run profile creation,
  *   instead of landing on the profile list.
+ * - [onEnterMap] enters the map for a profile that has already completed the tutorial, without
+ *   re-granting or overwriting any equipped items.
+ * - [onTutorialCompleted] is called only when the player finishes or skips the tutorial stage.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -83,6 +86,7 @@ fun ProfileSelectAndTutorialScreen(
     onSelectProfile: (ChildProfile) -> Unit,
     onCreateSiblingProfile: (String) -> Unit,
     startTutorialImmediately: Boolean = false,
+    onEnterMap: (ChildProfile) -> Unit,
     onTutorialCompleted: (ChildProfile) -> Unit
 ) {
     var showTutorialStage by remember(activeProfile.id, activeProfile.tutorialCompleted) {
@@ -147,7 +151,7 @@ fun ProfileSelectAndTutorialScreen(
                         onClick = {
                             onSelectProfile(profile)
                             if (profile.tutorialCompleted) {
-                                onTutorialCompleted(profile)
+                                onEnterMap(profile)
                             } else {
                                 showTutorialStage = true
                             }
@@ -199,7 +203,7 @@ fun ProfileSelectAndTutorialScreen(
                                     onClick = {
                                         onSelectProfile(profile)
                                         if (profile.tutorialCompleted) {
-                                            onTutorialCompleted(profile)
+                                            onEnterMap(profile)
                                         } else {
                                             showTutorialStage = true
                                         }

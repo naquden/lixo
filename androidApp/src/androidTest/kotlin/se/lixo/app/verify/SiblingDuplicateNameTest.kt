@@ -133,6 +133,7 @@ class SiblingDuplicateNameTest {
                         showSwedishTtsButtons = false,
                         onSelectProfile = { repo.selectProfile(it.id) },
                         onCreateSiblingProfile = { repo.createProfile(it, BalanceConfig.PROFILE_DEFAULT_AGE_YEARS) },
+                        onEnterMap = {},
                         onTutorialCompleted = {}
                     )
                 }

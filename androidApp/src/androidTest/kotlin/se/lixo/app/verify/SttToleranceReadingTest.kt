@@ -250,6 +250,7 @@ class SttToleranceReadingTest {
                         onSelectProfile = {},
                         onCreateSiblingProfile = {},
                         startTutorialImmediately = true,
+                        onEnterMap = {},
                         onTutorialCompleted = {}
                     )
                 }

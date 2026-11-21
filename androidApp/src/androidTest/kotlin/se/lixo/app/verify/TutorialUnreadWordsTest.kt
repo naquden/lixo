@@ -112,6 +112,7 @@ class TutorialUnreadWordsTest {
                         onSelectProfile = {},
                         onCreateSiblingProfile = {},
                         startTutorialImmediately = true,
+                        onEnterMap = {},
                         onTutorialCompleted = onDone
                     )
                 }
