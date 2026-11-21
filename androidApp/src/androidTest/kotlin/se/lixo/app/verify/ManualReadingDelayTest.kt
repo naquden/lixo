@@ -114,7 +114,6 @@ class ManualReadingDelayTest {
                         sttEngine = stt,
                         ttsEngine = remember { createPlatformTextToSpeechEngine() },
                         showSwedishTtsButtons = true,
-                        showDebugSimulationControls = true,
                         lookupDictionary = { repo.lookupDictionaryWord(it) },
                         // The done button is never clicked in this test (we only verify its
                         // locked/unlocked state), but a valid outcome is returned anyway in

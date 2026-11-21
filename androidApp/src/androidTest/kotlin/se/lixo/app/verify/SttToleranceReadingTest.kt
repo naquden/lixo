@@ -125,7 +125,6 @@ class SttToleranceReadingTest {
                         sttEngine = stt,
                         ttsEngine = remember { createPlatformTextToSpeechEngine() },
                         showSwedishTtsButtons = true,
-                        showDebugSimulationControls = true,
                         lookupDictionary = { repo.lookupDictionaryWord(it) },
                         onFinishReadingSession = { score, _ ->
                             onScore(score)

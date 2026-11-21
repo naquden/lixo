@@ -4,6 +4,12 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Pending
 
+- [ ] 065 — Equipped (legendary) hat replaced by the tutorial starter hat every time a profile is opened after app start (bug) → [plan](doc/plans/065-starter-hat-overwrites-equipped-hat-on-start.md)
+- [ ] 066 — New unlockable character Siren Head (`Sirenhuvud`, 290⭐): tall skinny brown body, pole neck with two siren-horn heads, ribs, cable, claw hands (feature) → [plan](doc/plans/066-siren-head-avatar.md)
+- [ ] 067 — Ersätt akronymer med svensk klartext i resultat- och statistikvyer: ändra så det står "ord per minut" istället för "WPM" (t.ex. på `LevelCompleteCard` efter avslutad läsbana) (feature)
+- [ ] 068 — Centrera innehållet i ItemUnlockedDialog vid bekräftelse (Påtagen!) (bug) → [plan](doc/plans/068-item-unlocked-equipped-centering.md)
+- [ ] 069 — New `FACE` (`"Ansikte"`) equipment slot (10th slot, wearable together with `HAT`) with 8 base face styles + custom face items (`Bedragartunga` rendered in front of the mouth via `z: "FRONT"`, `Pixelbrillor`, `Ninjamask`, `Rymdvisir`) + new unlockable character Astronaut (`Astronaut`, 330⭐, after 066) (feature) → [plan](doc/plans/069-astronaut-avatar-and-impostor-tongue.md)
+
 ## Done
 
 - [x] 064 — 100 more-advanced everyday English words introduced across levels 11–20 (`order = 55..100`, 10 words/level) and used as the pool for the repeatable `"?"` bonus challenge (`bonus_course_en_1`) so Epic items cannot be farmed on easy words (feature) → [plan](doc/plans/064-harder-english-final-and-bonus-words.md)  
