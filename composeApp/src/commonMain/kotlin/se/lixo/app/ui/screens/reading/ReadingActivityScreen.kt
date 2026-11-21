@@ -540,7 +540,7 @@ fun ReadingActivityScreen(
                     LevelCompleteCard(
                         starsEarned = scoreResult.starsEarned,
                         netNewStars = completion.netNewStarsAwarded,
-                        statsSuffix = "${scoreResult.achievedWpm} WPM",
+                        statsSuffix = LixoStrings.readingSpeedWordsPerMinute(scoreResult.achievedWpm),
                         showDuplicateGiftNote = completion.newlyUnlockedItems.isEmpty() &&
                             completion.giftOutcome?.isDuplicate == true,
                         showDuplicateChestNote = completion.chestOutcome?.isDuplicate == true,

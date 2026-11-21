@@ -96,6 +96,7 @@ object LixoStrings {
     const val READING_TIMED_CHALLENGE_COMPLETED = "Tidsutmaning klarad!"
     const val READING_TIME_RECORD_AT_MAX_STARS_NOTE =
         "Snabbare tid sparas som personbästa, men ger inga fler stjärnor på en bana med 3 stjärnor."
+    fun readingSpeedWordsPerMinute(wpm: Int): String = "$wpm ord per minut"
 
     // Math & English Activity
     const val MATH_HINT_BTN = "Visa ledtråd"
