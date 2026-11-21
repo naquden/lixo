@@ -328,7 +328,6 @@ fun LixoApp(
                         sttEngine = sttEngine,
                         ttsEngine = ttsEngine,
                         showSwedishTtsButtons = showSwedishTts,
-                        showDebugSimulationControls = featureFlags.isDebugBuild,
                         lookupDictionary = { repository.lookupDictionaryWord(it) },
                         onFinishReadingSession = { scoreResult, elapsedSeconds ->
                             scoreResult.struggledWordsToLog.forEach { word ->

@@ -125,7 +125,6 @@ class ReadingLastWordFallbackTest {
                         sttEngine = stt,
                         ttsEngine = remember { createPlatformTextToSpeechEngine() },
                         showSwedishTtsButtons = true,
-                        showDebugSimulationControls = false,
                         lookupDictionary = { repo.lookupDictionaryWord(it) },
                         onFinishReadingSession = { score, _ ->
                             onScore(score)

@@ -94,7 +94,6 @@ fun ReadingActivityScreen(
     sttEngine: SpeechRecognitionEngine,
     ttsEngine: TextToSpeechEngine,
     showSwedishTtsButtons: Boolean,
-    showDebugSimulationControls: Boolean,
     lookupDictionary: (String) -> DictionaryEntry,
     onFinishReadingSession: (ReadingScoreResult, Int) -> LevelCompletionOutcome,
     content: ActiveContent,
@@ -494,39 +493,7 @@ fun ReadingActivityScreen(
                 // Action Controls during reading
                 if (!sessionState.isCompleted) {
                     if (sessionState.mode == ReadingMode.AI_LISTENING) {
-                        if (showDebugSimulationControls) {
-                            LixoButton(
-                                onClick = {
-                                    val word = sessionState.currentWord?.normalizedText ?: return@LixoButton
-                                    sessionState = alignmentEngine.processRecognizedTokens(
-                                        state = sessionState,
-                                        spokenTokens = listOf(
-                                            RecognizedSpeechToken(
-                                                rawWord = word,
-                                                normalizedWord = word,
-                                                confidence = 0.96f,
-                                                timestampMillis = sessionState.elapsedMillis
-                                            )
-                                        )
-                                    )
-                                    millisSinceLastWordAdvance = 0L
-                                },
-                                variant = LixoButtonVariant.PRIMARY,
-                                height = 52.dp,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                LixoIcon(icon = LixoIcons.Mic, tint = Color.White, size = 20.dp)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = LixoStrings.READING_SIMULATE_VOICE_BTN.uppercase(),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = Color.White
-                                )
-                            }
-                        }
-
                         if (alignmentEngine.isLastWordMissedCandidate(sessionState, millisSinceLastWordAdvance)) {
-                            if (showDebugSimulationControls) Spacer(Modifier.height(10.dp))
                             LixoButton(
                                 onClick = {
                                     sessionState = alignmentEngine.creditMissedLastWord(sessionState)
