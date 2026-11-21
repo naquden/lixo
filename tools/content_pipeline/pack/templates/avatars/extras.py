@@ -1656,10 +1656,10 @@ def sirenhead_claws(sizes: Sizes) -> dict:
 
 def astronaut_helmet(sizes: Sizes) -> dict:
     w, h = sizes["HEAD"]
-    # Outer bubble rim (stroke-only ellipse so the face inside stays completely visible)
-    bubble_rim = ellipse(0.5 * w, 0.48 * h, 0.64 * w, 0.62 * h)
-    # Curved glass specular reflection highlight on the top-left of the bubble
-    glint = f"M {0.06 * w:.2f} {0.16 * h:.2f} C {0.14 * w:.2f} {-0.02 * h:.2f} {0.32 * w:.2f} {-0.06 * h:.2f} {0.42 * w:.2f} {-0.02 * h:.2f}"
+    # Translucent glass bubble dome (accent has 30% alpha so the face inside is clearly visible)
+    bubble = ellipse(0.5 * w, 0.48 * h, 0.64 * w, 0.62 * h)
+    # Glossy reflection pill on the top-left of the glass dome
+    glint = ellipse(0.24 * w, 0.12 * h, 0.10 * w, 0.05 * h)
     # Helmet neck collar ring at the bottom of the head
     collar = round_rect(0.06 * w, 0.90 * h, 0.88 * w, 0.16 * h, 0.08 * h)
     # Side ear pods on the helmet
@@ -1675,8 +1675,8 @@ def astronaut_helmet(sizes: Sizes) -> dict:
         [
             layer("HEAD", "HEAD_OVER", ear_pods, "primary", order=0, shading="block", depth=3, stroke=("outline", 1.4)),
             layer("HEAD", "HEAD_OVER", collar, "secondary", order=1, shading="block", depth=3, stroke=("outline", 1.4)),
-            line_layer("HEAD", "HEAD_OVER", bubble_rim, "accent", width=3.8, order=2),
-            line_layer("HEAD", "HEAD_OVER", glint, "accent", width=3.0, order=3),
+            layer("HEAD", "HEAD_OVER", bubble, "accent", order=2, shading="flat", stroke=("secondary", 2.4)),
+            layer("HEAD", "HEAD_OVER", glint, "tint", order=3, shading="flat"),
             line_layer("HEAD", "HEAD_OVER", antenna_stem, "secondary", width=2.4, order=4),
             layer("HEAD", "HEAD_OVER", antenna_tip, "primary", order=5, shading="flat", stroke=("outline", 1.2)),
         ],

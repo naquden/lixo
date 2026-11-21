@@ -7,7 +7,7 @@
   "defaultTintHex": "#ECEFF1",
   "unlock": {"type": "stars", "stars": 330},
   "bones": {"HEAD": [76, 66], "TORSO": [100, 62], "ARM": [38, 56], "LEG": [42, 46]},
-  "palette": {"primary": "#FF8F00", "secondary": "#37474F", "accent": "#4FC3F7"},
+  "palette": {"primary": "#FF8F00", "secondary": "#37474F", "accent": "#4D4FC3F7"},
   "pose": {"headBob": 0.5, "breath": 0.8, "armSwing": 0.6},
   "extras": ["astronaut_helmet", "astronaut_panel", "astronaut_jetpack", "astronaut_boots"]
 }
