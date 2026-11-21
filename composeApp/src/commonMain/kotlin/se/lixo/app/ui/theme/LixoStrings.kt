@@ -276,6 +276,7 @@ object LixoStrings {
 
     fun slotName(slot: EquipmentSlot): String = when (slot) {
         EquipmentSlot.HAT -> "Hatt"
+        EquipmentSlot.FACE -> "Ansikte"
         EquipmentSlot.SHOULDERS_BACK -> "Axlar"
         EquipmentSlot.ARMS_GLOVES -> "Armar"
         EquipmentSlot.ARMOR_SHIRT -> "Tröja"

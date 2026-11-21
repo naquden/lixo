@@ -19,8 +19,8 @@ import se.lixo.app.domain.social.Nickname
 const val EMAIL_BACKUP_FEATURE_ENABLED = false
 
 /**
- * 9 MVP Equipment slots as specified in project.md §2 ("Utrustningsplatser (9 slots)").
- * Face, aura/particles, and skin are deferred to post-MVP.
+ * 10 Equipment slots: HAT + FACE (069, wearable together) plus body/hand/tail slots.
+ * Aura/particles and skin are deferred.
  */
 @Serializable
 enum class EquipmentSlot(
@@ -29,6 +29,7 @@ enum class EquipmentSlot(
     val socketName: String
 ) {
     HAT("hat", "slot_hat", "socket_hat"),
+    FACE("face", "slot_face", "socket_face"),
     SHOULDERS_BACK("shoulders_back", "slot_shoulders_back", "socket_shoulders_back"),
     ARMS_GLOVES("arms_gloves", "slot_arms_gloves", "socket_arms_gloves"),
     ARMOR_SHIRT("armor_shirt", "slot_armor_shirt", "socket_armor_shirt"),
@@ -98,7 +99,8 @@ enum class Subject(
         id = "english",
         swedishNameKey = "subject_english",
         primaryRewardSlots = listOf(
-            EquipmentSlot.HAT
+            EquipmentSlot.HAT,
+            EquipmentSlot.FACE
         )
     ),
     GEOGRAPHY(

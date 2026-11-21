@@ -30,7 +30,8 @@ class ContentRepositoryBundledTest {
                 "avatar_unicorn",
                 "avatar_alien",
                 "avatar_dragon",
-                "avatar_sirenhead"
+                "avatar_sirenhead",
+                "avatar_astronaut"
             ),
             active.avatarsOrdered.map { it.id }
         )

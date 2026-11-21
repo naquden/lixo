@@ -42,7 +42,7 @@ class BundledPackValidTest {
         }
 
         val pack = accepted.pack
-        assertEquals(14, pack.avatars.size)
+        assertEquals(15, pack.avatars.size)
         assertTrue(pack.items.size >= 580, "expected >= 580 items, got ${pack.items.size}")
 
         assertEquals("item_hat_starter_explorer", pack.dropRules.tutorialRewardItemId)
@@ -95,7 +95,8 @@ class BundledPackValidTest {
             "avatar_unicorn" to 165,
             "avatar_alien" to 205,
             "avatar_dragon" to 245,
-            "avatar_sirenhead" to 290
+            "avatar_sirenhead" to 290,
+            "avatar_astronaut" to 330
         )
         val avatarsById = pack.avatars.associateBy { it.id }
         assertEquals(expectedUnlocks.keys, avatarsById.keys)
@@ -142,8 +143,9 @@ class BundledPackValidTest {
             assertEquals(ItemPool.EVENT, item.pool)
             assertEquals("event_jul_2026", item.eventId)
         }
-        assertEquals(EquipmentSlot.entries.toSet(), julItems.map { it.slot }.toSet())
-        assertEquals(EquipmentSlot.entries.size, julItems.map { it.slot }.distinct().size)
+        val pre069Slots = EquipmentSlot.entries.filter { it != EquipmentSlot.FACE }.toSet()
+        assertEquals(pre069Slots, julItems.map { it.slot }.toSet())
+        assertEquals(pre069Slots.size, julItems.map { it.slot }.distinct().size)
 
         // 059: Legendary creature relics & wings with custom shapes, in standard chest pool at LEGENDARY odds.
         val expectedLegendaryRelics = listOf(
@@ -263,6 +265,32 @@ class BundledPackValidTest {
             assertEquals(ItemPool.STANDARD, item.pool, "$id should be in STANDARD pool")
             assertTrue(id in legendaryPoolIds, "$id should be in standardPoolByRarity[LEGENDARY]")
             assertEquals(expectedName, svStrings[item.nameKey], "$id Swedish name mismatch")
+            assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
+        }
+
+        // 069: FACE ("Ansikte") slot items (8 template styles + 4 custom items).
+        val expectedFaceItems = listOf(
+            "item_face_solglasogon_korpsvart",
+            "item_face_stjarnbrillor_solgyllene",
+            "item_face_hjaltemask_kungabla",
+            "item_face_monokel_solgyllene",
+            "item_face_mustasch_rostbrun",
+            "item_face_dykarmask_isbla",
+            "item_face_piratlapp_nattsvart",
+            "item_face_pajasnasa_rubinrod",
+            "item_face_bedragartunga",
+            "item_face_pixelbrillor",
+            "item_face_ninjamask",
+            "item_face_rymdvisir"
+        )
+        for (id in expectedFaceItems) {
+            val item = active.itemsById[id]
+            assertTrue(item != null, "missing 069 face item $id")
+            assertEquals(EquipmentSlot.FACE, item.slot, "$id should have slot FACE")
+            assertEquals(ItemPool.STANDARD, item.pool, "$id should be in STANDARD pool")
+            val poolIds = active.standardPoolByRarity.getValue(item.rarity).map { it.id }.toSet()
+            assertTrue(id in poolIds, "$id should be in standardPoolByRarity[${item.rarity}]")
+            assertTrue(!svStrings[item.nameKey].isNullOrBlank(), "$id Swedish name blank")
             assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
         }
     }

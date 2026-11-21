@@ -1,0 +1,347 @@
+[
+  {
+    "id": "item_face_solglasogon_korpsvart",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:0",
+    "palette": {
+      "primary": "#263238",
+      "secondary": "#546E7A"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_stjarnbrillor_solgyllene",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:1",
+    "palette": {
+      "primary": "#FFD54F",
+      "secondary": "#FF8F00"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_hjaltemask_kungabla",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:2",
+    "palette": {
+      "primary": "#1E88E5",
+      "secondary": "#0D47A1"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_monokel_solgyllene",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "ENGLISH",
+    "template": "face:3",
+    "palette": {
+      "primary": "#FFB300",
+      "secondary": "#FFF8E1"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_mustasch_rostbrun",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:4",
+    "palette": {
+      "primary": "#6D4C41",
+      "secondary": "#4E342E"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_dykarmask_isbla",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:5",
+    "palette": {
+      "primary": "#29B6F6",
+      "secondary": "#0277BD"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_piratlapp_nattsvart",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:6",
+    "palette": {
+      "primary": "#212121",
+      "secondary": "#424242"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_pajasnasa_rubinrod",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "ENGLISH",
+    "template": "face:7",
+    "palette": {
+      "primary": "#E53935",
+      "secondary": "#FF8F00"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_bedragartunga",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#E91E63",
+      "secondary": "#311B92",
+      "accent": "#FFF8E1"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 12 34 C 20 31 36 31 44 34 C 46 41 40 46 28 46 C 16 46 10 41 12 34 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 0,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.6
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 16 34 L 20 39 L 23 34 Z M 25 34 L 28 39 L 31 34 Z M 33 34 L 36 39 L 40 34 Z M 18 45 L 21 41 L 24 45 Z M 32 45 L 35 41 L 38 45 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 24 40 C 32 38 46 40 58 35 C 68 31 76 36 74 44 C 72 50 61 52 54 47 C 46 43 34 48 24 45 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.6
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 32 42 C 42 42 54 41 64 38",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "accent",
+          "width": 1.4
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_face_pixelbrillor",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#141414",
+      "secondary": "#37474F",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 0 16 L 56 16 L 56 22 L 52 22 L 52 26 L 48 26 L 48 29 L 34 29 L 34 26 L 31 26 L 31 22 L 25 22 L 25 26 L 22 26 L 22 29 L 8 29 L 8 26 L 4 26 L 4 22 L 0 22 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 0,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 7 19 L 11 19 L 11 22 L 7 22 Z M 11 22 L 15 22 L 15 25 L 11 25 Z M 35 19 L 39 19 L 39 22 L 35 22 Z M 39 22 L 43 22 L 43 25 L 39 25 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_ninjamask",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#1C2331",
+      "secondary": "#D32F2F",
+      "accent": "#90A4AE"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 2 30 L 28 27 L 54 30 L 53 50 C 44 55 12 55 3 50 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 0,
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 2 31 L 28 28 L 54 31 L 54 35 L 28 32 L 2 35 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 53 33 L 64 29 L 61 36 L 66 41 L 53 38 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.1
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_face_rymdvisir",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#00E5FF",
+      "secondary": "#263238",
+      "accent": "#E0F7FA"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M -3 16 L 5 16 L 5 29 L -3 29 Z M 51 16 L 59 16 L 59 29 L 51 29 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 0,
+        "shading": "block",
+        "depth": 3,
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 2 14 C 14 10 42 10 54 14 L 52 29 C 42 33 14 33 4 29 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 9 17 L 23 16 L 17 27 L 7 26 Z M 28 16 L 34 16 L 30 27 L 24 27 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  }
+]

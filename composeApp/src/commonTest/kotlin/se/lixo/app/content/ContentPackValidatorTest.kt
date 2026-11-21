@@ -27,7 +27,7 @@ class ContentPackValidatorTest {
     @Test
     fun skipsItemWithUnknownSlot() {
         val json = TestPackFixture.editItem("item_shoes_test_boot") {
-            this["slot"] = JsonPrimitive("FACE")
+            this["slot"] = JsonPrimitive("AURA")
         }
         val accepted = accept(json)
         assertEquals(1, accepted.skipped.size)

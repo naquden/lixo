@@ -117,6 +117,23 @@ class AvatarUnlockByIdTest {
     }
 
     @Test
+    fun recordLevelCompletion_unlocksAstronautAt330Stars() {
+        val allUpToSirenHead = setOf(
+            "avatar_cat", "avatar_dog", "avatar_fox", "avatar_knight", "avatar_owl",
+            "avatar_princess", "avatar_bear", "avatar_wizard", "avatar_robot",
+            "avatar_witch", "avatar_unicorn", "avatar_alien", "avatar_dragon",
+            "avatar_sirenhead"
+        )
+        val at329 = complete(baseProfile(totalStars = 328, unlockedAvatarIds = allUpToSirenHead), 1)
+        assertEquals(emptyList(), at329.newlyUnlockedAvatarIds)
+        assertEquals(14, at329.updatedProfile.unlockedAvatarIds.size)
+
+        val at330 = complete(baseProfile(totalStars = 329, unlockedAvatarIds = allUpToSirenHead), 1)
+        assertEquals(listOf("avatar_astronaut"), at330.newlyUnlockedAvatarIds)
+        assertEquals(15, at330.updatedProfile.unlockedAvatarIds.size)
+    }
+
+    @Test
     fun recordLevelCompletion_replayWithNoNetNewStars_unlocksNothing() {
         val profile = baseProfile(totalStars = 11, unlockedAvatarIds = setOf("avatar_cat"))
         val outcome = engine.recordLevelCompletion(
