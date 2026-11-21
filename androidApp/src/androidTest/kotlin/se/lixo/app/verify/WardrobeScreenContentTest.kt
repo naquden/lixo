@@ -383,4 +383,25 @@ class WardrobeScreenContentTest {
 
         shot("063_wardrobe_swatches")
     }
+
+    @Test
+    fun faceSlotChip_existsAndEquipsAlongsideHat() {
+        val hatId = TestContent.active.items.first { it.slot == EquipmentSlot.HAT }.id
+        val tongueId = "item_face_bedragartunga"
+        repo.unlockWardrobeItem(hatId)
+        repo.unlockWardrobeItem(tongueId)
+        repo.equipItemOnActiveProfile(EquipmentSlot.HAT, hatId)
+        render()
+
+        compose.onNodeWithText(LixoStrings.slotName(EquipmentSlot.FACE)).performScrollTo().performClick()
+        compose.waitForIdle()
+        val tongueName = TestContent.active.itemName(TestContent.active.itemsById.getValue(tongueId))
+        compose.onNodeWithText(tongueName).performClick()
+        compose.waitForIdle()
+
+        val equipped = repo.profiles.value.first().appearance.equipped
+        assertEquals(hatId, equipped[EquipmentSlot.HAT])
+        assertEquals(tongueId, equipped[EquipmentSlot.FACE])
+        shot("069_wardrobe_face_and_hat")
+    }
 }

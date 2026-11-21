@@ -5,12 +5,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import se.lixo.app.domain.content.ActiveContent
+import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.Bone
+import se.lixo.app.domain.content.ContentItem
 import se.lixo.app.domain.content.ContentLayer
+import se.lixo.app.domain.content.ContentPalette
 import se.lixo.app.domain.content.LayerFill
 import se.lixo.app.domain.content.PaletteRole
 import se.lixo.app.domain.content.SampleContentPack
-import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.ZBucket
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.ui.components.avatar.PlacedLayer
@@ -124,5 +127,51 @@ class ZOrderTest {
         val legWearLayers = drawList.layers.filter { it.layer.z == ZBucket.LEGWEAR }
         assertTrue(legWearLayers.any { it.bone == Bone.LEG_L && !it.mirrored })
         assertTrue(legWearLayers.any { it.bone == Bone.LEG_R && it.mirrored })
+    }
+
+    @Test
+    fun hatAndFaceFrontItem_renderTogether_withFrontAfterHatAndFace() {
+        val tongueItem = ContentItem(
+            id = "item_face_test_tongue",
+            slot = EquipmentSlot.FACE,
+            rarity = se.lixo.app.domain.model.Rarity.EPIC,
+            subjectTheme = se.lixo.app.domain.model.Subject.ENGLISH,
+            nameKey = "item_face_test_tongue.name",
+            descKey = "item_face_test_tongue.desc",
+            palette = ContentPalette("#E91E63", "#311B92", "#FFF8E1"),
+            layers = listOf(
+                ContentLayer(
+                    bone = Bone.HEAD,
+                    z = ZBucket.FRONT,
+                    d = "M 12 34 L 44 34 L 44 46 L 12 46 Z",
+                    fill = LayerFill(role = PaletteRole.PRIMARY)
+                )
+            )
+        )
+        val extendedPack = content.pack.copy(
+            items = content.pack.items + tongueItem,
+            strings = content.pack.strings.mapValues { (lang, map) ->
+                if (lang == "sv") map + ("item_face_test_tongue.name" to "Testtunga") + ("item_face_test_tongue.desc" to "Desc")
+                else map
+            }
+        )
+        val extendedContent = ActiveContent.from(extendedPack)
+
+        val drawList = buildAvatarDrawList(
+            extendedContent,
+            AvatarAppearance(
+                avatarId = "avatar_cat",
+                equipped = mapOf(
+                    EquipmentSlot.HAT to "item_hat_test_cone",
+                    EquipmentSlot.FACE to "item_face_test_tongue"
+                )
+            )
+        )
+
+        assertEquals(setOf("item_hat_test_cone", "item_face_test_tongue"), drawList.items.map { it.id }.toSet())
+        val hatIndex = drawList.layers.indexOfLast { it.layer.z == ZBucket.HAT }
+        val frontIndex = drawList.layers.indexOfFirst { it.layer.z == ZBucket.FRONT }
+        assertTrue(hatIndex >= 0, "expected HAT layers to be present")
+        assertTrue(frontIndex > hatIndex, "FRONT face item must draw after HAT (and FACE/HEAD_OVER)")
     }
 }

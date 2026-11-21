@@ -42,6 +42,7 @@ EXTRA_CATALOG_FILES_ORDER = (
     "legendary_relics.json",
     "nostalgic_games.json",
     "meme_trends.json",
+    "face_items.json",
 )
 
 
@@ -167,7 +168,7 @@ def _expand_item_row(row: dict) -> dict:
     hides = SLOT_HIDES_PARTS.get(slot_id)
     if hides:
         item["hidesParts"] = hides
-    if slot_id == "hat":
+    if slot_id in ("hat", "face"):
         item["preview"] = {"ghostBody": True}
     return item
 

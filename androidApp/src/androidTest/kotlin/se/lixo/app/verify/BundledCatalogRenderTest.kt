@@ -73,7 +73,7 @@ class BundledCatalogRenderTest {
         val accepted = result as ValidationResult.Accepted
         assertTrue("skipped entries: ${accepted.skipped}", accepted.skipped.isEmpty())
         content = ActiveContent.from(accepted.pack)
-        assertEquals(14, content.avatarsOrdered.size)
+        assertEquals(15, content.avatarsOrdered.size)
         assertTrue("expected >= 580 items, got ${content.items.size}", content.items.size >= 580)
     }
 
@@ -339,6 +339,16 @@ class BundledCatalogRenderTest {
                 "item_hat_keps_djuphavsbla",
                 "item_hat_huva_nattsvart",
                 "item_hat_hornhjalm_lavendellila"
+            ),
+            EquipmentSlot.FACE to listOf(
+                "item_face_solglasogon_korpsvart",
+                "item_face_stjarnbrillor_solgyllene",
+                "item_face_hjaltemask_kungabla",
+                "item_face_monokel_solgyllene",
+                "item_face_mustasch_rostbrun",
+                "item_face_dykarmask_isbla",
+                "item_face_piratlapp_nattsvart",
+                "item_face_pajasnasa_rubinrod"
             ),
             EquipmentSlot.SHOULDERS_BACK to listOf(
                 "item_shoulders_back_cape_kungabla",

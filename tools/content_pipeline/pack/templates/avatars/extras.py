@@ -1652,6 +1652,104 @@ def sirenhead_claws(sizes: Sizes) -> dict:
     )
 
 
+# --- astronaut ----------------------------------------------------------------------------------
+
+def astronaut_helmet(sizes: Sizes) -> dict:
+    w, h = sizes["HEAD"]
+    # Outer bubble rim (stroke-only ellipse so the face inside stays completely visible)
+    bubble_rim = ellipse(0.5 * w, 0.48 * h, 0.64 * w, 0.62 * h)
+    # Curved glass specular reflection highlight on the top-left of the bubble
+    glint = f"M {0.06 * w:.2f} {0.16 * h:.2f} C {0.14 * w:.2f} {-0.02 * h:.2f} {0.32 * w:.2f} {-0.06 * h:.2f} {0.42 * w:.2f} {-0.02 * h:.2f}"
+    # Helmet neck collar ring at the bottom of the head
+    collar = round_rect(0.06 * w, 0.90 * h, 0.88 * w, 0.16 * h, 0.08 * h)
+    # Side ear pods on the helmet
+    ear_pods = join(
+        round_rect(-0.18 * w, 0.34 * h, 0.14 * w, 0.28 * h, 0.06 * w),
+        round_rect(1.04 * w, 0.34 * h, 0.14 * w, 0.28 * h, 0.06 * w),
+    )
+    # Small antenna on top with orange tip
+    antenna_stem = line(0.5 * w, -0.14 * h, 0.5 * w, -0.34 * h)
+    antenna_tip = circle(0.5 * w, -0.38 * h, 0.075 * w)
+    return _part(
+        "helmet",
+        [
+            layer("HEAD", "HEAD_OVER", ear_pods, "primary", order=0, shading="block", depth=3, stroke=("outline", 1.4)),
+            layer("HEAD", "HEAD_OVER", collar, "secondary", order=1, shading="block", depth=3, stroke=("outline", 1.4)),
+            line_layer("HEAD", "HEAD_OVER", bubble_rim, "accent", width=3.8, order=2),
+            line_layer("HEAD", "HEAD_OVER", glint, "accent", width=3.0, order=3),
+            line_layer("HEAD", "HEAD_OVER", antenna_stem, "secondary", width=2.4, order=4),
+            layer("HEAD", "HEAD_OVER", antenna_tip, "primary", order=5, shading="flat", stroke=("outline", 1.2)),
+        ],
+    )
+
+
+def astronaut_panel(sizes: Sizes) -> dict:
+    tw, th = sizes["TORSO"]
+    # Puffy white spacesuit overlay + orange shoulder & waist trim
+    suit = round_rect(-0.04 * tw, 0, 1.08 * tw, th, 0.16 * tw)
+    trim = join(
+        round_rect(-0.04 * tw, 0.04 * th, 1.08 * tw, 0.10 * th, 0.04 * th),
+        round_rect(-0.04 * tw, 0.82 * th, 1.08 * tw, 0.12 * th, 0.04 * th),
+    )
+    # Chest control panel with 3 buttons + star patch
+    panel = round_rect(0.24 * tw, 0.22 * th, 0.52 * tw, 0.48 * th, 0.08 * tw)
+    btn_1 = circle(0.35 * tw, 0.40 * th, 0.055 * tw)
+    btn_2 = circle(0.50 * tw, 0.40 * th, 0.055 * tw)
+    btn_3 = circle(0.65 * tw, 0.40 * th, 0.055 * tw)
+    star_patch = star4(0.50 * tw, 0.58 * th, 0.08 * tw)
+    return _part(
+        "panel",
+        [
+            layer("TORSO", "TORSO_OVER", suit, "tint", order=0, shading="block", depth=4, stroke=("outline", 1.4)),
+            layer("TORSO", "TORSO_OVER", trim, "primary", order=1, shading="flat", stroke=("outline", 1.1)),
+            layer("TORSO", "TORSO_OVER", panel, "secondary", order=2, shading="flat", stroke=("outline", 1.2)),
+            layer("TORSO", "TORSO_OVER", btn_1, "primary", order=3, shading="flat"),
+            layer("TORSO", "TORSO_OVER", btn_2, "accent", order=4, shading="flat"),
+            layer("TORSO", "TORSO_OVER", btn_3, "tint", order=5, shading="flat"),
+            layer("TORSO", "TORSO_OVER", star_patch, "primary", order=6, shading="flat"),
+        ],
+    )
+
+
+def astronaut_jetpack(sizes: Sizes) -> dict:
+    tw, th = sizes["TORSO"]
+    # Chunky twin-tank jetpack on BACK (parallax=0.2 like dragon_wings so back gear peeks past it)
+    pack = round_rect(0.06 * tw, 0.04 * th, 0.88 * tw, 0.78 * th, 0.14 * tw)
+    stripe = rect(0.06 * tw, 0.36 * th, 0.88 * tw, 0.14 * th)
+    nozzles = join(
+        round_rect(0.14 * tw, 0.78 * th, 0.22 * tw, 0.16 * th, 0.04 * tw),
+        round_rect(0.64 * tw, 0.78 * th, 0.22 * tw, 0.16 * th, 0.04 * tw),
+    )
+    flames = join(
+        poly([(0.16 * tw, 0.94 * th), (0.25 * tw, 1.24 * th), (0.34 * tw, 0.94 * th)]),
+        poly([(0.66 * tw, 0.94 * th), (0.75 * tw, 1.24 * th), (0.84 * tw, 0.94 * th)]),
+    )
+    return _part(
+        "jetpack",
+        [
+            layer("TORSO", "BACK", pack, "tint", shade=-0.08, order=0, shading="block", depth=5, stroke=("outline", 1.4), parallax=0.2),
+            layer("TORSO", "BACK", stripe, "primary", order=1, shading="flat", parallax=0.2),
+            layer("TORSO", "BACK", nozzles, "secondary", order=2, shading="flat", stroke=("outline", 1.2), parallax=0.2),
+            layer("TORSO", "BACK", flames, "primary", order=3, shading="flat", parallax=0.2),
+        ],
+    )
+
+
+def astronaut_boots(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    boot = round_rect(-0.14 * lw, 0.56 * lh, 1.28 * lw, 0.46 * lh, 0.24 * lw)
+    sole = round_rect(-0.16 * lw, 0.86 * lh, 1.32 * lw, 0.16 * lh, 0.08 * lh)
+    cuff = round_rect(-0.10 * lw, 0.54 * lh, 1.20 * lw, 0.12 * lh, 0.06 * lh)
+    return _part(
+        "shoes",
+        [
+            layer("LEG_L", "FOOTWEAR", boot, "tint", order=0, shading="block", depth=4, stroke=("outline", 1.4), mirror=True),
+            layer("LEG_L", "FOOTWEAR", sole, "secondary", order=1, shading="flat", mirror=True),
+            layer("LEG_L", "FOOTWEAR", cuff, "primary", order=2, shading="flat", mirror=True),
+        ],
+    )
+
+
 EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "cat_ears": cat_ears,
     "cat_muzzle": cat_muzzle,
@@ -1721,4 +1819,8 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "sirenhead_cable": sirenhead_cable,
     "sirenhead_legs": sirenhead_legs,
     "sirenhead_claws": sirenhead_claws,
+    "astronaut_helmet": astronaut_helmet,
+    "astronaut_panel": astronaut_panel,
+    "astronaut_jetpack": astronaut_jetpack,
+    "astronaut_boots": astronaut_boots,
 }

@@ -37,12 +37,13 @@ service cloud.firestore {
 
     function validEquipped(m) {
       return m is map
-        && m.size() <= 9
+        && m.size() <= 10
         && m.keys().hasOnly([
-          'hat', 'shoulders_back', 'arms_gloves', 'armor_shirt', 'pants',
+          'hat', 'face', 'shoulders_back', 'arms_gloves', 'armor_shirt', 'pants',
           'shoes', 'hand_right', 'hand_left', 'tail'
         ])
         && (!('hat' in m) || validItemId(m.hat))
+        && (!('face' in m) || validItemId(m.face))
         && (!('shoulders_back' in m) || validItemId(m.shoulders_back))
         && (!('arms_gloves' in m) || validItemId(m.arms_gloves))
         && (!('armor_shirt' in m) || validItemId(m.armor_shirt))

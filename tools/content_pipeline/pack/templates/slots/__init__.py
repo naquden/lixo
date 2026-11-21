@@ -7,6 +7,7 @@ from tools.content_pipeline.pack.templates.common import StyleTemplate
 from tools.content_pipeline.pack.templates.slots import (
     arms_gloves,
     armor_shirt,
+    face,
     hand_left,
     hand_right,
     hat,
@@ -18,6 +19,7 @@ from tools.content_pipeline.pack.templates.slots import (
 
 SLOT_TEMPLATES: Dict[str, List[StyleTemplate]] = {
     "hat": hat.STYLES,
+    "face": face.STYLES,
     "shoulders_back": shoulders_back.STYLES,
     "arms_gloves": arms_gloves.STYLES,
     "armor_shirt": armor_shirt.STYLES,
