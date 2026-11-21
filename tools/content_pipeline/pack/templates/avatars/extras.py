@@ -1493,6 +1493,165 @@ def dragon_tail(sizes: Sizes) -> dict:
     )
 
 
+# --- sirenhead ----------------------------------------------------------------------------------
+
+def sirenhead_sirens(sizes: Sizes) -> dict:
+    w, h = sizes["HEAD"]
+    # Central pole neck rising above the head box
+    pole = round_rect(0.43 * w, -0.35 * h, 0.14 * w, 1.38 * h, 0.06 * w)
+    # Two outward-pointing megaphone horns angled ~20 deg upward
+    left_horn = poly([
+        (0.44 * w, 0.06 * h),
+        (-0.52 * w, -0.30 * h),
+        (-0.44 * w, 0.44 * h),
+        (0.44 * w, 0.36 * h),
+    ])
+    right_horn = poly([
+        (0.56 * w, 0.22 * h),
+        (1.50 * w, -0.10 * h),
+        (1.44 * w, 0.64 * h),
+        (0.56 * w, 0.54 * h),
+    ])
+    # Open mouth ellipses at the outer ends of both horns
+    left_mouth = ellipse(-0.48 * w, 0.07 * h, 0.14 * w, 0.36 * h)
+    right_mouth = ellipse(1.47 * w, 0.27 * h, 0.14 * w, 0.36 * h)
+    # Rounded cartoon ivory teeth around each mouth rim (6 per horn)
+    teeth = join(
+        # Left horn teeth
+        ellipse(-0.54 * w, -0.14 * h, 0.045 * w, 0.065 * h),
+        ellipse(-0.42 * w, -0.16 * h, 0.045 * w, 0.065 * h),
+        ellipse(-0.57 * w, 0.07 * h, 0.045 * w, 0.065 * h),
+        ellipse(-0.39 * w, 0.07 * h, 0.045 * w, 0.065 * h),
+        ellipse(-0.54 * w, 0.27 * h, 0.045 * w, 0.065 * h),
+        ellipse(-0.42 * w, 0.28 * h, 0.045 * w, 0.065 * h),
+        # Right horn teeth
+        ellipse(1.41 * w, 0.05 * h, 0.045 * w, 0.065 * h),
+        ellipse(1.53 * w, 0.06 * h, 0.045 * w, 0.065 * h),
+        ellipse(1.38 * w, 0.27 * h, 0.045 * w, 0.065 * h),
+        ellipse(1.56 * w, 0.27 * h, 0.045 * w, 0.065 * h),
+        ellipse(1.41 * w, 0.48 * h, 0.045 * w, 0.065 * h),
+        ellipse(1.53 * w, 0.47 * h, 0.045 * w, 0.065 * h),
+    )
+    # Subtle warm siren-light glow inside each horn
+    glow = join(
+        ellipse(-0.48 * w, 0.07 * h, 0.05 * w, 0.12 * h),
+        ellipse(1.47 * w, 0.27 * h, 0.05 * w, 0.12 * h),
+    )
+    return _part(
+        "head",
+        [
+            layer("HEAD", "HEAD", pole, "tint", shade=-0.08, order=1, shading="block", depth=3, stroke=("outline", 1.6)),
+            layer("HEAD", "HEAD", join(left_horn, right_horn), "tint", order=2, shading="block", depth=3, stroke=("outline", 1.6)),
+            layer("HEAD", "FACE", join(left_mouth, right_mouth), "secondary", order=1, shading="flat", stroke=("outline", 1.6)),
+            layer("HEAD", "FACE", teeth, "primary", order=2, shading="flat"),
+            layer("HEAD", "FACE", glow, "accent", order=3, shading="flat"),
+        ],
+    )
+
+
+def sirenhead_ribs(sizes: Sizes) -> dict:
+    tw, th = sizes["TORSO"]
+    # 4 curved rib arcs per side in the upper 55% of the torso
+    ribs_l = join(
+        round_rect(0.06 * tw, 0.10 * th, 0.38 * tw, 0.075 * th, 0.035 * th),
+        round_rect(0.08 * tw, 0.21 * th, 0.36 * tw, 0.075 * th, 0.035 * th),
+        round_rect(0.11 * tw, 0.32 * th, 0.33 * tw, 0.070 * th, 0.035 * th),
+        round_rect(0.15 * tw, 0.43 * th, 0.29 * tw, 0.065 * th, 0.030 * th),
+    )
+    ribs_r = join(
+        round_rect(0.56 * tw, 0.10 * th, 0.38 * tw, 0.075 * th, 0.035 * th),
+        round_rect(0.56 * tw, 0.21 * th, 0.36 * tw, 0.075 * th, 0.035 * th),
+        round_rect(0.56 * tw, 0.32 * th, 0.33 * tw, 0.070 * th, 0.035 * th),
+        round_rect(0.56 * tw, 0.43 * th, 0.29 * tw, 0.065 * th, 0.030 * th),
+    )
+    # Narrow waist pinch spine segments
+    spine = join(
+        round_rect(0.36 * tw, 0.51 * th, 0.28 * tw, 0.08 * th, 0.04 * th),
+        round_rect(0.38 * tw, 0.61 * th, 0.24 * tw, 0.08 * th, 0.04 * th),
+    )
+    # Bow-tie shaped pelvis at the bottom
+    pelvis = poly([
+        (0.10 * tw, 0.72 * th),
+        (0.42 * tw, 0.78 * th),
+        (0.58 * tw, 0.78 * th),
+        (0.90 * tw, 0.72 * th),
+        (0.94 * tw, 0.94 * th),
+        (0.56 * tw, 0.98 * th),
+        (0.44 * tw, 0.98 * th),
+        (0.06 * tw, 0.94 * th),
+    ])
+    return _part(
+        "ribs",
+        [
+            layer("TORSO", "TORSO", join(ribs_l, ribs_r), "tint", shade=-0.15, order=2, shading="flat", stroke=("outline", 1.3)),
+            layer("TORSO", "TORSO", spine, "tint", shade=-0.20, order=3, shading="flat", stroke=("outline", 1.2)),
+            layer("TORSO", "TORSO", pelvis, "tint", shade=-0.10, order=4, shading="flat", stroke=("outline", 1.3)),
+        ],
+    )
+
+
+def sirenhead_cable(sizes: Sizes) -> dict:
+    tw, th = sizes["TORSO"]
+    hw, hh = sizes["HEAD"]
+    # Cable loop hanging from the pole down onto the chest
+    chest_loop = f"M {0.26 * tw:.2f} {0.0:.2f} Q {0.50 * tw:.2f} {0.24 * th:.2f} {0.74 * tw:.2f} {0.0:.2f}"
+    # Tangled, dangling cable end hanging from the left horn
+    horn_cable = (
+        f"M {-0.46 * hw:.2f} {0.14 * hh:.2f} "
+        f"C {-0.76 * hw:.2f} {0.08 * hh:.2f} {-0.84 * hw:.2f} {0.42 * hh:.2f} {-0.64 * hw:.2f} {0.48 * hh:.2f} "
+        f"C {-0.48 * hw:.2f} {0.52 * hh:.2f} {-0.72 * hw:.2f} {0.26 * hh:.2f} {-0.92 * hw:.2f} {0.20 * hh:.2f}"
+    )
+    return _part(
+        "cable",
+        [
+            line_layer("TORSO", "TORSO_OVER", chest_loop, "secondary", width=2.4, order=1),
+            layer("HEAD", "HEAD_OVER", horn_cable, "tint", shade=-0.20, order=2, shading="flat", stroke=("secondary", 2.4)),
+        ],
+    )
+
+
+def sirenhead_legs(sizes: Sizes) -> dict:
+    lw, lh = sizes["LEG_L"]
+    return _part(
+        "pants",
+        [
+            layer(
+                "LEG_L", "LEGS",
+                round_rect(0.14 * lw, 0, 0.72 * lw, 0.86 * lh, 0.24 * lw),
+                "tint", shade=-0.06, order=1, shading="block", depth=3, mirror=True,
+            ),
+            layer(
+                "LEG_L", "LEGS",
+                ellipse(0.50 * lw, 0.50 * lh, 0.44 * lw, 0.055 * lh),
+                "tint", shade=-0.14, order=2, shading="flat", mirror=True,
+            ),
+            layer(
+                "LEG_L", "FOOTWEAR",
+                round_rect(-0.14 * lw, 0.77 * lh, 1.28 * lw, 0.24 * lh, 0.18 * lw),
+                "tint", shade=-0.10, order=2, shading="block", depth=3, mirror=True,
+            ),
+        ],
+    )
+
+
+def sirenhead_claws(sizes: Sizes) -> dict:
+    hw, hh = sizes["HAND_L"]
+    palm = round_rect(0.12 * hw, 0.12 * hh, 0.76 * hw, 0.42 * hh, 0.24 * hw)
+    fingers = join(
+        round_rect(0.06 * hw, 0.44 * hh, 0.18 * hw, 0.64 * hh, 0.09 * hw),
+        round_rect(0.28 * hw, 0.46 * hh, 0.18 * hw, 0.68 * hh, 0.09 * hw),
+        round_rect(0.52 * hw, 0.46 * hh, 0.18 * hw, 0.68 * hh, 0.09 * hw),
+        round_rect(0.74 * hw, 0.44 * hh, 0.18 * hw, 0.62 * hh, 0.09 * hw),
+    )
+    return _part(
+        "hands",
+        [
+            layer("HAND_L", "HAND", palm, "tint", order=0, shading="block", depth=3, mirror=True),
+            layer("HAND_L", "HAND", fingers, "tint", shade=-0.10, order=1, shading="flat", mirror=True),
+        ],
+    )
+
+
 EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "cat_ears": cat_ears,
     "cat_muzzle": cat_muzzle,
@@ -1557,4 +1716,9 @@ EXTRAS: Dict[str, Callable[[Sizes], dict]] = {
     "dragon_belly": dragon_belly,
     "dragon_legs": dragon_legs,
     "dragon_tail": dragon_tail,
+    "sirenhead_sirens": sirenhead_sirens,
+    "sirenhead_ribs": sirenhead_ribs,
+    "sirenhead_cable": sirenhead_cable,
+    "sirenhead_legs": sirenhead_legs,
+    "sirenhead_claws": sirenhead_claws,
 }

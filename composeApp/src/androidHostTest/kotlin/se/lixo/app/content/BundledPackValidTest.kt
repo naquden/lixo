@@ -42,7 +42,7 @@ class BundledPackValidTest {
         }
 
         val pack = accepted.pack
-        assertEquals(13, pack.avatars.size)
+        assertEquals(14, pack.avatars.size)
         assertTrue(pack.items.size >= 580, "expected >= 580 items, got ${pack.items.size}")
 
         assertEquals("item_hat_starter_explorer", pack.dropRules.tutorialRewardItemId)
@@ -94,7 +94,8 @@ class BundledPackValidTest {
             "avatar_witch" to 135,
             "avatar_unicorn" to 165,
             "avatar_alien" to 205,
-            "avatar_dragon" to 245
+            "avatar_dragon" to 245,
+            "avatar_sirenhead" to 290
         )
         val avatarsById = pack.avatars.associateBy { it.id }
         assertEquals(expectedUnlocks.keys, avatarsById.keys)
