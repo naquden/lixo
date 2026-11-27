@@ -4,7 +4,24 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Pending
 
+_None._
+
 ## Done
+
+- [x] 075 — Rewrite all 40 Swedish campaign stories as one continuous Earth-science expedition starring Lixo the cat, Billy the dog, and Koko the monkey (jungle → submarine & deep ocean → mysterious volcanic island → Earth's core & rotation) (feature) → [plan](doc/plans/075-lixo-and-billy-earth-expedition-stories.md)  
+  _Verified 2026-11-27 on emulator-5554 (Pixel_10): `ReadingLastWordFallbackTest` 4/4 (`levelOne_rendersLixoAndBillyJungleExpeditionStory`, screenshot `075_level_1_lixo_billy_jungle.png`), `HeardWordPopupTest` 4/4, `SttToleranceReadingTest` 3/3, `ManualReadingDelayTest` 1/1; host `LixoEnginesTest#seededSwedishStories_matchBundledJsonAndFollowLixoBillyKokoExpedition`, `SttToleranceTest#alias_matchesBillyAndKoko` & full `:composeApp:testAndroidHostTest` 508/508 + `upload_content.py --validate-only` (Lexicon v5: 2230 entries cover all 1263 story words, 0 missing) & `test_pipelines.py` 52/52 green._
+
+- [x] 074 — Add more `FACE` (`"Ansikte"`) items across all rarities (24 template colorway/rarity variants + 24 custom-shape face items: glasses, visors, masks, cheeks/paint, beards, bubblegum, fangs, dragon fire, etc.) (feature) → [plan](doc/plans/074-more-face-items.md)  
+  _Verified 2026-11-27 on emulator-5554 (Pixel_10): `BundledCatalogRenderTest` 5/5 (737 item previews incl. all 60 `FACE` items + all 28 custom `FACE` items across 15 avatars), `WardrobeScreenContentTest` 11/11 (`expandedFaceCatalog_equipsAcrossRaritiesAlongsideHat`, screenshot `074_wardrobe_expanded_face_and_hat.png`); host `BundledPackValidTest` & `:composeApp:testAndroidHostTest` 508/508 + `validate_pack.py` (pack v6, 0 errors, add-only vs v5) & `test_pipelines.py` 52/52 green._
+
+- [x] 073 — AI reading: subtle transparent countdown bubble from start (counting down expected story reading time) that transforms into `"Jag har läst klart"` at `0s`, or shows `"Jag har läst klart"` immediately when the story is finished or only the last paragraph/word was missed (feature) → [plan](doc/plans/073-ai-reading-countdown-fallback.md)  
+  _Verified 2026-11-27 on emulator-5554 (Pixel_10): `ReadingLastWordFallbackTest` 4/4 (`countdownBubbleVisibleAtStart_andTransformsToFinishButtonAtZero`, `finishButtonAppearsImmediatelyWhenOnlyLastWordOrParagraphMissed`, `fallbackWithYellowWords_goesToYellowFlow_andHidesBubble`; screenshots `073_ai_countdown_bubble_start.png`, `073_ai_countdown_transformed_button.png`, `073_fallback_immediate_on_last_word.png`), `ManualReadingDelayTest` 1/1, `HeardWordPopupTest` 4/4; host `LixoEnginesTest` countdown/near-end cases & `:composeApp:testAndroidHostTest` 508/508 + `:composeApp:compileKotlinIosSimulatorArm64` green._
+
+- [x] 072 — Include all user profile data during export and import (friends, `friendCardId`/tombstones, struggled words, math challenges/errors, and daily activity logs under parent screen, plus Room persistence for logs) (feature) → [plan](doc/plans/072-profile-export-import-all-data.md)  
+  _Verified 2026-11-27 on emulator-5554 (Pixel_10): `se.lixo.app.verify.ProfileBackupTest` 5/5 (exports/restores friends, `friendCardId`, daily activity, struggled words, math errors across cold reopen), `DatabaseMigrationTest` 4/4 (`v8 -> v9` adds `geographyTasksCompleted` preserving logs); host `ProfileBackupTest`, `ProfileImportTest`, `ProfileStoreTest` & `:composeApp:testAndroidHostTest` 508/508 + `:composeApp:compileKotlinIosSimulatorArm64` green._
+
+- [x] 071 — Add 2-tier Legendary achievements for completing each map's final `"?"` bonus level with 3 stars (1st clear → Legendary, +3 more clears [4 total] → another Legendary) (feature) → [plan](doc/plans/071-map-final-bonus-legendary-achievements.md)  
+  _Verified 2026-11-27 on emulator-5554 (Pixel_10): `AchievementLadderTest` 6/6 (incl. `finalMapBonus_showsFourCardsAndCelebratesLegendaryThenNextTier`, 14 challenge cards), `AchievementTrackingTest` green; host `:composeApp:testAndroidHostTest` 498/498 (incl. `BundledPackValidTest` + new `AchievementEngineTest` cases for all 4 map final `?` chains and Legendary rewards at 1 & 4 clears)._
 
 - [x] 070 — Include Firebase user ID (`firebaseUid` / `cloudUid`) when exporting and importing a user profile (feature) → [plan](doc/plans/070-profile-backup-firebase-uid.md)  
   _Verified 2026-11-21 on emulator-5554: `se.lixo.app.verify.ProfileBackupTest` 5/5 (`exportProfile_writesValidBackup` asserts `decoded.firebaseUid`, `importBackup_asNewProfile_onFreshRepository` verifies restore to `cloudUid` and Room persistence across repo reopen); host `ProfileBackupTest` 8/8, `ProfileImportTest` 10/10 & full `:composeApp:testAndroidHostTest` + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit cd132a8._
