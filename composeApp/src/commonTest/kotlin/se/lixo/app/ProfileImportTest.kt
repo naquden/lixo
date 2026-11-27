@@ -6,6 +6,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import se.lixo.app.data.local.BackupAppearance
+import se.lixo.app.data.local.BackupFriend
+import se.lixo.app.data.local.FriendRemovalTombstone
 import se.lixo.app.data.local.ImportMode
 import se.lixo.app.data.remote.CloudSyncGateway
 import se.lixo.app.data.remote.FirebaseSyncService
@@ -15,8 +18,11 @@ import se.lixo.app.data.repository.LixoRepository
 import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.SampleContentPack
 import se.lixo.app.domain.model.ChildProfile
+import se.lixo.app.domain.model.DailyActivityRecord
+import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
+import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.social.Nickname
 
 class ProfileImportTest {
@@ -295,5 +301,212 @@ class ProfileImportTest {
         assertEquals("uid_device_a", repo.ensureCloudIdentity().getOrThrow())
         assertEquals(2, ensureCalls)
         assertEquals("uid_device_a", repo.cloudUid.value)
+    }
+
+    @Test
+    fun exportAndImportAsNew_restoresFriendsLogsActivityAndCardId() = runTest {
+        val sourceStore = FakeProfileStore().apply { cloudUid = "uid_same_device" }
+        val ellaSeed = ChildProfile(
+            id = "profile_ella_full",
+            displayName = "Ella",
+            nickname = Nickname(adj = 2, animal = 5, num = 17),
+            friendCardId = "card_ella_full",
+            totalStars = 21,
+            tutorialCompleted = true,
+            createdAtEpochMillis = 1_000L,
+            updatedAtEpochMillis = 2_000L
+        )
+        sourceStore.seed(ellaSeed)
+        sourceStore.activeId = ellaSeed.id
+        sourceStore.saveFriend(
+            ellaSeed.id,
+            FriendProfile(
+                userId = "friend_olle",
+                cardId = "card_olle",
+                nick = Nickname(1, 2, 3),
+                appearance = AvatarAppearance(avatarId = "avatar_dog"),
+                label = "Olle",
+                addedAtEpochMillis = 3_000L,
+                revealedAtEpochMillis = 3_500L
+            )
+        )
+        sourceStore.saveFriendRemovalTombstone(
+            FriendRemovalTombstone(
+                profileId = ellaSeed.id,
+                friendUid = "friend_removed",
+                myCardId = "card_ella_full",
+                friendCardId = "card_removed",
+                createdAtEpochMillis = 4_000L
+            )
+        )
+
+        val source = newRepo(sourceStore, "uid_same_device")
+        source.profilesLoaded.first { it }
+        val activity = DailyActivityRecord(
+            profileId = ellaSeed.id,
+            calendarDateIso = "2026-11-27",
+            readingSecondsCompleted = 300,
+            readingTasksCompleted = 2,
+            mathProblemsCompleted = 16,
+            mathTasksCompleted = 2,
+            englishTasksCompleted = 1,
+            geographyTasksCompleted = 4,
+            wordsReadCount = 150
+        )
+        source.saveDailyActivity(activity)
+        source.logStruggledWord(ellaSeed.id, "Djungel", "level_1")
+        source.logMathError(ellaSeed.id, MathProblemType.SUBTRACTION, "Vad blir 14 - 8?", wrongAttempts = 2, hintsUsed = 1)
+        source.awaitPendingProfileWrites()
+
+        val backup = source.buildProfileBackup(ellaSeed.id)!!
+        assertEquals("card_ella_full", backup.profile.friendCardId)
+        assertEquals(1, backup.friends?.size)
+        assertEquals(1, backup.friendRemovalTombstones?.size)
+        assertEquals(1, backup.dailyActivity?.size)
+        assertEquals(1, backup.struggledWords?.size)
+        assertEquals(1, backup.mathErrors?.size)
+
+        val destStore = FakeProfileStore()
+        val dest = newRepo(destStore, "uid_same_device")
+        dest.profilesLoaded.first { it }
+        val restored = dest.importProfileBackup(backup, ImportMode.AS_NEW).getOrThrow()
+        dest.awaitPendingProfileWrites()
+
+        assertEquals("card_ella_full", restored.friendCardId)
+        assertEquals(Nickname(2, 5, 17), restored.nickname)
+
+        val reloaded = newRepo(destStore, "uid_same_device")
+        reloaded.profilesLoaded.first { it }
+        val ellaReloaded = reloaded.profiles.value.single { it.id == ellaSeed.id }
+        assertEquals("card_ella_full", ellaReloaded.friendCardId)
+        assertEquals(Nickname(2, 5, 17), ellaReloaded.nickname)
+
+        val friend = reloaded.friendsByProfile.value[ellaSeed.id]!!.single()
+        assertEquals("friend_olle", friend.userId)
+        assertEquals("Olle", friend.label)
+        assertEquals(3_500L, friend.revealedAtEpochMillis)
+
+        assertEquals(1, destStore.tombstones.size)
+        assertEquals("friend_removed", destStore.tombstones.values.single().friendUid)
+
+        val restoredActivity = reloaded.dailyActivityByProfile.value[ellaSeed.id]!!.getValue("2026-11-27")
+        assertEquals(activity, restoredActivity)
+        assertEquals(4, restoredActivity.geographyTasksCompleted)
+
+        val restoredWord = reloaded.struggledWordsByProfile.value[ellaSeed.id]!!.single()
+        assertEquals("djungel", restoredWord.wordNormalized)
+
+        val restoredMath = reloaded.mathErrorsByProfile.value[ellaSeed.id]!!.single()
+        assertEquals(MathProblemType.SUBTRACTION, restoredMath.problemType)
+        assertEquals("Vad blir 14 - 8?", restoredMath.problemPrompt)
+    }
+
+    @Test
+    fun importReplace_replacesFriendsAndLogsFromBackup() = runTest {
+        val store = FakeProfileStore().apply { cloudUid = "uid_replace" }
+        val ella = ChildProfile(
+            id = "profile_ella",
+            displayName = "Ella",
+            friendCardId = "card_backup",
+            nickname = Nickname(1, 2, 3),
+            createdAtEpochMillis = 1_000L,
+            updatedAtEpochMillis = 1_000L
+        )
+        store.seed(ella)
+        store.activeId = ella.id
+        store.saveFriend(ella.id, FriendProfile("friend_1", "card_1", Nickname(1, 1, 1), AvatarAppearance(), label = "Kalle"))
+
+        val repo = newRepo(store, "uid_replace")
+        repo.profilesLoaded.first { it }
+        repo.saveDailyActivity(DailyActivityRecord(ella.id, "2026-11-26", readingSecondsCompleted = 120))
+        repo.logStruggledWord(ella.id, "korallrev", "level_39")
+        repo.logMathError(ella.id, MathProblemType.ADDITION, "Vad blir 5 + 7?", wrongAttempts = 1, hintsUsed = 0)
+        repo.awaitPendingProfileWrites()
+
+        val backup = repo.buildProfileBackup(ella.id)!!
+
+        // Mutate local friends and logs after backup.
+        store.saveFriend(ella.id, FriendProfile("friend_extra", "card_extra", Nickname(9, 9, 9), AvatarAppearance()))
+        repo.saveDailyActivity(DailyActivityRecord(ella.id, "2026-11-27", readingSecondsCompleted = 60))
+        repo.logStruggledWord(ella.id, "vulkan", "level_53")
+        repo.logMathError(ella.id, MathProblemType.DIVISION, "Vad blir 12 / 3?", wrongAttempts = 2, hintsUsed = 2)
+        repo.awaitPendingProfileWrites()
+
+        repo.importProfileBackup(backup, ImportMode.REPLACE_EXISTING).getOrThrow()
+        repo.awaitPendingProfileWrites()
+
+        assertEquals(listOf("friend_1"), repo.friendsByProfile.value[ella.id]?.map { it.userId })
+        assertEquals(setOf("2026-11-26"), repo.dailyActivityByProfile.value[ella.id]?.keys)
+        assertEquals(listOf("korallrev"), repo.struggledWordsByProfile.value[ella.id]?.map { it.wordNormalized })
+        assertEquals(listOf("Vad blir 5 + 7?"), repo.mathErrorsByProfile.value[ella.id]?.map { it.problemPrompt })
+    }
+
+    @Test
+    fun importReplace_legacyBackupWithNullFriends_keepsLocalFriendsAndCardId() = runTest {
+        val store = FakeProfileStore()
+        val ella = ChildProfile(
+            id = "profile_ella",
+            displayName = "Ella",
+            friendCardId = "card_local_kept",
+            nickname = Nickname(3, 3, 3),
+            createdAtEpochMillis = 1_000L,
+            updatedAtEpochMillis = 1_000L
+        )
+        store.seed(ella)
+        store.activeId = ella.id
+        store.saveFriend(ella.id, FriendProfile("friend_local", "card_friend", Nickname(4, 4, 4), AvatarAppearance(), label = "Maja"))
+
+        val repo = newRepo(store)
+        repo.profilesLoaded.first { it }
+        val fullBackup = repo.buildProfileBackup(ella.id)!!
+        val legacyBackup = fullBackup.copy(
+            profile = fullBackup.profile.copy(friendCardId = null, nickname = Nickname(9, 9, 9)),
+            friends = null,
+            friendRemovalTombstones = null,
+            dailyActivity = null,
+            struggledWords = null,
+            mathErrors = null
+        )
+
+        val restored = repo.importProfileBackup(legacyBackup, ImportMode.REPLACE_EXISTING).getOrThrow()
+        repo.awaitPendingProfileWrites()
+
+        assertEquals("card_local_kept", restored.friendCardId)
+        assertEquals(Nickname(3, 3, 3), restored.nickname)
+        assertEquals(listOf("friend_local"), repo.friendsByProfile.value[ella.id]?.map { it.userId })
+    }
+
+    @Test
+    fun import_friendWithUnknownAvatar_fallsBackToDefaultWithoutFilteringItems() = runTest {
+        val store = FakeProfileStore()
+        val repo = newRepo(store)
+        repo.profilesLoaded.first { it }
+        val ella = repo.createProfile("Ella", 8)
+        repo.awaitPendingProfileWrites()
+
+        val baseBackup = repo.buildProfileBackup(ella.id)!!
+        val backupWithFriend = baseBackup.copy(
+            friends = listOf(
+                BackupFriend(
+                    userId = "friend_unowned_gear",
+                    cardId = "card_unowned_gear",
+                    nick = Nickname(1, 2, 3),
+                    appearance = BackupAppearance(
+                        avatarId = "avatar_future_unknown",
+                        equipped = mapOf(
+                            "HAT" to "item_hat_test_cone", // NOT unlocked locally
+                            "UNKNOWN_FUTURE_SLOT" to "item_future"
+                        )
+                    )
+                )
+            )
+        )
+
+        repo.importProfileBackup(backupWithFriend, ImportMode.REPLACE_EXISTING).getOrThrow()
+        repo.awaitPendingProfileWrites()
+
+        val restoredFriend = repo.friendsByProfile.value[ella.id]!!.single()
+        assertEquals(repo.content.active.value.defaultAvatar.id, restoredFriend.appearance.avatarId)
+        assertEquals(mapOf(EquipmentSlot.HAT to "item_hat_test_cone"), restoredFriend.appearance.equipped)
     }
 }

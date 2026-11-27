@@ -297,4 +297,61 @@ class DatabaseMigrationTest {
         assertEquals("cloud_uid_010", store.loadCloudUid())
         assertTrue(store.loadActiveProfileId() == "profile_010")
     }
+
+    @Test
+    fun migrateFromV8_addsGeographyTasksCompletedAndPreservesLogs() = runBlocking {
+        val dbName = "lixo_mig_v8_to_v9_test.db"
+        val path = prepareDbPath(dbName)
+
+        // First open a v9 DB to get all current tables cleanly, then downgrade daily_activity_log & user_version to v8.
+        val conn = BundledSQLiteDriver().open(path)
+        try {
+            conn.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
+            conn.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '32edd69fd6fe5edde25f943d3984844b')")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `courses` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `subjectId` TEXT NOT NULL, `minGrade` INTEGER NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `levels` (`id` TEXT NOT NULL, `courseId` TEXT NOT NULL, `order` INTEGER NOT NULL, `title` TEXT NOT NULL, `biomeNameSv` TEXT NOT NULL, `subjectId` TEXT NOT NULL, `difficulty` INTEGER NOT NULL, `timeRequirementSeconds` INTEGER NOT NULL, `referenceWpm` INTEGER NOT NULL, `taskId` TEXT NOT NULL, PRIMARY KEY(`id`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `tasks` (`id` TEXT NOT NULL, `levelId` TEXT NOT NULL, `type` TEXT NOT NULL, `subjectId` TEXT NOT NULL, `textContent` TEXT, `mathProblemsJson` TEXT NOT NULL, `englishItemsJson` TEXT NOT NULL, `rewardItemId` TEXT, PRIMARY KEY(`id`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `unlocked_inventory` (`itemId` TEXT NOT NULL, `unlockedAtEpochMillis` INTEGER NOT NULL, `unlockedBySource` TEXT NOT NULL, PRIMARY KEY(`itemId`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `level_progress` (`profileId` TEXT NOT NULL, `levelId` TEXT NOT NULL, `levelOrder` INTEGER NOT NULL, `starsEarned` INTEGER NOT NULL, `completedInAiMode` INTEGER NOT NULL, `bestTimeSeconds` INTEGER NOT NULL, `bestWpm` INTEGER NOT NULL, `completedTimedChallenge` INTEGER NOT NULL, `timesCompleted` INTEGER NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `levelId`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `daily_activity_log` (`profileId` TEXT NOT NULL, `calendarDateIso` TEXT NOT NULL, `readingSecondsCompleted` INTEGER NOT NULL, `readingTasksCompleted` INTEGER NOT NULL, `mathProblemsCompleted` INTEGER NOT NULL, `mathTasksCompleted` INTEGER NOT NULL, `englishTasksCompleted` INTEGER NOT NULL, `wordsReadCount` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `calendarDateIso`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `struggled_words_log` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `wordNormalized` TEXT NOT NULL, `syllables` TEXT NOT NULL, `levelId` TEXT NOT NULL, `encounterCount` INTEGER NOT NULL, `lastEncounteredEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `math_error_log` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `problemTypeId` TEXT NOT NULL, `problemPrompt` TEXT NOT NULL, `wrongAttemptsCount` INTEGER NOT NULL, `hintsUsedCount` INTEGER NOT NULL, `timestampEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `dictionary_entries` (`wordNormalized` TEXT NOT NULL, `displayWord` TEXT NOT NULL, `syllables` TEXT NOT NULL, `explanationSv` TEXT NOT NULL, `exampleSentenceSv` TEXT NOT NULL, `languageIso` TEXT NOT NULL, PRIMARY KEY(`wordNormalized`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `lexicon_meta` (`singletonId` INTEGER NOT NULL, `version` INTEGER NOT NULL, `entryCount` INTEGER NOT NULL, PRIMARY KEY(`singletonId`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `content_pack_meta` (`id` INTEGER NOT NULL, `schema` INTEGER NOT NULL, `version` INTEGER NOT NULL, `sha256` TEXT NOT NULL, `chunkCount` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `content_pack_chunks` (`version` INTEGER NOT NULL, `idx` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`version`, `idx`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `friends` (`profileId` TEXT NOT NULL, `friendUid` TEXT NOT NULL, `friendCardId` TEXT NOT NULL, `nickJson` TEXT NOT NULL, `appearanceJson` TEXT NOT NULL, `label` TEXT, `addedAtEpochMillis` INTEGER NOT NULL, `revealedAtEpochMillis` INTEGER DEFAULT NULL, PRIMARY KEY(`profileId`, `friendUid`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `friend_removal_tombstones` (`profileId` TEXT NOT NULL, `friendUid` TEXT NOT NULL, `myCardId` TEXT NOT NULL, `friendCardId` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `friendUid`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `app_settings` (`singletonId` INTEGER NOT NULL, `activeProfileId` TEXT, `isLocalOnlyMode` INTEGER NOT NULL, `optionalAccountEmail` TEXT, `cloudUid` TEXT, `appLaunchCount` INTEGER NOT NULL, `crashlyticsConsentPromptShown` INTEGER NOT NULL, `crashlyticsConsentGranted` INTEGER NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`singletonId`))")
+            conn.execSQL("CREATE TABLE IF NOT EXISTS `profiles` (`id` TEXT NOT NULL, `displayName` TEXT NOT NULL, `nicknameJson` TEXT DEFAULT NULL, `friendCardId` TEXT DEFAULT NULL, `ageYears` INTEGER NOT NULL, `tutorialCompleted` INTEGER NOT NULL, `tutorialSkippableByParent` INTEGER NOT NULL, `appearanceJson` TEXT NOT NULL, `unlockedAvatarIdsCsv` TEXT NOT NULL, `currentLevelOrder` INTEGER NOT NULL, `totalStars` INTEGER NOT NULL, `currentStreakDays` INTEGER NOT NULL, `bestStreakDays` INTEGER NOT NULL, `lastStreakDateIso` TEXT, `dailyReadingGoalMinutes` INTEGER NOT NULL, `dailyMathGoalProblems` INTEGER NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, `chestProgressHalfPoints` INTEGER NOT NULL, `achievementProgressJson` TEXT NOT NULL DEFAULT '{}', `achievementCountedLevelIdsJson` TEXT NOT NULL DEFAULT '{}', `unlockedAchievementIdsJson` TEXT NOT NULL DEFAULT '[]', `pendingAchievementRewardIdsJson` TEXT NOT NULL DEFAULT '[]', `chestsSinceRarePlus` INTEGER NOT NULL DEFAULT 0, `chestsSinceEpicPlus` INTEGER NOT NULL DEFAULT 0, `chestsSinceLegendary` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
+
+            conn.execSQL(
+                "INSERT INTO `daily_activity_log` VALUES ('profile_v8', '2026-11-20', 360, 2, 12, 1, 1, 90)"
+            )
+            conn.execSQL(
+                "INSERT INTO `struggled_words_log` VALUES ('sw_profile_v8_ekvatorn', 'profile_v8', 'ekvatorn', 'ek-va-torn', 'level_9', 2, 1900)"
+            )
+            conn.execSQL(
+                "INSERT INTO `math_error_log` VALUES ('me_profile_v8_1', 'profile_v8', 'addition', 'Vad blir 9 + 6?', 1, 1, 1950)"
+            )
+            conn.execSQL("PRAGMA user_version = 8")
+        } finally {
+            conn.close()
+        }
+
+        val store = createAndroidProfileStore(ctx, dbName)
+        val activities = store.loadDailyActivity()
+        assertEquals(1, activities.size)
+        val act = activities.single()
+        assertEquals("profile_v8", act.profileId)
+        assertEquals("2026-11-20", act.calendarDateIso)
+        assertEquals(360, act.readingSecondsCompleted)
+        assertEquals(0, act.geographyTasksCompleted)
+        assertEquals(90, act.wordsReadCount)
+
+        assertEquals(1, store.loadStruggledWords().size)
+        assertEquals("ekvatorn", store.loadStruggledWords().single().wordNormalized)
+        assertEquals(1, store.loadMathErrors().size)
+        assertEquals("Vad blir 9 + 6?", store.loadMathErrors().single().problemPrompt)
+    }
 }

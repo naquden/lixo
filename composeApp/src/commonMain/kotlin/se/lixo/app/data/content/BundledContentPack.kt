@@ -27,8 +27,8 @@ object BundledContentPack {
     /** The bundled pack's raw JSON text. */
     suspend fun readJson(): String = Res.readBytes(RESOURCE_PATH).decodeToString()
 
-    /** Every achievement id the app build knows about, for [ContentPackValidator.validate]. */
-    fun appAchievementIds(): Set<String> = LixoRepository.seedAchievementIds()
+    /** Every fixed-reward achievement id the app build knows about, for [ContentPackValidator.validate]. */
+    fun appAchievementIds(): Set<String> = LixoRepository.fixedRewardAchievementIds()
 
     /** Validates [json] (no `previous` pack, so a same/older `version` is allowed). */
     fun validate(json: String, ids: Set<String> = appAchievementIds()): ValidationResult =

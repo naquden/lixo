@@ -42,6 +42,10 @@ val MIGRATION_7_8: Migration = object : Migration(7, 8) {
     override fun migrate(connection: SQLiteConnection) = migrateToV8(connection)
 }
 
+val MIGRATION_8_9: Migration = object : Migration(8, 9) {
+    override fun migrate(connection: SQLiteConnection) = migrateV8ToV9(connection)
+}
+
 val LIXO_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_1_8,
     MIGRATION_2_8,
@@ -49,8 +53,22 @@ val LIXO_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_4_8,
     MIGRATION_5_8,
     MIGRATION_6_8,
-    MIGRATION_7_8
+    MIGRATION_7_8,
+    MIGRATION_8_9
 )
+
+internal fun migrateV8ToV9(connection: SQLiteConnection) {
+    val cols = connection.tableColumns("daily_activity_log")
+    if (cols.isEmpty()) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `daily_activity_log` (`profileId` TEXT NOT NULL, `calendarDateIso` TEXT NOT NULL, `readingSecondsCompleted` INTEGER NOT NULL, `readingTasksCompleted` INTEGER NOT NULL, `mathProblemsCompleted` INTEGER NOT NULL, `mathTasksCompleted` INTEGER NOT NULL, `englishTasksCompleted` INTEGER NOT NULL, `geographyTasksCompleted` INTEGER NOT NULL DEFAULT 0, `wordsReadCount` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `calendarDateIso`))"
+        )
+    } else if ("geographyTasksCompleted" !in cols) {
+        connection.execSQL(
+            "ALTER TABLE `daily_activity_log` ADD COLUMN `geographyTasksCompleted` INTEGER NOT NULL DEFAULT 0"
+        )
+    }
+}
 
 private inline fun <T> SQLiteConnection.withStatement(sql: String, block: (SQLiteStatement) -> T): T {
     val stmt = prepare(sql)

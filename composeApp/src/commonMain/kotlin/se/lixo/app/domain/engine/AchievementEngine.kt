@@ -30,7 +30,8 @@ data class RunFacts(
     val mathFirstTryByType: Map<MathProblemType, Int> = emptyMap(),
     val streakDaysAfterRun: Int = 0,
     val totalStarsAfterRun: Int = 0,
-    val earnedStarsThisRun: Int = 0
+    val earnedStarsThisRun: Int = 0,
+    val isFinalMapBonus: Boolean = false
 )
 
 /**
@@ -108,6 +109,14 @@ class AchievementEngine {
                         AchievementAction.CLOCK_MONEY ->
                             (facts.mathFirstTryByType[MathProblemType.CLOCK] ?: 0) +
                                 (facts.mathFirstTryByType[MathProblemType.MONEY] ?: 0)
+                        AchievementAction.BONUS_SWEDISH ->
+                            if (facts.isFinalMapBonus && facts.subject == Subject.SWEDISH && facts.earnedStarsThisRun >= 3) 1 else 0
+                        AchievementAction.BONUS_MATH ->
+                            if (facts.isFinalMapBonus && facts.subject == Subject.MATH && facts.earnedStarsThisRun >= 3) 1 else 0
+                        AchievementAction.BONUS_ENGLISH ->
+                            if (facts.isFinalMapBonus && facts.subject == Subject.ENGLISH && facts.earnedStarsThisRun >= 3) 1 else 0
+                        AchievementAction.BONUS_GEOGRAPHY ->
+                            if (facts.isFinalMapBonus && facts.subject == Subject.GEOGRAPHY && facts.earnedStarsThisRun >= 3) 1 else 0
                         else -> 0
                     }
                     val next = prevCount + increment

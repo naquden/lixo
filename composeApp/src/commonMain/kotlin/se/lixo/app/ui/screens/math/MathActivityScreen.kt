@@ -61,6 +61,7 @@ import kotlinx.coroutines.delay
 import se.lixo.app.domain.content.EnglishChoices
 import se.lixo.app.domain.content.GeographyChoices
 import se.lixo.app.domain.content.GeographyCountries
+import se.lixo.app.domain.content.MathChoices
 import se.lixo.app.domain.engine.LevelCompletionOutcome
 import se.lixo.app.domain.engine.MathEngine
 import se.lixo.app.domain.engine.MathProblemAttemptState
@@ -118,15 +119,15 @@ fun MathActivityScreen(
     onEquipItem: (ContentItem) -> Unit,
     onSelectAvatar: (String) -> Unit,
     onCloseToMap: () -> Unit,
-    /** Seeds the shuffled English/geography answer order. Null (default) means a random seed per session; tests pass a fixed value. */
+    /** Seeds the shuffled math/English/geography answer order. Null (default) means a random seed per session; tests pass a fixed value. */
     choiceSeed: Long? = null
 ) {
     val isEnglishTask = task.type == TaskType.ENGLISH_VOCAB
     val isGeographyTask = task.type == TaskType.GEOGRAPHY_FLAGS
     val problems = remember(task, choiceSeed) {
+        val random = Random(choiceSeed ?: Random.nextLong())
         when {
             isEnglishTask -> {
-                val random = Random(choiceSeed ?: Random.nextLong())
                 val choiceLists = EnglishChoices.buildForTask(task.englishItems, random)
                 task.englishItems.mapIndexed { idx, item ->
                     se.lixo.app.domain.model.MathProblem(
@@ -141,11 +142,8 @@ fun MathActivityScreen(
                     )
                 }
             }
-            isGeographyTask -> {
-                val random = Random(choiceSeed ?: Random.nextLong())
-                GeographyChoices.buildProblems(task.flagQuestions, random)
-            }
-            else -> task.mathProblems
+            isGeographyTask -> GeographyChoices.buildProblems(task.flagQuestions, random)
+            else -> MathChoices.shuffleForTask(task.mathProblems, random)
         }
     }
 

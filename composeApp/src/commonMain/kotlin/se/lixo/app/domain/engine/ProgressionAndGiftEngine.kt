@@ -507,13 +507,21 @@ class ProgressionAndGiftEngine(
         val ownedRewardAchievements = mutableListOf<Achievement>()
         val resolvedRewardIdByAch = mutableMapOf<String, String>()
         for (ach in queue) {
-            val rewardItemId = rules.achievementRewards[ach.id] ?: ach.rewardItemId
-            val item = content.itemsById[rewardItemId]
-            if (item == null) {
-                println("LixoRewards: WARN achievement ${ach.id} rewardItemId=$rewardItemId not in catalog")
-                continue
+            val explicitId = rules.achievementRewards[ach.id]?.ifBlank { null }
+                ?: ach.rewardItemId.ifBlank { null }
+            val item = if (explicitId != null) {
+                content.itemsById[explicitId].also {
+                    if (it == null) println("LixoRewards: WARN achievement ${ach.id} rewardItemId=$explicitId not in catalog")
+                }
+            } else {
+                if (slotsLeft <= 0) {
+                    stillPending += ach.id
+                    continue
+                }
+                rollCourseBonusItem(ach.rarity, content, workingUnlockedIds)
             }
-            resolvedRewardIdByAch[ach.id] = rewardItemId
+            if (item == null) continue
+            resolvedRewardIdByAch[ach.id] = item.id
             if (item.id in workingUnlockedIds) {
                 ownedRewardAchievements += ach
                 println("LixoRewards: achievement ${ach.id} reward ${item.id} already owned, no chest")

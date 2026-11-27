@@ -343,5 +343,1745 @@
         "shading": "flat"
       }
     ]
+  },
+  {
+    "id": "item_face_solglasogon_rosenrosa",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "ENGLISH",
+    "template": "face:0",
+    "palette": {
+      "primary": "#F78FB3",
+      "secondary": "#FC427B"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_solglasogon_isbla",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "SWEDISH",
+    "template": "face:0",
+    "palette": {
+      "primary": "#5DADE2",
+      "secondary": "#EAF2F8"
+    },
+    "pattern": "STRIPES",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_solglasogon_regnbags",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:0",
+    "palette": {
+      "primary": "#FF0080",
+      "secondary": "#00FFD0"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_stjarnbrillor_lavendellila",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "SWEDISH",
+    "template": "face:1",
+    "palette": {
+      "primary": "#9B59B6",
+      "secondary": "#D2B4DE"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_stjarnbrillor_korallrod",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "MATH",
+    "template": "face:1",
+    "palette": {
+      "primary": "#FF6F61",
+      "secondary": "#FFD1CC"
+    },
+    "pattern": "DOTS",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_stjarnbrillor_kosmisk",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "ENGLISH",
+    "template": "face:1",
+    "palette": {
+      "primary": "#0B0033",
+      "secondary": "#00E0FF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_hjaltemask_glodande",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "MATH",
+    "template": "face:2",
+    "palette": {
+      "primary": "#E74C3C",
+      "secondary": "#FFC300"
+    },
+    "pattern": "ZIGZAG",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_hjaltemask_nattsvart",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "SWEDISH",
+    "template": "face:2",
+    "palette": {
+      "primary": "#212121",
+      "secondary": "#616161"
+    },
+    "pattern": "STRIPES",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_hjaltemask_galax",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:2",
+    "palette": {
+      "primary": "#2C0A5E",
+      "secondary": "#F4D03F"
+    },
+    "pattern": "STARS",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_monokel_silverglans",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "MATH",
+    "template": "face:3",
+    "palette": {
+      "primary": "#BDC3C7",
+      "secondary": "#7F8C8D"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_monokel_barnstensgul",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:3",
+    "palette": {
+      "primary": "#E67E22",
+      "secondary": "#F5CBA7"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_monokel_djuphavsbla",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "template": "face:3",
+    "palette": {
+      "primary": "#154360",
+      "secondary": "#F4D03F"
+    },
+    "pattern": "DOTS",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_mustasch_nattsvart",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:4",
+    "palette": {
+      "primary": "#212121",
+      "secondary": "#616161"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_mustasch_vintervit",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "SWEDISH",
+    "template": "face:4",
+    "palette": {
+      "primary": "#FDFEFE",
+      "secondary": "#AED6F1"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_mustasch_gyllene",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "MATH",
+    "template": "face:4",
+    "palette": {
+      "primary": "#FFD700",
+      "secondary": "#FFF8DC"
+    },
+    "pattern": "STRIPES",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_dykarmask_myllergron",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:5",
+    "palette": {
+      "primary": "#6AB04C",
+      "secondary": "#BADC58"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_dykarmask_korallrod",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "SWEDISH",
+    "template": "face:5",
+    "palette": {
+      "primary": "#FF6F61",
+      "secondary": "#FFD1CC"
+    },
+    "pattern": "STRIPES",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_dykarmask_djuphavsbla",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "template": "face:5",
+    "palette": {
+      "primary": "#154360",
+      "secondary": "#F4D03F"
+    },
+    "pattern": "ZIGZAG",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_piratlapp_rostbrun",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:6",
+    "palette": {
+      "primary": "#935116",
+      "secondary": "#BA6E2A"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_piratlapp_glodande",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "MATH",
+    "template": "face:6",
+    "palette": {
+      "primary": "#E74C3C",
+      "secondary": "#FFC300"
+    },
+    "pattern": "CHECKER",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_piratlapp_gyllene",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "template": "face:6",
+    "palette": {
+      "primary": "#F1C40F",
+      "secondary": "#D5DBDB"
+    },
+    "pattern": "STARS",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_pajasnasa_rosenrosa",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "SWEDISH",
+    "template": "face:7",
+    "palette": {
+      "primary": "#F78FB3",
+      "secondary": "#FC427B"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_pajasnasa_isbla",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "MATH",
+    "template": "face:7",
+    "palette": {
+      "primary": "#5DADE2",
+      "secondary": "#EAF2F8"
+    },
+    "pattern": "DOTS",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_pajasnasa_regnbags",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "ENGLISH",
+    "template": "face:7",
+    "palette": {
+      "primary": "#FF0080",
+      "secondary": "#00FFD0"
+    },
+    "pattern": "DOTS",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard"
+  },
+  {
+    "id": "item_face_lasglasogon",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#5D4037",
+      "secondary": "#D7CCC8",
+      "accent": "#80E1F5FE"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 14 13.8 C 18.53 13.8 22.2 17.47 22.2 22 C 22.2 26.53 18.53 30.2 14 30.2 C 9.47 30.2 5.8 26.53 5.8 22 C 5.8 17.47 9.47 13.8 14 13.8 Z M 42 13.8 C 46.53 13.8 50.2 17.47 50.2 22 C 50.2 26.53 46.53 30.2 42 30.2 C 37.47 30.2 33.8 26.53 33.8 22 C 33.8 17.47 37.47 13.8 42 13.8 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M -1 20 L 6 21 M 22.2 22 L 33.8 22 M 50 21 L 57 20",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 14 12.8 C 19.1 12.8 23.2 16.9 23.2 22 C 23.2 27.1 19.1 31.2 14 31.2 C 8.9 31.2 4.8 27.1 4.8 22 C 4.8 16.9 8.9 12.8 14 12.8 Z M 14 15.2 C 10.2 15.2 7.2 18.2 7.2 22 C 7.2 25.8 10.2 28.8 14 28.8 C 17.8 28.8 20.8 25.8 20.8 22 C 20.8 18.2 17.8 15.2 14 15.2 Z M 42 12.8 C 47.1 12.8 51.2 16.9 51.2 22 C 51.2 27.1 47.1 31.2 42 31.2 C 36.9 31.2 32.8 27.1 32.8 22 C 32.8 16.9 36.9 12.8 42 12.8 Z M 42 15.2 C 38.2 15.2 35.2 18.2 35.2 22 C 35.2 25.8 38.2 28.8 42 28.8 C 45.8 28.8 48.8 25.8 48.8 22 C 48.8 18.2 45.8 15.2 42 15.2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.0
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 9.5 18 L 13 21.5 M 37.5 18 L 41 21.5",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.4
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_face_hjartglasogon",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#FF4081",
+      "secondary": "#F8BBD0",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 22 19 L 34 19 L 34 22 L 22 22 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 14 29.5 C 8 25.5 3.5 21.5 4.5 17 C 5.3 13.5 9.5 12.5 14 16.5 C 18.5 12.5 22.7 13.5 23.5 17 C 24.5 21.5 20 25.5 14 29.5 Z M 42 29.5 C 36 25.5 31.5 21.5 32.5 17 C 33.3 13.5 37.5 12.5 42 16.5 C 46.5 12.5 50.7 13.5 51.5 17 C 52.5 21.5 48 25.5 42 29.5 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 14 27 C 9.8 24 6.8 21 7.4 18 C 8 15.6 10.8 15 14 18 C 17.2 15 20 15.6 20.6 18 C 21.2 21 18.2 24 14 27 Z M 42 27 C 37.8 24 34.8 21 35.4 18 C 36 15.6 38.8 15 42 18 C 45.2 15 48 15.6 48.6 18 C 49.2 21 46.2 24 42 27 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 9.5 17.4 C 10.49 17.4 11.3 17.89 11.3 18.5 C 11.3 19.11 10.49 19.6 9.5 19.6 C 8.51 19.6 7.7 19.11 7.7 18.5 C 7.7 17.89 8.51 17.4 9.5 17.4 Z M 37.5 17.4 C 38.49 17.4 39.3 17.89 39.3 18.5 C 39.3 19.11 38.49 19.6 37.5 19.6 C 36.51 19.6 35.7 19.11 35.7 18.5 C 35.7 17.89 36.51 17.4 37.5 17.4 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_tred_glasogon",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#ECEFF1",
+      "secondary": "#E53935",
+      "accent": "#00ACC1"
+    },
+    "pattern": "NONE",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M -2 17 L 4 17 L 4 21 L -2 21 Z M 52 17 L 58 17 L 58 21 L 52 21 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.1
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 5 14 L 51 14 C 52.66 14 54 15.34 54 17 L 54 26 C 54 27.66 52.66 29 51 29 L 5 29 C 3.34 29 2 27.66 2 26 L 2 17 C 2 15.34 3.34 14 5 14 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 5.5 16.8 L 24.5 16.8 L 24.5 26.3 L 5.5 26.3 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 31.5 16.8 L 50.5 16.8 L 50.5 26.3 L 31.5 26.3 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_skidglasogon",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#FF6F00",
+      "secondary": "#263238",
+      "accent": "#FFF9C4"
+    },
+    "pattern": "NONE",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M -3 18 L 59 18 L 59 24 L -3 24 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 3 14 C 14 10 42 10 53 14 C 55 19 55 25 51 29 C 43 31 35 27 28 27 C 21 27 13 31 5 29 C 1 25 1 19 3 14 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 6 16 C 16 12.5 40 12.5 50 16 C 51.5 19.5 51.5 23.5 48.5 26.5 C 42 28 35 24.5 28 24.5 C 21 24.5 14 28 7.5 26.5 C 4.5 23.5 4.5 19.5 6 16 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 9 16.5 L 24 15 L 19 24.5 L 7.5 24 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_kattmask",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#6A1B9A",
+      "secondary": "#FFD54F",
+      "accent": "#F3E5F5"
+    },
+    "pattern": "NONE",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 51 14 C 58 7 63 8 61 15 C 65 13 66 18 59 20 L 51 19 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.0
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 2 14 L 13 10 L 28 16 L 43 10 L 54 14 L 56 8 L 51 26 C 43 30 34 28 28 24 C 22 28 13 30 5 26 L 0 8 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "secondary",
+          "width": 1.5
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 14 17.9 C 17.04 17.9 19.5 19.51 19.5 21.5 C 19.5 23.49 17.04 25.1 14 25.1 C 10.96 25.1 8.5 23.49 8.5 21.5 C 8.5 19.51 10.96 17.9 14 17.9 Z M 42 17.9 C 45.04 17.9 47.5 19.51 47.5 21.5 C 47.5 23.49 45.04 25.1 42 25.1 C 38.96 25.1 36.5 23.49 36.5 21.5 C 36.5 19.51 38.96 17.9 42 17.9 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.1
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 28 14.3 L 28.91 16.59 L 31.2 17.5 L 28.91 18.41 L 28 20.7 L 27.09 18.41 L 24.8 17.5 L 27.09 16.59 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_fjarilsglasogon",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#AB47BC",
+      "secondary": "#00E5FF",
+      "accent": "#FFF59D"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 24 19.5 L 32 19.5 L 32 22.5 L 24 22.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 26 21 C 22 14 10 9 -1 12 C -2 19 2 24 6 27 C 4 30 9 32 16 29 C 22 27 25 24 26 21 Z M 30 21 C 34 14 46 9 57 12 C 58 19 54 24 50 27 C 52 30 47 32 40 29 C 34 27 31 24 30 21 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 13 16.8 C 16.04 16.8 18.5 18.68 18.5 21 C 18.5 23.32 16.04 25.2 13 25.2 C 9.96 25.2 7.5 23.32 7.5 21 C 7.5 18.68 9.96 16.8 13 16.8 Z M 43 16.8 C 46.04 16.8 48.5 18.68 48.5 21 C 48.5 23.32 46.04 25.2 43 25.2 C 39.96 25.2 37.5 23.32 37.5 21 C 37.5 18.68 39.96 16.8 43 16.8 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 3.5 14.2 C 4.49 14.2 5.3 15.01 5.3 16 C 5.3 16.99 4.49 17.8 3.5 17.8 C 2.51 17.8 1.7 16.99 1.7 16 C 1.7 15.01 2.51 14.2 3.5 14.2 Z M 52.5 14.2 C 53.49 14.2 54.3 15.01 54.3 16 C 54.3 16.99 53.49 17.8 52.5 17.8 C 51.51 17.8 50.7 16.99 50.7 16 C 50.7 15.01 51.51 14.2 52.5 14.2 Z M 6 19.3 C 6.66 19.3 7.2 19.84 7.2 20.5 C 7.2 21.16 6.66 21.7 6 21.7 C 5.34 21.7 4.8 21.16 4.8 20.5 C 4.8 19.84 5.34 19.3 6 19.3 Z M 50 19.3 C 50.66 19.3 51.2 19.84 51.2 20.5 C 51.2 21.16 50.66 21.7 50 21.7 C 49.34 21.7 48.8 21.16 48.8 20.5 C 48.8 19.84 49.34 19.3 50 19.3 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_flamglasogon",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#FF3D00",
+      "secondary": "#FFAB00",
+      "accent": "#FFFDE7"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M -4 14 L 5 17 L 9 12 L 17 16 L 28 18 L 39 16 L 47 12 L 51 17 L 60 14 L 54 23 L 58 26 L 48 29 L 34 28 L 28 23 L 22 28 L 8 29 L -2 26 L 2 23 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 5 18 L 22 19 L 20 26 L 7 26 Z M 51 18 L 34 19 L 36 26 L 49 26 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 8 19 L 13 19 L 10 25 Z M 37 19 L 42 19 L 39 25 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_vr_glasogon",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#37474F",
+      "secondary": "#00E5FF",
+      "accent": "#ECEFF1"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M -3 17 L 59 17 L 59 24 L -3 24 Z",
+        "fill": {
+          "role": "primary",
+          "shade": -0.2
+        },
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 8 11 L 48 11 C 51.31 11 54 13.69 54 17 L 54 25 C 54 28.31 51.31 31 48 31 L 8 31 C 4.69 31 2 28.31 2 25 L 2 17 C 2 13.69 4.69 11 8 11 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 10 14.5 L 46 14.5 C 48.21 14.5 50 16.29 50 18.5 L 50 23.5 C 50 25.71 48.21 27.5 46 27.5 L 10 27.5 C 7.79 27.5 6 25.71 6 23.5 L 6 18.5 C 6 16.29 7.79 14.5 10 14.5 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 11.5 19.5 L 44.5 19.5 C 45.33 19.5 46 20.17 46 21 L 46 21 C 46 21.83 45.33 22.5 44.5 22.5 L 11.5 22.5 C 10.67 22.5 10 21.83 10 21 L 10 21 C 10 20.17 10.67 19.5 11.5 19.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_cyklopvisir",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#B0BEC5",
+      "secondary": "#FF1744",
+      "accent": "#FFCDD2"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 0 16 L 3 16 C 4.1 16 5 16.9 5 18 L 5 25 C 5 26.1 4.1 27 3 27 L 0 27 C -1.1 27 -2 26.1 -2 25 L -2 18 C -2 16.9 -1.1 16 0 16 Z M 53 16 L 56 16 C 57.1 16 58 16.9 58 18 L 58 25 C 58 26.1 57.1 27 56 27 L 53 27 C 51.9 27 51 26.1 51 25 L 51 18 C 51 16.9 51.9 16 53 16 Z",
+        "fill": {
+          "role": "primary",
+          "shade": -0.15
+        },
+        "shading": "block",
+        "depth": 3,
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 2 15 C 16 12 40 12 54 15 L 53 27 C 40 30 16 30 3 27 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 8.2 19 L 47.8 19 C 49.02 19 50 19.98 50 21.2 L 50 21.3 C 50 22.52 49.02 23.5 47.8 23.5 L 8.2 23.5 C 6.98 23.5 6 22.52 6 21.3 L 6 21.2 C 6 19.98 6.98 19 8.2 19 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 28 19.6 C 31.87 19.6 35 20.32 35 21.2 C 35 22.08 31.87 22.8 28 22.8 C 24.13 22.8 21 22.08 21 21.2 C 21 20.32 24.13 19.6 28 19.6 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_robotvisir",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#102027",
+      "secondary": "#00E5FF",
+      "accent": "#84FFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 7 12 L 49 12 C 52.31 12 55 14.69 55 18 L 55 25 C 55 28.31 52.31 31 49 31 L 7 31 C 3.69 31 1 28.31 1 25 L 1 18 C 1 14.69 3.69 12 7 12 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 8 14 L 48 14 C 50.49 14 52.5 16.01 52.5 18.5 L 52.5 24.5 C 52.5 26.99 50.49 29 48 29 L 8 29 C 5.51 29 3.5 26.99 3.5 24.5 L 3.5 18.5 C 3.5 16.01 5.51 14 8 14 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 10 24 L 15 18 L 20 24 L 17.8 25.5 L 15 21.5 L 12.2 25.5 Z M 36 24 L 41 18 L 46 24 L 43.8 25.5 L 41 21.5 L 38.2 25.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 8 24.2 C 8.72 24.2 9.3 24.78 9.3 25.5 C 9.3 26.22 8.72 26.8 8 26.8 C 7.28 26.8 6.7 26.22 6.7 25.5 C 6.7 24.78 7.28 24.2 8 24.2 Z M 48 24.2 C 48.72 24.2 49.3 24.78 49.3 25.5 C 49.3 26.22 48.72 26.8 48 26.8 C 47.28 26.8 46.7 26.22 46.7 25.5 C 46.7 24.78 47.28 24.2 48 24.2 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_rosiga_kinder",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#B0FF80AB",
+      "secondary": "#FF4081",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 9 27.2 C 12.42 27.2 15.2 28.9 15.2 31 C 15.2 33.1 12.42 34.8 9 34.8 C 5.58 34.8 2.8 33.1 2.8 31 C 2.8 28.9 5.58 27.2 9 27.2 Z M 47 27.2 C 50.42 27.2 53.2 28.9 53.2 31 C 53.2 33.1 50.42 34.8 47 34.8 C 43.58 34.8 40.8 33.1 40.8 31 C 40.8 28.9 43.58 27.2 47 27.2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 6.8 32.2 L 8.6 29.8 M 9.8 32.2 L 11.6 29.8 M 44.8 32.2 L 46.6 29.8 M 47.8 32.2 L 49.6 29.8",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_face_nosplaster",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#F5CBA7",
+      "secondary": "#FDEBD0",
+      "accent": "#BA6E2A"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 21.8 24.5 L 34.2 24.5 C 35.75 24.5 37 25.75 37 27.3 L 37 27.7 C 37 29.25 35.75 30.5 34.2 30.5 L 21.8 30.5 C 20.25 30.5 19 29.25 19 27.7 L 19 27.3 C 19 25.75 20.25 24.5 21.8 24.5 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.1
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 25.7 25.3 L 30.3 25.3 C 30.96 25.3 31.5 25.84 31.5 26.5 L 31.5 28.5 C 31.5 29.16 30.96 29.7 30.3 29.7 L 25.7 29.7 C 25.04 29.7 24.5 29.16 24.5 28.5 L 24.5 26.5 C 24.5 25.84 25.04 25.3 25.7 25.3 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 21.5 25.8 C 21.89 25.8 22.2 26.11 22.2 26.5 C 22.2 26.89 21.89 27.2 21.5 27.2 C 21.11 27.2 20.8 26.89 20.8 26.5 C 20.8 26.11 21.11 25.8 21.5 25.8 Z M 21.5 27.9 C 21.89 27.9 22.2 28.21 22.2 28.6 C 22.2 28.99 21.89 29.3 21.5 29.3 C 21.11 29.3 20.8 28.99 20.8 28.6 C 20.8 28.21 21.11 27.9 21.5 27.9 Z M 34.5 25.8 C 34.89 25.8 35.2 26.11 35.2 26.5 C 35.2 26.89 34.89 27.2 34.5 27.2 C 34.11 27.2 33.8 26.89 33.8 26.5 C 33.8 26.11 34.11 25.8 34.5 25.8 Z M 34.5 27.9 C 34.89 27.9 35.2 28.21 35.2 28.6 C 35.2 28.99 34.89 29.3 34.5 29.3 C 34.11 29.3 33.8 28.99 33.8 28.6 C 33.8 28.21 34.11 27.9 34.5 27.9 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_sportmalning",
+    "slot": "FACE",
+    "rarity": "COMMON",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#1E88E5",
+      "secondary": "#FFD600",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "NONE",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 5.5 29 L 17.5 29 C 18.33 29 19 29.67 19 30.5 L 19 30.5 C 19 31.33 18.33 32 17.5 32 L 5.5 32 C 4.67 32 4 31.33 4 30.5 L 4 30.5 C 4 29.67 4.67 29 5.5 29 Z M 38.5 29 L 50.5 29 C 51.33 29 52 29.67 52 30.5 L 52 30.5 C 52 31.33 51.33 32 50.5 32 L 38.5 32 C 37.67 32 37 31.33 37 30.5 L 37 30.5 C 37 29.67 37.67 29 38.5 29 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 6.4 33 L 17.6 33 C 18.37 33 19 33.63 19 34.4 L 19 34.4 C 19 35.17 18.37 35.8 17.6 35.8 L 6.4 35.8 C 5.63 35.8 5 35.17 5 34.4 L 5 34.4 C 5 33.63 5.63 33 6.4 33 Z M 38.4 33 L 49.6 33 C 50.37 33 51 33.63 51 34.4 L 51 34.4 C 51 35.17 50.37 35.8 49.6 35.8 L 38.4 35.8 C 37.63 35.8 37 35.17 37 34.4 L 37 34.4 C 37 33.63 37.63 33 38.4 33 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_stjarnfracknar",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#FFD54F",
+      "secondary": "#FFB300",
+      "accent": "#FFF9C4"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 8 27.4 L 8.74 29.26 L 10.6 30 L 8.74 30.74 L 8 32.6 L 7.26 30.74 L 5.4 30 L 7.26 29.26 Z M 14 30 L 14.57 31.43 L 16 32 L 14.57 32.57 L 14 34 L 13.43 32.57 L 12 32 L 13.43 31.43 Z M 48 27.4 L 48.74 29.26 L 50.6 30 L 48.74 30.74 L 48 32.6 L 47.26 30.74 L 45.4 30 L 47.26 29.26 Z M 42 30 L 42.57 31.43 L 44 32 L 42.57 32.57 L 42 34 L 41.43 32.57 L 40 32 L 41.43 31.43 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 0.7
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 11 27.5 C 11.55 27.5 12 27.95 12 28.5 C 12 29.05 11.55 29.5 11 29.5 C 10.45 29.5 10 29.05 10 28.5 C 10 27.95 10.45 27.5 11 27.5 Z M 25 26.6 C 25.5 26.6 25.9 27 25.9 27.5 C 25.9 28 25.5 28.4 25 28.4 C 24.5 28.4 24.1 28 24.1 27.5 C 24.1 27 24.5 26.6 25 26.6 Z M 28 25.8 C 28.55 25.8 29 26.25 29 26.8 C 29 27.35 28.55 27.8 28 27.8 C 27.45 27.8 27 27.35 27 26.8 C 27 26.25 27.45 25.8 28 25.8 Z M 31 26.6 C 31.5 26.6 31.9 27 31.9 27.5 C 31.9 28 31.5 28.4 31 28.4 C 30.5 28.4 30.1 28 30.1 27.5 C 30.1 27 30.5 26.6 31 26.6 Z M 45 27.5 C 45.55 27.5 46 27.95 46 28.5 C 46 29.05 45.55 29.5 45 29.5 C 44.45 29.5 44 29.05 44 28.5 C 44 27.95 44.45 27.5 45 27.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_morrharsnos",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#F48FB1",
+      "secondary": "#37474F",
+      "accent": "#FCE4EC"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 2 28 L 17 30 M 1 32 L 17 32 M 3 36 L 17 34 M 39 30 L 54 28 M 39 32 L 55 32 M 39 34 L 53 36",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.4
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 23.5 27.5 C 26 26.5 30 26.5 32.5 27.5 C 33 30 30.5 32.5 28 33 C 25.5 32.5 23 30 23.5 27.5 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.1
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 27 27.7 C 27.88 27.7 28.6 28.1 28.6 28.6 C 28.6 29.1 27.88 29.5 27 29.5 C 26.12 29.5 25.4 29.1 25.4 28.6 C 25.4 28.1 26.12 27.7 27 27.7 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_regnbagsmalning",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#FF5252",
+      "secondary": "#FFD740",
+      "accent": "#40C4FF"
+    },
+    "pattern": "NONE",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 4 33 C 7 27 13 27 16 33 M 40 33 C 43 27 49 27 52 33",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "primary",
+          "width": 2.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 5.5 34.2 C 8 29.2 12 29.2 14.5 34.2 M 41.5 34.2 C 44 29.2 48 29.2 50.5 34.2",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 2.0
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 7 35.2 C 9 31.5 11 31.5 13 35.2 L 11.5 36 C 10.3 33.8 9.7 33.8 8.5 36 Z M 43 35.2 C 45 31.5 47 31.5 49 35.2 L 47.5 36 C 46.3 33.8 45.7 33.8 44.5 36 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "patternClip": true
+      }
+    ]
+  },
+  {
+    "id": "item_face_visselpipa",
+    "slot": "FACE",
+    "rarity": "UNCOMMON",
+    "subjectTheme": "MATH",
+    "palette": {
+      "primary": "#CFD8DC",
+      "secondary": "#E53935",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 28 40 C 26 48 31 52 35 46",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 1.8
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 25 37.5 L 34 37.5 L 34 42 L 25 42 Z M 37.5 35.3 C 40.37 35.3 42.7 37.63 42.7 40.5 C 42.7 43.37 40.37 45.7 37.5 45.7 C 34.63 45.7 32.3 43.37 32.3 40.5 C 32.3 37.63 34.63 35.3 37.5 35.3 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 37.5 38.5 C 38.6 38.5 39.5 39.4 39.5 40.5 C 39.5 41.6 38.6 42.5 37.5 42.5 C 36.4 42.5 35.5 41.6 35.5 40.5 C 35.5 39.4 36.4 38.5 37.5 38.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 44 36 L 48 34 M 45 40 L 49.5 40",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "accent",
+          "width": 1.4
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_face_tuggummibubbla",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#D9FF80AB",
+      "secondary": "#F50057",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 28 36.6 C 29.77 36.6 31.2 37.67 31.2 39 C 31.2 40.33 29.77 41.4 28 41.4 C 26.23 41.4 24.8 40.33 24.8 39 C 24.8 37.67 26.23 36.6 28 36.6 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 32 29.5 C 37.52 29.5 42 33.98 42 39.5 C 42 45.02 37.52 49.5 32 49.5 C 26.48 49.5 22 45.02 22 39.5 C 22 33.98 26.48 29.5 32 29.5 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "secondary",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 26.5 34.5 C 28.5 32 32.5 32 34.5 33.8 C 32 34.2 29 35.8 27.8 38 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_vampyrtander",
+    "slot": "FACE",
+    "rarity": "RARE",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#4A0E1C",
+      "accent": "#FF5252"
+    },
+    "pattern": "NONE",
+    "ornament": "GEM",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 14 35 C 22 33 34 33 42 35 C 41 41 35 44 28 44 C 21 44 15 41 14 35 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 19 39 C 24 37.5 32 37.5 37 39 C 35 43 21 43 19 39 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 17 34.8 L 22.5 35.2 L 19.6 45.5 Z M 33.5 35.2 L 39 34.8 L 36.4 45.5 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "patternClip": true
+      }
+    ]
+  },
+  {
+    "id": "item_face_piratskagg",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#4E342E",
+      "secondary": "#FFD54F",
+      "accent": "#6D4C41"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 18 52 L 19 52 C 20.66 52 22 53.34 22 55 L 22 62 C 22 63.66 20.66 65 19 65 L 18 65 C 16.34 65 15 63.66 15 62 L 15 55 C 15 53.34 16.34 52 18 52 Z M 37 52 L 38 52 C 39.66 52 41 53.34 41 55 L 41 62 C 41 63.66 39.66 65 38 65 L 37 65 C 35.34 65 34 63.66 34 62 L 34 55 C 34 53.34 35.34 52 37 52 Z",
+        "fill": {
+          "role": "primary",
+          "shade": -0.1
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 6 33 C 12 37 20 38 28 38 C 36 38 44 37 50 33 C 53 42 50 52 42 56 C 35 59 21 59 14 56 C 6 52 3 42 6 33 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 28 34 C 22 31 14 32 10 36 C 14 38 22 38 28 37 C 34 38 42 38 46 36 C 42 32 34 31 28 34 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.1
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 14.5 58 L 22.5 58 L 22.5 60.8 L 14.5 60.8 Z M 33.5 58 L 41.5 58 L 41.5 60.8 L 33.5 60.8 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 0.9
+        }
+      }
+    ]
+  },
+  {
+    "id": "item_face_detektivpipa",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#8D6E63",
+      "secondary": "#8080D8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 29 39 L 44 41 L 44 36 L 53 36 L 52 45 L 42 45 L 42 43 L 29 41 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 43.5 35 L 53.5 35 L 53.5 37.2 L 43.5 37.2 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 0.9
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 50 22.8 C 52.32 22.8 54.2 24.68 54.2 27 C 54.2 29.32 52.32 31.2 50 31.2 C 47.68 31.2 45.8 29.32 45.8 27 C 45.8 24.68 47.68 22.8 50 22.8 Z M 56 12.5 C 59.04 12.5 61.5 14.96 61.5 18 C 61.5 21.04 59.04 23.5 56 23.5 C 52.96 23.5 50.5 21.04 50.5 18 C 50.5 14.96 52.96 12.5 56 12.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "accent",
+          "width": 1.0
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 48.5 24.4 C 49.11 24.4 49.6 24.89 49.6 25.5 C 49.6 26.11 49.11 26.6 48.5 26.6 C 47.89 26.6 47.4 26.11 47.4 25.5 C 47.4 24.89 47.89 24.4 48.5 24.4 Z M 54 14.5 C 54.83 14.5 55.5 15.17 55.5 16 C 55.5 16.83 54.83 17.5 54 17.5 C 53.17 17.5 52.5 16.83 52.5 16 C 52.5 15.17 53.17 14.5 54 14.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_ros_i_mun",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "ENGLISH",
+    "palette": {
+      "primary": "#D50000",
+      "secondary": "#2E7D32",
+      "accent": "#FF8A80"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 13 40 C 26 38.5 40 39 51 37.5",
+        "fill": {
+          "role": "secondary"
+        },
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 2.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 36 38.5 C 38 34 42 34 43 38 Z M 39 39.5 C 41 43.5 45 43.5 46 39.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 52 31.2 C 55.2 31.2 57.8 33.8 57.8 37 C 57.8 40.2 55.2 42.8 52 42.8 C 48.8 42.8 46.2 40.2 46.2 37 C 46.2 33.8 48.8 31.2 52 31.2 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 49.5 36.5 C 51 34 54.5 34.5 54.5 37.2 C 54.5 39.2 51 39.5 50.5 37.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_trollkarlsskagg",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#ECEFF1",
+      "secondary": "#FFD54F",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 7 34 C 14 37 42 37 49 34 C 53 45 48 59 38 67 L 28 73 L 18 67 C 8 59 3 45 7 34 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 28 33 C 20 29 10 31 5 37 C 11 39 20 38 28 36.5 C 36 38 45 39 51 37 C 46 31 36 29 28 33 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 20 45.8 L 20.91 48.09 L 23.2 49 L 20.91 49.91 L 20 52.2 L 19.09 49.91 L 16.8 49 L 19.09 48.09 Z M 36 50 L 36.85 52.15 L 39 53 L 36.85 53.85 L 36 56 L 35.15 53.85 L 33 53 L 35.15 52.15 Z M 28 58.5 L 28.99 61.01 L 31.5 62 L 28.99 62.99 L 28 65.5 L 27.01 62.99 L 24.5 62 L 27.01 61.01 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_drakeld",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "GEOGRAPHY",
+    "palette": {
+      "primary": "#FF6D00",
+      "secondary": "#FFD600",
+      "accent": "#FFF9C4"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "standard",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 18 39 C 10 38 3 34 -5 30 C -4 36 -1 40 -7 41 C -1 45 8 46 18 42 Z M 38 39 C 46 38 53 34 61 30 C 60 36 57 40 63 41 C 57 45 48 46 38 42 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M 17 40 C 11 39.5 5 37 0 34.5 C 1 39 7 42.5 17 41.5 Z M 39 40 C 45 39.5 51 37 56 34.5 C 55 39 49 42.5 39 41.5 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FRONT",
+        "d": "M -6 25.6 L -5.32 27.32 L -3.6 28 L -5.32 28.68 L -6 30.4 L -6.68 28.68 L -8.4 28 L -6.68 27.32 Z M 62 25.6 L 62.68 27.32 L 64.4 28 L 62.68 28.68 L 62 30.4 L 61.32 28.68 L 59.6 28 L 61.32 27.32 Z M -3 43.7 C -2.28 43.7 -1.7 44.28 -1.7 45 C -1.7 45.72 -2.28 46.3 -3 46.3 C -3.72 46.3 -4.3 45.72 -4.3 45 C -4.3 44.28 -3.72 43.7 -3 43.7 Z M 59 43.7 C 59.72 43.7 60.3 44.28 60.3 45 C 60.3 45.72 59.72 46.3 59 46.3 C 58.28 46.3 57.7 45.72 57.7 45 C 57.7 44.28 58.28 43.7 59 43.7 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
   }
 ]

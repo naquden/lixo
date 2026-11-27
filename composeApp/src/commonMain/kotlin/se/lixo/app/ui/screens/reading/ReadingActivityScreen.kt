@@ -1,5 +1,13 @@
 package se.lixo.app.ui.screens.reading
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -111,7 +122,8 @@ fun ReadingActivityScreen(
             alignmentEngine.startSession(
                 storyText = storyText,
                 mode = ReadingMode.AI_LISTENING,
-                isTimedChallengeRequested = false
+                isTimedChallengeRequested = false,
+                referenceWpm = level.referenceWpm
             )
         )
     }
@@ -361,7 +373,8 @@ fun ReadingActivityScreen(
                         sessionState = alignmentEngine.startSession(
                             storyText = storyText,
                             mode = chosenMode,
-                            isTimedChallengeRequested = chosenMode == ReadingMode.AI_LISTENING
+                            isTimedChallengeRequested = chosenMode == ReadingMode.AI_LISTENING,
+                            referenceWpm = level.referenceWpm
                         )
                         modeLocked = true
                     },
@@ -493,21 +506,60 @@ fun ReadingActivityScreen(
                 // Action Controls during reading
                 if (!sessionState.isCompleted) {
                     if (sessionState.mode == ReadingMode.AI_LISTENING) {
-                        if (alignmentEngine.isLastWordMissedCandidate(sessionState, millisSinceLastWordAdvance)) {
-                            LixoButton(
-                                onClick = {
-                                    sessionState = alignmentEngine.creditMissedLastWord(sessionState)
-                                    millisSinceLastWordAdvance = 0L
-                                },
-                                variant = LixoButtonVariant.OUTLINE,
-                                height = 46.dp,
-                                modifier = Modifier.fillMaxWidth()
+                        if (!sessionState.isAwaitingUnreadWords) {
+                            val showFinishButton = alignmentEngine.isAiFinishButtonVisible(sessionState)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 46.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = LixoStrings.READING_LAST_WORD_MISSED_BTN,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = LixoColors.Blue
-                                )
+                                AnimatedContent(
+                                    targetState = showFinishButton,
+                                    transitionSpec = {
+                                        (fadeIn(tween(220)) + scaleIn(initialScale = 0.92f, animationSpec = tween(220)))
+                                            .togetherWith(
+                                                fadeOut(tween(150)) + scaleOut(targetScale = 0.92f, animationSpec = tween(150))
+                                            )
+                                            .using(SizeTransform(clip = false))
+                                    },
+                                    label = "ai_reading_countdown_or_finish"
+                                ) { readyToFinish ->
+                                    if (readyToFinish) {
+                                        LixoButton(
+                                            onClick = {
+                                                sessionState = alignmentEngine.creditMissedLastWord(sessionState)
+                                                millisSinceLastWordAdvance = 0L
+                                            },
+                                            variant = LixoButtonVariant.OUTLINE,
+                                            height = 46.dp,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(
+                                                text = LixoStrings.READING_LAST_WORD_MISSED_BTN,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = LixoColors.Blue
+                                            )
+                                        }
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .testTag("reading_ai_countdown_bubble")
+                                                .semantics(mergeDescendants = true) {}
+                                                .clip(CircleShape)
+                                                .background(LixoColors.TextPrimary.copy(alpha = 0.05f))
+                                                .border(1.dp, LixoColors.Border.copy(alpha = 0.55f), CircleShape)
+                                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = LixoStrings.readingAiFallbackCountdown(sessionState.aiFallbackRemainingSeconds),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = LixoColors.TextMuted.copy(alpha = 0.85f)
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     } else {

@@ -35,6 +35,14 @@ object CourseBonusCurriculum {
     fun finalLevelForCourse(courseId: String, levels: List<CampaignLevel>): CampaignLevel? =
         levels.filter { it.courseId == courseId }.maxByOrNull { it.order }
 
+    fun finalBonusLevelIdForSubject(subject: Subject, levels: List<CampaignLevel>): String? {
+        val finalLevel = levels.filter { it.subject == subject }.maxByOrNull { it.order } ?: return null
+        return bonusLevelId(finalLevel.courseId)
+    }
+
+    fun isFinalMapBonusLevel(levelId: String, subject: Subject, levels: List<CampaignLevel>): Boolean =
+        levelId == finalBonusLevelIdForSubject(subject, levels)
+
     fun isCourseCompleted(
         courseId: String,
         levels: List<CampaignLevel>,

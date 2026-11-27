@@ -73,8 +73,9 @@ object LixoStrings {
     const val READING_MODE_MANUAL_LABEL = "Läsa själv (1 stjärna)"
     const val READING_MODE_LOCKED_BADGE = "Läsläge"
     const val READING_SIMULATE_VOICE_BTN = "Läs nästa ord"
-    /** Fallback shown when stalled on the last word (the recognizer probably missed it). */
+    /** Fallback button shown when expected reading time reaches 0 or near-end words were missed. */
     const val READING_LAST_WORD_MISSED_BTN = "Jag har läst klart"
+    fun readingAiFallbackCountdown(seconds: Int): String = "${seconds}s"
     const val READING_HEARD_WORD_LABEL = "Ordet:"
     const val READING_HEARD_AI_LABEL = "Jag hörde:"
     const val READING_HEARD_AI_FIRST_LABEL = "Först hörde jag:"
@@ -228,7 +229,7 @@ object LixoStrings {
         }
 
     fun parentBackupNote(name: String): String =
-        "Spara ${genitive(name)} profil (nivåer, stjärnor, avatar och föremål) som en fil där du vill, t.ex. i Google Drive eller Filer. Kompisar följer inte med."
+        "Spara ${genitive(name)} profil (nivåer, stjärnor, avatar, föremål, kompisar och statistik) som en fil där du vill, t.ex. i Google Drive eller Filer."
 
     const val PARENT_BACKUP_EXPORT_BTN = "Exportera profil"
     const val PARENT_BACKUP_IMPORT_BTN = "Importera profil"
@@ -244,7 +245,7 @@ object LixoStrings {
     fun parentBackupRestoreBody(stars: Int, clearedLevels: Int, replaces: Boolean): String {
         val base = "Säkerhetskopian har $stars stjärnor och $clearedLevels klarade banor."
         return if (replaces) {
-            "$base Nuvarande framsteg för profilen ersätts. Kompisar på den här enheten behålls."
+            "$base Nuvarande data, kompisar och statistik för profilen ersätts."
         } else {
             base
         }

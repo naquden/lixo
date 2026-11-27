@@ -40,9 +40,14 @@ import se.lixo.app.data.local.decodeProfileBackup
 import se.lixo.app.data.local.encodeProfileBackup
 import se.lixo.app.data.repository.LixoRepository
 import se.lixo.app.data.remote.fake.FakeFriendCloud
+import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.engine.MathEngine
 import se.lixo.app.domain.model.ChildProfile
+import se.lixo.app.domain.model.DailyActivityRecord
+import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
+import se.lixo.app.domain.model.MathProblemType
+import se.lixo.app.domain.social.Nickname
 import se.lixo.app.platform.AndroidPlatformContext
 import se.lixo.app.platform.FileOpenResult
 import se.lixo.app.platform.FileSaveResult
@@ -132,6 +137,9 @@ class ProfileBackupTest {
         val profiles by repo.profiles.collectAsState()
         val activeProfileId by repo.activeProfileId.collectAsState()
         val content by repo.content.active.collectAsState()
+        val dailyActivityByProfile by repo.dailyActivityByProfile.collectAsState()
+        val struggledWordsByProfile by repo.struggledWordsByProfile.collectAsState()
+        val mathErrorsByProfile by repo.mathErrorsByProfile.collectAsState()
         val friendsByProfile by repo.friendsByProfile.collectAsState()
         val privacySettings by repo.privacySettings.collectAsState()
         val activeProfile = profiles.find { it.id == activeProfileId } ?: profiles.firstOrNull()
@@ -143,9 +151,9 @@ class ProfileBackupTest {
                 profiles = profiles,
                 activeProfile = activeProfile,
                 content = content,
-                dailyActivity = emptyMap(),
-                struggledWords = emptyList(),
-                mathErrors = emptyList(),
+                dailyActivity = dailyActivityByProfile[activeProfile.id].orEmpty(),
+                struggledWords = struggledWordsByProfile[activeProfile.id].orEmpty(),
+                mathErrors = mathErrorsByProfile[activeProfile.id].orEmpty(),
                 friends = friendsByProfile[activeProfile.id].orEmpty(),
                 privacySettings = privacySettings,
                 mathEngine = MathEngine(),
@@ -174,12 +182,19 @@ class ProfileBackupTest {
         compose.waitForIdle()
     }
 
-    private fun seedElla(repo: LixoRepository): String {
+    private fun seedElla(repo: LixoRepository, dbFile: String = TEST_DB): String {
         var ellaId = ""
         compose.runOnUiThread {
             val ella = repo.createProfile("Ella", 8)
             ellaId = ella.id
-            repo.updateProfile(ella.copy(tutorialCompleted = true, totalStars = 7))
+            repo.updateProfile(
+                ella.copy(
+                    tutorialCompleted = true,
+                    totalStars = 7,
+                    friendCardId = "card_ella_072",
+                    nickname = Nickname(1, 2, 42)
+                )
+            )
             repo.saveLevelProgress(
                 LevelProgress(
                     profileId = ella.id,
@@ -191,18 +206,50 @@ class ProfileBackupTest {
                     bestWpm = 0
                 )
             )
+            repo.saveDailyActivity(
+                DailyActivityRecord(
+                    profileId = ella.id,
+                    calendarDateIso = "2026-11-27",
+                    readingSecondsCompleted = 720,
+                    readingTasksCompleted = 2,
+                    mathProblemsCompleted = 18,
+                    mathTasksCompleted = 2,
+                    geographyTasksCompleted = 1,
+                    wordsReadCount = 120
+                )
+            )
+            repo.logStruggledWord(ella.id, "korallrev", "level_39")
+            repo.logMathError(ella.id, MathProblemType.MULTIPLICATION, "Vad blir 8 × 7?", wrongAttempts = 2, hintsUsed = 1)
             repo.unlockWardrobeItem(TestContent.active.itemsById.keys.first())
         }
         compose.waitForIdle()
+        runBlocking {
+            createAndroidProfileStore(ctx, dbFile).saveFriend(
+                ellaId,
+                FriendProfile(
+                    userId = "friend_olle_072",
+                    cardId = "card_olle_072",
+                    nick = Nickname(2, 3, 9),
+                    appearance = AvatarAppearance(),
+                    label = "OlleKompis",
+                    addedAtEpochMillis = 1_000L,
+                    revealedAtEpochMillis = 1_100L
+                )
+            )
+        }
         return ellaId
     }
 
     @Test
     fun exportProfile_writesValidBackup() {
         runBlocking { createAndroidProfileStore(ctx, TEST_DB).saveCloudUid("uid_045_export") }
+        val seedRepo = newRepo(TEST_DB, "uid_045_export")
+        compose.waitUntil(5_000) { seedRepo.profilesLoaded.value }
+        val ellaId = seedElla(seedRepo, TEST_DB)
+        runBlocking { seedRepo.buildProfileBackup(ellaId) }
+
         val repo = newRepo(TEST_DB, "uid_045_export")
         compose.waitUntil(5_000) { repo.profilesLoaded.value }
-        val ellaId = seedElla(repo)
         val picker = InMemoryProfileFilePicker()
 
         compose.setContent { BackupTestHost(repo, picker) }
@@ -215,10 +262,18 @@ class ProfileBackupTest {
         val decoded = decodeProfileBackup(picker.saved!!).getOrThrow()
         assertEquals(ellaId, decoded.profile.id)
         assertEquals("uid_045_export", decoded.firebaseUid)
+        assertEquals("card_ella_072", decoded.profile.friendCardId)
         assertEquals(7, decoded.profile.totalStars)
         assertTrue(decoded.levelProgress.any { it.levelId == repo.levels.value.first().id })
         assertTrue(decoded.unlockedItems.any { it.itemId == TestContent.active.itemsById.keys.first() })
-        assertFalse(picker.saved!!.contains("friendCardId"))
+        assertEquals(1, decoded.friends?.size)
+        assertEquals("OlleKompis", decoded.friends?.single()?.label)
+        assertEquals(1, decoded.dailyActivity?.size)
+        assertEquals(720, decoded.dailyActivity?.single()?.readingSecondsCompleted)
+        assertEquals(1, decoded.struggledWords?.size)
+        assertEquals("korallrev", decoded.struggledWords?.single()?.wordNormalized)
+        assertEquals(1, decoded.mathErrors?.size)
+        assertEquals("Vad blir 8 × 7?", decoded.mathErrors?.single()?.problemPrompt)
         assertTrue(picker.savedName!!.startsWith("lixo-Ella-"))
 
         compose.onNodeWithText(LixoStrings.PARENT_BACKUP_EXPORT_DONE).performScrollTo().assertExists()
@@ -279,9 +334,13 @@ class ProfileBackupTest {
     @Test
     fun importBackup_asNewProfile_onFreshRepository() {
         runBlocking { createAndroidProfileStore(ctx, TEST_DB).saveCloudUid("uid_045_asnew_a") }
+        val seedRepoA = newRepo(TEST_DB, "uid_045_asnew_a")
+        compose.waitUntil(5_000) { seedRepoA.profilesLoaded.value }
+        val seededEllaId = seedElla(seedRepoA, TEST_DB)
+        runBlocking { seedRepoA.buildProfileBackup(seededEllaId) }
+
         val repoA = newRepo(TEST_DB, "uid_045_asnew_a")
         compose.waitUntil(5_000) { repoA.profilesLoaded.value }
-        seedElla(repoA)
         val pickerA = InMemoryProfileFilePicker()
 
         var hostRepo by mutableStateOf(repoA)
@@ -318,17 +377,28 @@ class ProfileBackupTest {
         // "Ella" shows both as the sibling chip and in the name card (doc/plans/050).
         compose.onAllNodesWithText("Ella")[0].assertExists()
         compose.onNodeWithText("7").assertExists()
+        compose.onNodeWithText("12 min").performScrollTo().assertExists()
+        compose.onNodeWithText("18 st").performScrollTo().assertExists()
+        compose.onNodeWithText("korallrev").performScrollTo().assertExists()
+        compose.onNodeWithText("Vad blir 8 × 7?").performScrollTo().assertExists()
+        compose.onNodeWithText("OlleKompis", substring = true).performScrollTo().assertExists()
         shot("import_as_new")
 
         compose.waitUntil(5_000) {
             runBlocking { createAndroidProfileStore(ctx, TEST_DB_FRESH).loadCloudUid() } == "uid_045_asnew_a"
         }
+        runBlocking { repoB.buildProfileBackup(ellaId) }
         val repoC = newRepo(TEST_DB_FRESH, "uid_045_asnew_a")
         compose.waitUntil(5_000) { repoC.profilesLoaded.value }
         val ellaC = repoC.profiles.value.first { it.id == ellaId }
         assertEquals(7, ellaC.totalStars)
+        assertEquals("card_ella_072", ellaC.friendCardId)
         assertEquals("uid_045_asnew_a", repoC.cloudUid.value)
         assertTrue(repoC.levelProgressByProfile.value[ellaId]?.values.orEmpty().any { it.starsEarned == 3 })
+        assertEquals(720, repoC.dailyActivityByProfile.value[ellaId]?.get("2026-11-27")?.readingSecondsCompleted)
+        assertEquals("korallrev", repoC.struggledWordsByProfile.value[ellaId]?.single()?.wordNormalized)
+        assertEquals("Vad blir 8 × 7?", repoC.mathErrorsByProfile.value[ellaId]?.single()?.problemPrompt)
+        assertEquals("OlleKompis", repoC.friendsByProfile.value[ellaId]?.single()?.label)
     }
 
     @Test

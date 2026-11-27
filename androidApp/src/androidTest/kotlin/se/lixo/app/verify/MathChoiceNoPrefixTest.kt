@@ -21,11 +21,13 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import se.lixo.app.domain.content.MathChoices
 import se.lixo.app.domain.engine.MathEngine
 import se.lixo.app.domain.model.TaskType
 import se.lixo.app.platform.AndroidPlatformContext
@@ -76,7 +78,8 @@ class MathChoiceNoPrefixTest {
             tasks[it.taskId]?.let { t -> t.type == TaskType.MATH && t.mathProblems.isNotEmpty() } == true
         }
         val task = tasks.getValue(level.taskId)
-        val problem = task.mathProblems.first()
+        val seed = 35L
+        val problem = MathChoices.shuffleForTask(task.mathProblems, Random(seed)).first()
 
         compose.setContent {
             val content = repo.content.active.value
@@ -93,7 +96,8 @@ class MathChoiceNoPrefixTest {
                         content = content,
                         onEquipItem = {},
                         onSelectAvatar = {},
-                        onCloseToMap = {}
+                        onCloseToMap = {},
+                        choiceSeed = seed
                     )
                 }
             }

@@ -512,7 +512,36 @@ class BundledCatalogRenderTest {
             "item_hat_stora_ogon_solglasogon",
             "item_hand_left_arg_fluga",
             "item_shoulders_back_delad_skarm_ryggsack",
-            "item_hand_right_ljusa_ogon_mikrofon"
+            "item_hand_right_ljusa_ogon_mikrofon",
+            // 069 + 074 custom-shape FACE items
+            "item_face_bedragartunga",
+            "item_face_pixelbrillor",
+            "item_face_ninjamask",
+            "item_face_rymdvisir",
+            "item_face_lasglasogon",
+            "item_face_hjartglasogon",
+            "item_face_tred_glasogon",
+            "item_face_skidglasogon",
+            "item_face_kattmask",
+            "item_face_fjarilsglasogon",
+            "item_face_flamglasogon",
+            "item_face_vr_glasogon",
+            "item_face_cyklopvisir",
+            "item_face_robotvisir",
+            "item_face_rosiga_kinder",
+            "item_face_nosplaster",
+            "item_face_sportmalning",
+            "item_face_stjarnfracknar",
+            "item_face_morrharsnos",
+            "item_face_regnbagsmalning",
+            "item_face_visselpipa",
+            "item_face_tuggummibubbla",
+            "item_face_vampyrtander",
+            "item_face_piratskagg",
+            "item_face_detektivpipa",
+            "item_face_ros_i_mun",
+            "item_face_trollkarlsskagg",
+            "item_face_drakeld"
         )
     }
 }

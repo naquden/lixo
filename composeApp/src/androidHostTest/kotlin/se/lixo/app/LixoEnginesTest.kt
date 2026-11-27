@@ -1576,17 +1576,15 @@ class LixoEnginesTest {
             "Vad blir 3 + 1?",
             "Vad blir 1 + 4?"
         )
-        val n1Choices = listOf(
-            listOf("1", "3", "2", "4"),
-            listOf("2", "4", "5", "3"),
-            listOf("3", "2", "4", "5"),
-            listOf("3", "4", "5", "6"),
-            listOf("3", "5", "4", "6"),
-            listOf("4", "6", "7", "5")
-        )
+        val n1Answers = listOf("2", "3", "3", "4", "4", "5")
         val n1Problems = MathCurriculum.buildMathProblems(1, MathCurriculum.orderForMathIndex(1))
         assertEquals(n1Prompts, n1Problems.map { it.promptSv })
-        assertEquals(n1Choices, n1Problems.map { it.choices })
+        assertEquals(n1Answers, n1Problems.map { it.correctAnswer })
+        n1Problems.forEach { p ->
+            assertEquals(4, p.choices.size)
+            assertEquals(4, p.choices.distinct().size)
+            assertTrue(p.correctAnswer in p.choices)
+        }
 
         val n31Prompts = listOf(
             "Vad blir 4 - 2?",
@@ -2102,26 +2100,24 @@ class LixoEnginesTest {
     }
 
     @Test
-    fun lastWordMissed_candidateOnlyWhenStalledOnLastWord() {
-        val delay = BalanceConfig.LAST_WORD_MISSED_FALLBACK_DELAY_MS
+    fun lastWordMissed_unlocksImmediatelyOnLastWord_notAtStart() {
         val start = alignmentEngine.startSession("Katten Lixo hittar en stjärna.", ReadingMode.AI_LISTENING, false)
-        assertFalse(alignmentEngine.isLastWordMissedCandidate(start, delay * 10), "Not at session start")
+        assertFalse(alignmentEngine.isAiFinishButtonVisible(start), "Not at session start while countdown remains")
 
         val onLast = readAllButLast("Katten Lixo hittar en stjärna.")
         assertEquals(onLast.words.lastIndex, onLast.currentWordIndex)
-        assertFalse(alignmentEngine.isLastWordMissedCandidate(onLast, delay - 1))
-        assertTrue(alignmentEngine.isLastWordMissedCandidate(onLast, delay))
+        assertTrue(alignmentEngine.isAiFinishButtonVisible(onLast), "Immediate when only unread last word remains")
 
         val manual = alignmentEngine.startSession("Katten Lixo.", ReadingMode.MANUAL, false)
             .copy(currentWordIndex = 1)
-        assertFalse(alignmentEngine.isLastWordMissedCandidate(manual, delay))
+        assertFalse(alignmentEngine.isAiFinishButtonVisible(manual))
 
         val awaiting = alignmentEngine.processRecognizedTokens(
             readAllButLast("Katten Lixo hittar en stjärna.", skipIndex = 1),
             listOf(RecognizedSpeechToken("stjärna", "stjärna", 0.95f, 900L))
         )
         assertTrue(awaiting.isAwaitingUnreadWords)
-        assertFalse(alignmentEngine.isLastWordMissedCandidate(awaiting, delay))
+        assertFalse(alignmentEngine.isAiFinishButtonVisible(awaiting))
     }
 
     @Test
@@ -2154,32 +2150,99 @@ class LixoEnginesTest {
     }
 
     @Test
-    fun creditMissedLastWord_noOpWhenNotOnLastWord() {
+    fun creditMissedLastWord_noOpBeforeCountdownOrNearEnd() {
         val start = alignmentEngine.startSession("Katten Lixo hittar en stjärna.", ReadingMode.AI_LISTENING, false)
         assertEquals(start, alignmentEngine.creditMissedLastWord(start))
     }
 
     @Test
-    fun lastParagraphFallback_requiresMinProgressAndDelay() {
-        val story = "Ett två tre fyra fem sex sju åtta nio tio."
-        var session = alignmentEngine.startSession(story, ReadingMode.AI_LISTENING, false)
+    fun aiReadingCountdown_startsFromExpectedDuration_andUnlocksAtZero() {
+        val fortyWords = (1..40).joinToString(" ") { "ord$it" }
+        var session = alignmentEngine.startSession(
+            storyText = fortyWords,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false,
+            referenceWpm = 40
+        )
+        assertEquals(60_000L, session.aiExpectedReadingMillis)
+        assertEquals(60, session.aiFallbackRemainingSeconds)
+        assertFalse(alignmentEngine.isAiFinishButtonVisible(session))
+
+        session = alignmentEngine.onTick(session, deltaMillis = 59_000L, millisSinceLastWordAdvance = 59_000L)
+        assertEquals(1, session.aiFallbackRemainingSeconds)
+        assertFalse(alignmentEngine.isAiFinishButtonVisible(session))
+        assertEquals(session, alignmentEngine.creditMissedLastWord(session))
+
+        session = alignmentEngine.onTick(session, deltaMillis = 1_000L, millisSinceLastWordAdvance = 60_000L)
+        assertEquals(0, session.aiFallbackRemainingSeconds)
+        assertTrue(alignmentEngine.isAiFinishButtonVisible(session))
+    }
+
+    @Test
+    fun aiReadingCountdown_zeroWordsHeard_completesWithoutFalseStruggledWords() {
+        val story = "Katten Lixo hittar en glittrande stjärna vid skogens gröna kant."
+        var session = alignmentEngine.startSession(
+            storyText = story,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false,
+            referenceWpm = 40
+        )
+        session = alignmentEngine.onTick(
+            session,
+            deltaMillis = BalanceConfig.STUCK_WORD_PROMPT_DELAY_MS,
+            millisSinceLastWordAdvance = BalanceConfig.STUCK_WORD_PROMPT_DELAY_MS
+        )
+        assertTrue(session.words.first().needsPractice)
+        assertTrue(session.struggledWordsNormalized.isNotEmpty())
+
+        val remaining = session.aiExpectedReadingMillis - session.elapsedMillis
+        session = alignmentEngine.onTick(
+            session,
+            deltaMillis = remaining,
+            millisSinceLastWordAdvance = BalanceConfig.STUCK_WORD_PROMPT_DELAY_MS + remaining
+        )
+        assertTrue(alignmentEngine.isAiFinishButtonVisible(session))
+
+        val result = alignmentEngine.creditMissedLastWord(session)
+        assertTrue(result.isCompleted)
+        assertFalse(result.isAwaitingUnreadWords)
+        assertTrue(result.words.none { it.needsPractice })
+        assertTrue(result.struggledWordsNormalized.isEmpty())
+    }
+
+    @Test
+    fun aiReadingCountdown_showsImmediatelyWhenNearEndOrLastParagraphMissed() {
+        val singlePara = "Ett två tre fyra fem sex sju åtta nio tio."
+        var session = alignmentEngine.startSession(singlePara, ReadingMode.AI_LISTENING, false, referenceWpm = 40)
+        session = alignmentEngine.onTick(session, deltaMillis = 2_000L, millisSinceLastWordAdvance = 2_000L)
+
         val tokens70 = listOf("ett", "två", "tre", "fyra", "fem", "sex", "sju")
             .mapIndexed { i, w -> RecognizedSpeechToken(w, w, 0.95f, (i + 1) * 100L) }
         session = alignmentEngine.processRecognizedTokens(session, tokens70)
         assertFalse(
-            alignmentEngine.isLastWordMissedCandidate(session, BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS * 3),
-            "70% progress must not trigger final-paragraph fallback"
+            alignmentEngine.isAiFinishButtonVisible(session),
+            "70% progress must keep showing countdown while time remains"
         )
 
         session = alignmentEngine.processRecognizedTokens(
             session,
             listOf(RecognizedSpeechToken("åtta", "åtta", 0.95f, 800L))
         )
-        assertFalse(
-            alignmentEngine.isLastWordMissedCandidate(session, BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS - 1)
-        )
         assertTrue(
-            alignmentEngine.isLastWordMissedCandidate(session, BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS)
+            alignmentEngine.isAiFinishButtonVisible(session),
+            "80% progress must show Jag har läst klart immediately without stall delay"
+        )
+
+        val multiPara = "Första stycket med sex enkla ord.\n\nAndra stycket med sex nya ord.\n\nSista stycket har sex ord."
+        var multiSession = alignmentEngine.startSession(multiPara, ReadingMode.AI_LISTENING, false, referenceWpm = 40)
+        assertEquals(12, multiSession.lastParagraphStartWordIndex)
+        val firstTwoParagraphs = multiSession.words.take(12).mapIndexed { i, w ->
+            RecognizedSpeechToken(w.displayText, w.normalizedText, 0.95f, (i + 1) * 100L)
+        }
+        multiSession = alignmentEngine.processRecognizedTokens(multiSession, firstTwoParagraphs)
+        assertTrue(
+            alignmentEngine.isAiFinishButtonVisible(multiSession),
+            "Reaching the final paragraph of a multi-paragraph story unlocks Jag har läst klart immediately"
         )
     }
 
@@ -3218,6 +3281,93 @@ class LixoEnginesTest {
 
         assertTrue(outcome.newlyUnlockedRewards.none { it.source == RewardSource.LEVEL })
         assertTrue(outcome.newlyUnlockedRewards.none { it.item.id == curatedId })
+    }
+
+    @Test
+    fun seededSwedishStories_matchBundledJsonAndFollowLixoBillyKokoExpedition() {
+        val bundleFile = listOf(
+            java.io.File("src/commonMain/composeResources/files/seed_campaign_content.json"),
+            java.io.File("composeApp/src/commonMain/composeResources/files/seed_campaign_content.json")
+        ).first { it.exists() }
+        val jsonRoot = kotlinx.serialization.json.Json.parseToJsonElement(bundleFile.readText()).let {
+            it as kotlinx.serialization.json.JsonObject
+        }
+        val jsonLevels = (jsonRoot.getValue("levels") as kotlinx.serialization.json.JsonArray)
+            .map { it as kotlinx.serialization.json.JsonObject }
+            .filter { (it.getValue("subject") as kotlinx.serialization.json.JsonPrimitive).content == "SWEDISH" }
+            .sortedBy { (it.getValue("order") as kotlinx.serialization.json.JsonPrimitive).content.toInt() }
+        val jsonTasksById = (jsonRoot.getValue("tasks") as kotlinx.serialization.json.JsonArray)
+            .map { it as kotlinx.serialization.json.JsonObject }
+            .associateBy { (it.getValue("id") as kotlinx.serialization.json.JsonPrimitive).content }
+
+        val (seededLevels, seededTasks) = LixoRepository.buildSeedCampaignLevelsAndTasks(emptyList())
+        val svLevels = seededLevels.filter { it.subject == Subject.SWEDISH }.sortedBy { it.order }
+
+        assertEquals(40, svLevels.size)
+        assertEquals(40, jsonLevels.size)
+
+        val seenStories = mutableSetOf<String>()
+        for ((seededLevel, jsonLevel) in svLevels.zip(jsonLevels)) {
+            val jsonId = (jsonLevel.getValue("id") as kotlinx.serialization.json.JsonPrimitive).content
+            val jsonTitle = (jsonLevel.getValue("title") as kotlinx.serialization.json.JsonPrimitive).content
+            val jsonTaskId = (jsonLevel.getValue("taskId") as kotlinx.serialization.json.JsonPrimitive).content
+            val jsonText = (jsonTasksById.getValue(jsonTaskId).getValue("textContent") as kotlinx.serialization.json.JsonPrimitive).content
+
+            assertEquals(jsonId, seededLevel.id)
+            assertEquals(jsonTitle, seededLevel.title, "Title drift on ${seededLevel.id}")
+            val seededText = seededTasks.getValue(seededLevel.taskId).textContent ?: ""
+            assertEquals(jsonText, seededText, "Story text drift on ${seededLevel.id}")
+            assertTrue(seededText.isNotBlank())
+            assertTrue(seenStories.add(seededText), "Duplicate Swedish story on ${seededLevel.id}")
+
+            val tokens = alignmentEngine.tokenizeStory(seededText)
+            assertTrue(tokens.isNotEmpty())
+            for (tok in tokens) {
+                assertTrue(tok.normalizedText.isNotBlank(), "Blank normalized token in ${seededLevel.id}: ${tok.displayText}")
+                assertTrue(tok.normalizedText.none { it.isDigit() }, "Digit token in ${seededLevel.id}: ${tok.displayText}")
+            }
+            assertTrue(
+                tokens.last().normalizedText.length >= 3,
+                "${seededLevel.id} must end on >= 3-letter word, got '${tokens.last().displayText}'"
+            )
+            var shortStreak = 0
+            for (tok in tokens) {
+                if (tok.normalizedText.length <= 2) {
+                    shortStreak++
+                    assertTrue(shortStreak <= 2, "${seededLevel.id} has >2 consecutive <=2-letter words near '${tok.displayText}'")
+                } else {
+                    shortStreak = 0
+                }
+            }
+        }
+
+        // Level 1 invariants (33 words -> 50s at 40 WPM, starts with "Lixo är").
+        val level1Tokens = alignmentEngine.tokenizeStory(seededTasks.getValue("task_1").textContent ?: "")
+        assertEquals(33, level1Tokens.size)
+        assertEquals("lixo", level1Tokens[0].normalizedText)
+        assertEquals("är", level1Tokens[1].normalizedText)
+
+        // Continuous expedition narrative & science milestones across course_sv_1..3.
+        val course1Text = svLevels.filter { it.courseId == "course_sv_1" }
+            .joinToString(" ") { seededTasks.getValue(it.taskId).textContent.orEmpty() }
+            .lowercase()
+        for (kw in listOf("lixo", "billy", "djungel", "ekvatorn", "kamouflage", "kretslopp", "fossil", "ubåt")) {
+            assertTrue(kw in course1Text, "course_sv_1 missing milestone '$kw'")
+        }
+
+        val course2Text = svLevels.filter { it.courseId == "course_sv_2" }
+            .joinToString(" ") { seededTasks.getValue(it.taskId).textContent.orEmpty() }
+            .lowercase()
+        for (kw in listOf("korallrev", "skymningszonen", "bioluminiscens", "ballasttankar", "basalt", "koko", "vulkan")) {
+            assertTrue(kw in course2Text, "course_sv_2 missing milestone '$kw'")
+        }
+
+        val course3Text = svLevels.filter { it.courseId == "course_sv_3" }
+            .joinToString(" ") { seededTasks.getValue(it.taskId).textContent.orEmpty() }
+            .lowercase()
+        for (kw in listOf("jordskorpan", "tektoniska", "manteln", "diamanter", "kärnan", "rotera", "konvektion", "kretslopp")) {
+            assertTrue(kw in course3Text, "course_sv_3 missing milestone '$kw'")
+        }
     }
 }
 

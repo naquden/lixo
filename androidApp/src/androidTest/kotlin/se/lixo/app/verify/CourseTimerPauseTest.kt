@@ -24,6 +24,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import se.lixo.app.domain.content.EnglishChoices
+import se.lixo.app.domain.content.MathChoices
 import se.lixo.app.domain.engine.MathEngine
 import se.lixo.app.domain.model.CampaignLevel
 import se.lixo.app.domain.model.HomeworkTask
@@ -149,18 +150,21 @@ class CourseTimerPauseTest {
         val task = tasks.getValue(level.taskId)
         assertTrue(task.mathProblems.size >= 2)
 
+        val seed = 11L
+        val shuffled = MathChoices.shuffleForTask(task.mathProblems, Random(seed))
+
         runPauseScenario(
             prefix = "math",
             level = level,
             task = task,
-            choiceSeed = null,
+            choiceSeed = seed,
             clickCorrect = { i ->
-                val problem = task.mathProblems[i]
+                val problem = shuffled[i]
                 val idx = problem.choices.indexOf(problem.correctAnswer)
                 compose.onNodeWithTag(MATH_CHOICE_TAG_PREFIX + idx).performScrollTo().performClick()
             },
             clickWrong = { i ->
-                val problem = task.mathProblems[i]
+                val problem = shuffled[i]
                 val idx = problem.choices.indexOfFirst { it != problem.correctAnswer }
                 compose.onNodeWithTag(MATH_CHOICE_TAG_PREFIX + idx).performScrollTo().performClick()
             }

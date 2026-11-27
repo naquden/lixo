@@ -425,7 +425,12 @@ fun LixoApp(
                                     subject = playingLevel.subject,
                                     levelId = playingLevel.id,
                                     isAiMode = true,
-                                    mathFirstTryByType = scoreResult.firstTryCorrectByType
+                                    mathFirstTryByType = scoreResult.firstTryCorrectByType,
+                                    isFinalMapBonus = CourseBonusCurriculum.isFinalMapBonusLevel(
+                                        levelId = playingLevel.id,
+                                        subject = playingLevel.subject,
+                                        levels = levels
+                                    )
                                 ),
                                 events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault())
                             )

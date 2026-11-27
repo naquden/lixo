@@ -28,7 +28,7 @@ class BundledPackValidTest {
     @Test
     fun bundledPackIsAcceptedWithZeroSkips() {
         val json = BundledTestContent.json
-        val achievementIds = LixoRepository.seedAchievementIds()
+        val achievementIds = LixoRepository.fixedRewardAchievementIds()
         val result = ContentPackValidator.validate(json, achievementIds, previous = null, requireNewerVersion = false)
 
         val accepted = when (result) {
@@ -268,8 +268,9 @@ class BundledPackValidTest {
             assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
         }
 
-        // 069: FACE ("Ansikte") slot items (8 template styles + 4 custom items).
+        // 069 + 074: FACE ("Ansikte") slot items (60 total: 32 template items + 28 custom items across all 5 rarities).
         val expectedFaceItems = listOf(
+            // 069 initial 12
             "item_face_solglasogon_korpsvart",
             "item_face_stjarnbrillor_solgyllene",
             "item_face_hjaltemask_kungabla",
@@ -281,17 +282,72 @@ class BundledPackValidTest {
             "item_face_bedragartunga",
             "item_face_pixelbrillor",
             "item_face_ninjamask",
-            "item_face_rymdvisir"
+            "item_face_rymdvisir",
+            // 074 template variants (24)
+            "item_face_solglasogon_rosenrosa",
+            "item_face_solglasogon_isbla",
+            "item_face_solglasogon_regnbags",
+            "item_face_stjarnbrillor_lavendellila",
+            "item_face_stjarnbrillor_korallrod",
+            "item_face_stjarnbrillor_kosmisk",
+            "item_face_hjaltemask_glodande",
+            "item_face_hjaltemask_nattsvart",
+            "item_face_hjaltemask_galax",
+            "item_face_monokel_silverglans",
+            "item_face_monokel_barnstensgul",
+            "item_face_monokel_djuphavsbla",
+            "item_face_mustasch_nattsvart",
+            "item_face_mustasch_vintervit",
+            "item_face_mustasch_gyllene",
+            "item_face_dykarmask_myllergron",
+            "item_face_dykarmask_korallrod",
+            "item_face_dykarmask_djuphavsbla",
+            "item_face_piratlapp_rostbrun",
+            "item_face_piratlapp_glodande",
+            "item_face_piratlapp_gyllene",
+            "item_face_pajasnasa_rosenrosa",
+            "item_face_pajasnasa_isbla",
+            "item_face_pajasnasa_regnbags",
+            // 074 custom-shape items (24)
+            "item_face_lasglasogon",
+            "item_face_hjartglasogon",
+            "item_face_tred_glasogon",
+            "item_face_skidglasogon",
+            "item_face_kattmask",
+            "item_face_fjarilsglasogon",
+            "item_face_flamglasogon",
+            "item_face_vr_glasogon",
+            "item_face_cyklopvisir",
+            "item_face_robotvisir",
+            "item_face_rosiga_kinder",
+            "item_face_nosplaster",
+            "item_face_sportmalning",
+            "item_face_stjarnfracknar",
+            "item_face_morrharsnos",
+            "item_face_regnbagsmalning",
+            "item_face_visselpipa",
+            "item_face_tuggummibubbla",
+            "item_face_vampyrtander",
+            "item_face_piratskagg",
+            "item_face_detektivpipa",
+            "item_face_ros_i_mun",
+            "item_face_trollkarlsskagg",
+            "item_face_drakeld"
         )
+        assertEquals(60, expectedFaceItems.size)
+        val faceRarities = mutableSetOf<Rarity>()
         for (id in expectedFaceItems) {
             val item = active.itemsById[id]
-            assertTrue(item != null, "missing 069 face item $id")
+            assertTrue(item != null, "missing face item $id")
             assertEquals(EquipmentSlot.FACE, item.slot, "$id should have slot FACE")
             assertEquals(ItemPool.STANDARD, item.pool, "$id should be in STANDARD pool")
             val poolIds = active.standardPoolByRarity.getValue(item.rarity).map { it.id }.toSet()
             assertTrue(id in poolIds, "$id should be in standardPoolByRarity[${item.rarity}]")
             assertTrue(!svStrings[item.nameKey].isNullOrBlank(), "$id Swedish name blank")
             assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
+            faceRarities += item.rarity
         }
+        assertEquals(Rarity.entries.toSet(), faceRarities, "FACE slot must cover all 5 rarities")
+        assertEquals(60, pack.items.count { it.slot == EquipmentSlot.FACE })
     }
 }
