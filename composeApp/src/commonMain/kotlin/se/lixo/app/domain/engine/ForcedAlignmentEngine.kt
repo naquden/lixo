@@ -27,6 +27,8 @@ data class ReadingAlignmentSessionState(
     val struggledWordsNormalized: Set<String> = emptySet(),
     val elapsedMillis: Long = 0L,
     val manualModeMinRequiredMillis: Long = 0L,
+    val aiExpectedReadingMillis: Long = 0L,
+    val lastParagraphStartWordIndex: Int? = null,
     val isCompleted: Boolean = false,
     val isAwaitingUnreadWords: Boolean = false,
     val unmatchedSinceAdvance: List<String> = emptyList()
@@ -36,6 +38,14 @@ data class ReadingAlignmentSessionState(
 
     val currentWord: StoryWordToken?
         get() = words.getOrNull(currentWordIndex)
+
+    /** Whole seconds remaining on the AI expected-reading countdown (0 when ready or not AI mode). */
+    val aiFallbackRemainingSeconds: Int
+        get() {
+            if (mode != ReadingMode.AI_LISTENING) return 0
+            val remaining = (aiExpectedReadingMillis - elapsedMillis).coerceAtLeast(0L)
+            return ((remaining + 999L) / 1000L).toInt()
+        }
 
     /**
      * Manual Reading Mode rule (`project.md` §2):
@@ -102,13 +112,20 @@ class ForcedAlignmentEngine {
         storyText: String,
         mode: ReadingMode,
         isTimedChallengeRequested: Boolean,
-        wordAliases: Map<String, List<String>> = BalanceConfig.STT_WORD_ALIASES
+        wordAliases: Map<String, List<String>> = BalanceConfig.STT_WORD_ALIASES,
+        referenceWpm: Int = BalanceConfig.referenceWpmForDifficulty(1)
     ): ReadingAlignmentSessionState {
         // Timed challenges in reading require AI mode (project.md §2 "Tidsuppdrag i läsning kräver AI-läge")
         val effectiveTimedChallenge = isTimedChallengeRequested && mode == ReadingMode.AI_LISTENING
 
         val tokens = tokenizeStory(storyText, wordAliases)
         val minManualMillis = calculateMinimumManualReadingMillis()
+        val expectedAiMillis = if (mode == ReadingMode.AI_LISTENING) {
+            calculateExpectedAiReadingMillis(tokens.size, referenceWpm)
+        } else {
+            0L
+        }
+        val lastParagraphStartIdx = detectLastParagraphStartWordIndex(storyText)
 
         return ReadingAlignmentSessionState(
             mode = mode,
@@ -119,8 +136,33 @@ class ForcedAlignmentEngine {
             struggledWordsNormalized = emptySet(),
             elapsedMillis = 0L,
             manualModeMinRequiredMillis = minManualMillis,
+            aiExpectedReadingMillis = expectedAiMillis,
+            lastParagraphStartWordIndex = lastParagraphStartIdx,
             isCompleted = tokens.isEmpty()
         )
+    }
+
+    fun calculateExpectedAiReadingMillis(wordCount: Int, referenceWpm: Int): Long {
+        if (wordCount <= 0) return 0L
+        val safeWpm = max(1, referenceWpm)
+        val expectedSec = max(
+            BalanceConfig.AI_EXPECTED_READING_MIN_SECONDS,
+            (wordCount * 60 + safeWpm - 1) / safeWpm
+        )
+        return expectedSec * 1000L
+    }
+
+    private fun detectLastParagraphStartWordIndex(storyText: String): Int? {
+        val paragraphs = storyText
+            .trim()
+            .split(Regex("\\n\\s*\\n|\\n"))
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+        if (paragraphs.size < 2) return null
+        val wordsBeforeLast = paragraphs.dropLast(1).sumOf { para ->
+            para.split(Regex("\\s+")).count { it.isNotBlank() }
+        }
+        return wordsBeforeLast.takeIf { it > 0 }
     }
 
     fun tokenizeStory(
@@ -518,28 +560,51 @@ class ForcedAlignmentEngine {
     }
 
     /**
-     * True when the AI-Listening cursor sits on the very last story word and nothing has advanced for
-     * [BalanceConfig.LAST_WORD_MISSED_FALLBACK_DELAY_MS]: the child has most likely read everything and
-     * the recognizer missed the final word, so the "Jag har läst klart" fallback should be offered.
+     * True when the `"Jag har läst klart"` button should replace the subtle AI countdown bubble
+     * (`doc/plans/073-ai-reading-countdown-fallback.md`):
+     * 1. Expected reading countdown reached `0` (`elapsedMillis >= aiExpectedReadingMillis`), OR
+     * 2. Only the final unread word remains (`isOnUnreadLastWord`), OR
+     * 3. Near-end / final paragraph reached (`>= 80%` overall progress, or cursor is in the final
+     *    paragraph of a multi-paragraph story with `>= 80%` of earlier words completed).
      */
+    fun isAiFinishButtonVisible(state: ReadingAlignmentSessionState): Boolean {
+        if (state.mode != ReadingMode.AI_LISTENING ||
+            state.isCompleted ||
+            state.isAwaitingUnreadWords ||
+            state.words.isEmpty()
+        ) {
+            return false
+        }
+        if (state.elapsedMillis >= state.aiExpectedReadingMillis) return true
+        if (isOnUnreadLastWord(state)) return true
+        if (isNearEndFallbackEligible(state)) return true
+
+        val lastParaIdx = state.lastParagraphStartWordIndex
+        if (lastParaIdx != null &&
+            lastParaIdx >= state.words.size / 2 &&
+            state.currentWordIndex >= lastParaIdx
+        ) {
+            val completedBeforeLast = state.words.take(lastParaIdx).count { it.isCompleted }
+            if (completedBeforeLast.toFloat() / lastParaIdx.toFloat() >= BalanceConfig.LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS) {
+                return true
+            }
+        }
+        return false
+    }
+
     fun isLastWordMissedCandidate(
         state: ReadingAlignmentSessionState,
-        millisSinceLastWordAdvance: Long
-    ): Boolean =
-        (isOnUnreadLastWord(state) &&
-            millisSinceLastWordAdvance >= BalanceConfig.LAST_WORD_MISSED_FALLBACK_DELAY_MS) ||
-            (isNearEndFallbackEligible(state) &&
-                millisSinceLastWordAdvance >= BalanceConfig.LAST_PARAGRAPH_FALLBACK_DELAY_MS)
+        @Suppress("UNUSED_PARAMETER") millisSinceLastWordAdvance: Long = 0L
+    ): Boolean = isAiFinishButtonVisible(state)
 
     /**
-     * Credits the final word or final missed paragraph ("Jag har läst klart"). No-op unless
-     * either the cursor is on the unread last word or at least
-     * [BalanceConfig.LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS] of the story is completed. Earlier
-     * yellow words stay unread, so the session either completes or moves on to
+     * Credits remaining unread words from the reading cursor onwards ("Jag har läst klart",
+     * `doc/plans/073`). No-op unless [isAiFinishButtonVisible] holds. Earlier yellow words
+     * (`< currentWordIndex`) stay unread so the session either completes cleanly or moves to
      * "awaiting unread words".
      */
     fun creditMissedLastWord(state: ReadingAlignmentSessionState): ReadingAlignmentSessionState {
-        if (!isOnUnreadLastWord(state) && !isNearEndFallbackEligible(state)) return state
+        if (!isAiFinishButtonVisible(state)) return state
         val words = state.words.toMutableList()
         val clearedNormalized = mutableSetOf<String>()
         for (i in state.currentWordIndex.coerceAtLeast(0) until words.size) {

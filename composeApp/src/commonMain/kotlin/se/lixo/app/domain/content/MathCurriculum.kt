@@ -1,5 +1,6 @@
 package se.lixo.app.domain.content
 
+import kotlin.random.Random
 import se.lixo.app.domain.model.BalanceConfig
 import se.lixo.app.domain.model.MathProblem
 import se.lixo.app.domain.model.MathProblemType
@@ -382,30 +383,41 @@ object MathCurriculum {
 
     // --- Choices -------------------------------------------------------
 
-    fun buildChoices(correct: String, distractors: List<String>, order: Int, i: Int): List<String> {
-        val p = (order + i) % 4
-        val result = mutableListOf<String>()
-        result.addAll(distractors.subList(0, p))
-        result.add(correct)
-        result.addAll(distractors.subList(p, 3))
-        return result
+    fun buildChoices(
+        correct: String,
+        distractors: List<String>,
+        order: Int,
+        i: Int,
+        random: Random = Random(order * 1009 + i * 37 + 17)
+    ): List<String> = (distractors + correct).shuffled(random)
+
+    private fun numericDistractors(ans: Int, random: Random): List<String> {
+        val maxBelow = minOf(3, ans)
+        val rank = random.nextInt(maxBelow + 1)
+        val start = ans - rank
+        return (0..3)
+            .map { start + it }
+            .filter { it != ans }
+            .map { it.toString() }
     }
 
-    private fun numericDistractors(ans: Int): List<String> {
-        val raw = listOf(ans - 1, ans + 1, ans + 2)
-        return raw.map { if (it < 0) (ans + 3).toString() else it.toString() }
-    }
-
-    private fun moneyDistractors(ans: Int): List<String> {
-        val raw = listOf(ans - 5, ans + 5, ans + 10)
-        return raw.map { if (it < 0) (ans + 15).toString() else it.toString() }
+    private fun moneyDistractors(ans: Int, random: Random): List<String> {
+        val maxBelow = minOf(3, ans / 5)
+        val rank = random.nextInt(maxBelow + 1)
+        val start = ans - rank * 5
+        return (0..3)
+            .map { start + it * 5 }
+            .filter { it != ans }
+            .map { it.toString() }
     }
 
     private fun pad2(x: Int): String = x.toString().padStart(2, '0')
 
-    private fun clockDistractors(h: Int, m: Int): List<String> {
+    private val clockDistractorOffsets = listOf(-90, -60, -30, 30, 60, 90)
+
+    private fun clockDistractors(h: Int, m: Int, random: Random): List<String> {
         val t0 = (h % 12) * 60 + m
-        return listOf(-60, 60, 30).map { off ->
+        return clockDistractorOffsets.shuffled(random).take(3).map { off ->
             val t = (t0 + off).mod(720)
             val hour = if (t / 60 == 0) 12 else t / 60
             val minute = t % 60
@@ -516,7 +528,7 @@ object MathCurriculum {
         val emphasis: String? = null
     )
 
-    private fun render(kind: Kind, item: List<Int>, j: Int): Rendered {
+    private fun render(kind: Kind, item: List<Int>, j: Int, random: Random): Rendered {
         return when (kind) {
             Kind.ADD_SMALL -> {
                 val (a, b) = item
@@ -526,7 +538,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Börja på $a och räkna $b steg framåt på tallinjen.",
                     hint2 = "$a + $b = $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a + $b"
                 )
             }
@@ -538,7 +550,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Räkna från $a upp till 10. Hur många steg blev det?",
                     hint2 = "$a + $b = 10, så det fattas $b!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a + ? = 10"
                 )
             }
@@ -550,7 +562,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Dubbelt betyder samma tal två gånger: $a och $a till.",
                     hint2 = "$a + $a = $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a + $a"
                 )
             }
@@ -564,7 +576,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "$a behöver $need till för att bli ett helt tiotal (10).",
                     hint2 = "Dela upp $b i $need + $rest: $a + $need = 10, och 10 + $rest = $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a + $b"
                 )
             }
@@ -576,7 +588,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Lägg ihop entalen först: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}.",
                     hint2 = "Lägg sedan ihop tiotalen och hundratalen: $a + $b = $ans.",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a + $b"
                 )
             }
@@ -588,7 +600,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Lägg ihop entalen först: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. Det blir ett nytt tiotal!",
                     hint2 = "Glöm inte växlingen: $a + $b = $ans.",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a + $b"
                 )
             }
@@ -600,7 +612,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Starta på $a och backa $b steg bakåt.",
                     hint2 = "$a minus $b blir $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a - $b"
                 )
             }
@@ -613,7 +625,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Backa först ner till 10: $a - $o = 10.",
                     hint2 = "Backa sedan ${b - o} steg till: 10 - ${b - o} = $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a - $b"
                 )
             }
@@ -625,7 +637,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Ta tiotal minus tiotal: ${(a / 10) * 10} - ${(b / 10) * 10} = ${(a / 10 - b / 10) * 10}.",
                     hint2 = "Ta ental minus ental: ${a % 10} - ${b % 10} = ${a % 10 - b % 10}. Svaret blir $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a - $b"
                 )
             }
@@ -638,7 +650,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Ta först bort tiotalen: $a - ${(b / 10) * 10} = $r.",
                     hint2 = "Ta sedan bort entalen: $r - ${b % 10} = $ans!",
-                    distractors = numericDistractors(ans),
+                    distractors = numericDistractors(ans, random),
                     emphasis = "$a - $b"
                 )
             }
@@ -668,7 +680,7 @@ object MathCurriculum {
                     hint2 = hint2,
                     visualClockHour = h,
                     visualClockMinute = m,
-                    distractors = clockDistractors(h, m)
+                    distractors = clockDistractors(h, m, random)
                 )
             }
             Kind.MONEY -> {
@@ -689,7 +701,7 @@ object MathCurriculum {
                     hint1 = "Börja med det största: $v1 kr + $v2 kr = $s2 kr.",
                     hint2 = hint2,
                     visualMoneyBreakdownKr = item,
-                    distractors = moneyDistractors(ans)
+                    distractors = moneyDistractors(ans, random)
                 )
             }
             Kind.WORD_ADD -> {
@@ -701,7 +713,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Vi räknar addition: $a plus $b.",
                     hint2 = "$a + $b = $ans ${tpl.unit}!",
-                    distractors = numericDistractors(ans)
+                    distractors = numericDistractors(ans, random)
                 )
             }
             Kind.WORD_SUB -> {
@@ -713,7 +725,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Vi räknar subtraktion: $a minus $b.",
                     hint2 = "$a - $b = $ans ${tpl.unit} kvar!",
-                    distractors = numericDistractors(ans)
+                    distractors = numericDistractors(ans, random)
                 )
             }
             Kind.WORD_TWO_STEP -> {
@@ -727,7 +739,7 @@ object MathCurriculum {
                     correctAnswer = "$ans",
                     hint1 = "Steg 1: $a + $b = ${a + b}.",
                     hint2 = "Steg 2: ${a + b} - $c = $ans ${tpl.unit}!",
-                    distractors = numericDistractors(ans)
+                    distractors = numericDistractors(ans, random)
                 )
             }
             Kind.MIX -> error("MIX is not directly renderable")
@@ -749,8 +761,9 @@ object MathCurriculum {
                 else -> stage
             }
             val item = sourceStage.pool[j % sourceStage.pool.size]
-            val rendered = render(sourceStage.kind, item, j)
-            val choices = buildChoices(rendered.correctAnswer, rendered.distractors, order, i)
+            val problemRandom = Random(order * 1009 + i * 37 + 17)
+            val rendered = render(sourceStage.kind, item, j, problemRandom)
+            val choices = buildChoices(rendered.correctAnswer, rendered.distractors, order, i, problemRandom)
             val typeId = sourceStage.kind.type.id
             problems.add(
                 MathProblem(

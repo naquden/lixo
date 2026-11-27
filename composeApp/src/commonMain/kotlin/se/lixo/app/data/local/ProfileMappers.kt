@@ -7,9 +7,13 @@ import kotlinx.serialization.json.Json
 import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.DEFAULT_AVATAR_ID
 import se.lixo.app.domain.model.ChildProfile
+import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
+import se.lixo.app.domain.model.MathErrorLog
+import se.lixo.app.domain.model.MathProblemType
+import se.lixo.app.domain.model.StruggledWordLog
 import se.lixo.app.domain.social.Nickname
 
 internal const val LEGACY_DEFAULT_PRIMARY_TINT_HEX = 0xFFF5A623L
@@ -209,4 +213,73 @@ internal fun FriendProfile.toEntity(profileId: String): FriendEntity = FriendEnt
     label = label,
     addedAtEpochMillis = addedAtEpochMillis,
     revealedAtEpochMillis = revealedAtEpochMillis
+)
+
+internal fun DailyActivityRecord.toEntity(): DailyActivityEntity = DailyActivityEntity(
+    profileId = profileId,
+    calendarDateIso = calendarDateIso,
+    readingSecondsCompleted = readingSecondsCompleted,
+    readingTasksCompleted = readingTasksCompleted,
+    mathProblemsCompleted = mathProblemsCompleted,
+    mathTasksCompleted = mathTasksCompleted,
+    englishTasksCompleted = englishTasksCompleted,
+    geographyTasksCompleted = geographyTasksCompleted,
+    wordsReadCount = wordsReadCount
+)
+
+internal fun DailyActivityEntity.toDomain(): DailyActivityRecord = DailyActivityRecord(
+    profileId = profileId,
+    calendarDateIso = calendarDateIso,
+    readingSecondsCompleted = readingSecondsCompleted,
+    readingTasksCompleted = readingTasksCompleted,
+    mathProblemsCompleted = mathProblemsCompleted,
+    mathTasksCompleted = mathTasksCompleted,
+    englishTasksCompleted = englishTasksCompleted,
+    geographyTasksCompleted = geographyTasksCompleted,
+    wordsReadCount = wordsReadCount
+)
+
+internal fun StruggledWordLog.toEntity(): StruggledWordEntity = StruggledWordEntity(
+    id = id,
+    profileId = profileId,
+    wordNormalized = wordNormalized,
+    syllables = syllables,
+    levelId = levelId,
+    encounterCount = encounterCount,
+    lastEncounteredEpochMillis = lastEncounteredEpochMillis
+)
+
+internal fun StruggledWordEntity.toDomain(): StruggledWordLog = StruggledWordLog(
+    id = id,
+    profileId = profileId,
+    wordNormalized = wordNormalized,
+    syllables = syllables,
+    levelId = levelId,
+    encounterCount = encounterCount,
+    lastEncounteredEpochMillis = lastEncounteredEpochMillis
+)
+
+internal fun resolveMathProblemType(raw: String): MathProblemType =
+    MathProblemType.entries.firstOrNull {
+        it.id.equals(raw, ignoreCase = true) || it.name.equals(raw, ignoreCase = true)
+    } ?: MathProblemType.ADDITION
+
+internal fun MathErrorLog.toEntity(): MathErrorEntity = MathErrorEntity(
+    id = id,
+    profileId = profileId,
+    problemTypeId = problemType.id,
+    problemPrompt = problemPrompt,
+    wrongAttemptsCount = wrongAttemptsCount,
+    hintsUsedCount = hintsUsedCount,
+    timestampEpochMillis = timestampEpochMillis
+)
+
+internal fun MathErrorEntity.toDomain(): MathErrorLog = MathErrorLog(
+    id = id,
+    profileId = profileId,
+    problemType = resolveMathProblemType(problemTypeId),
+    problemPrompt = problemPrompt,
+    wrongAttemptsCount = wrongAttemptsCount,
+    hintsUsedCount = hintsUsedCount,
+    timestampEpochMillis = timestampEpochMillis
 )

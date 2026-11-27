@@ -26,6 +26,8 @@ import se.lixo.app.domain.model.Rarity
 import se.lixo.app.domain.model.RewardSource
 import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.model.achievementId
+import se.lixo.app.domain.model.rollsRewardByRarity
+import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.content.UnlockType
 
 class AchievementEngineTest {
@@ -652,15 +654,20 @@ class AchievementEngineTest {
     // --- (h) Seed ---
 
     @Test
-    fun seedAchievements_allZeroAndLocked_56Total_rewardItemsDistinctFromLevelPool() {
+    fun seedAchievements_allZeroAndLocked_64Total_rewardItemsDistinctFromLevelPool() {
         val achievements = LixoRepository.buildSeedAchievements(BundledTestContent.content.dropRules.achievementRewards)
-        assertEquals(56, achievements.size)
+        assertEquals(64, achievements.size)
         for (ach in achievements) {
             assertEquals(0, ach.currentCount)
             assertFalse(ach.isUnlocked)
-            val catalog = BundledTestContent.content.items
-            val item = catalog.single { it.id == ach.rewardItemId }
-            assertEquals(ach.id, achievementIdForItem(item.id))
+            if (ach.action?.rollsRewardByRarity == true) {
+                assertEquals("", ach.rewardItemId)
+                assertEquals(Rarity.LEGENDARY, ach.rarity)
+            } else {
+                val catalog = BundledTestContent.content.items
+                val item = catalog.single { it.id == ach.rewardItemId }
+                assertEquals(ach.id, achievementIdForItem(item.id))
+            }
         }
 
         for ((action, tiers) in achievements.groupBy { it.action }) {
@@ -669,7 +676,7 @@ class AchievementEngineTest {
             assertEquals((1..tiers.size).toList(), tierNumbers)
         }
 
-        val rewardIds = achievements.map { it.rewardItemId }.toSet()
+        val rewardIds = achievements.mapNotNull { it.rewardItemId.ifBlank { null } }.toSet()
         val levelRewardPoolIds = BundledTestContent.content.dropRules.levelRewards.map { it.itemId }.toSet()
         assertTrue(rewardIds.none { it in levelRewardPoolIds })
     }
@@ -680,6 +687,7 @@ class AchievementEngineTest {
         val catalog = BundledTestContent.content.items
         for (ach in achievements) {
             if (ach.id in HANDMADE_ACHIEVEMENT_IDS) continue
+            if (ach.action?.rollsRewardByRarity == true) continue
             val matches = catalog.filter { achievementIdForItem(it.id) == ach.id }
             assertEquals(1, matches.size, "expected exactly 1 catalog item for ${ach.id}")
             assertEquals(ach.rarity, matches.single().rarity)
@@ -730,8 +738,8 @@ class AchievementEngineTest {
             }
             tiers.forEach { allIds += achievementId(action, it) }
         }
-        assertEquals(56, allIds.size)
-        assertEquals(allIds.distinct(), allIds, "all 56 ids must be unique")
+        assertEquals(64, allIds.size)
+        assertEquals(allIds.distinct(), allIds, "all 64 ids must be unique")
 
         val legacyExpected = mapOf(
             "ach_speed_reader_5" to (5 to Rarity.EPIC),
@@ -1052,5 +1060,150 @@ class AchievementEngineTest {
         assertTrue("ach_read_story_3" in outcome.ownedRewardNextChallenges.map { it.id })
         assertTrue("ach_read_story_1" !in outcome.updatedProfile.pendingAchievementRewardIds)
         assertTrue("ach_read_story_1" in outcome.updatedProfile.unlockedAchievementIds)
+    }
+
+    // --- (l) Final map "?" 3-star Legendary achievements (plan 071) ---
+
+    @Test
+    fun finalBonusLevelIdForSubject_returnsEachMapsLastCourseBonusId() {
+        val (levels, _) = LixoRepository.buildSeedCampaignLevelsAndTasks(BundledTestContent.content.dropRules.levelRewards)
+        assertEquals("bonus_course_sv_3", CourseBonusCurriculum.finalBonusLevelIdForSubject(Subject.SWEDISH, levels))
+        assertEquals("bonus_course_math_3", CourseBonusCurriculum.finalBonusLevelIdForSubject(Subject.MATH, levels))
+        assertEquals("bonus_course_en_1", CourseBonusCurriculum.finalBonusLevelIdForSubject(Subject.ENGLISH, levels))
+        assertEquals("bonus_course_geo_1", CourseBonusCurriculum.finalBonusLevelIdForSubject(Subject.GEOGRAPHY, levels))
+    }
+
+    @Test
+    fun finalMapBonus_cumulativePerMap_unlocksAt1And4_ignoresLessThan3StarsAndNonFinal() {
+        val engine = AchievementEngine()
+        val allDefs = LixoRepository.buildSeedAchievements(BundledTestContent.content.dropRules.achievementRewards)
+        val bonusDefs = allDefs.filter { it.action?.rollsRewardByRarity == true }
+        val cases = listOf(
+            Triple(Subject.SWEDISH, "bonus_course_sv_3", "ach_bonus_swedish"),
+            Triple(Subject.MATH, "bonus_course_math_3", "ach_bonus_math"),
+            Triple(Subject.ENGLISH, "bonus_course_en_1", "ach_bonus_english"),
+            Triple(Subject.GEOGRAPHY, "bonus_course_geo_1", "ach_bonus_geography")
+        )
+
+        for ((subject, bonusId, idPrefix) in cases) {
+            var state = AchievementState()
+
+            // 2-star final bonus run does not count
+            state = engine.evaluate(
+                RunFacts(subject, bonusId, isAiMode = true, earnedStarsThisRun = 2, isFinalMapBonus = true),
+                state,
+                bonusDefs
+            ).state
+            assertTrue(state.unlockedIds.isEmpty())
+
+            // Non-final bonus or regular 3-star run does not count
+            state = engine.evaluate(
+                RunFacts(subject, "bonus_other", isAiMode = true, earnedStarsThisRun = 3, isFinalMapBonus = false),
+                state,
+                bonusDefs
+            ).state
+            assertTrue(state.unlockedIds.isEmpty())
+
+            // 1st 3-star final bonus unlocks tier 1 (and only this map's chain)
+            val eval1 = engine.evaluate(
+                RunFacts(subject, bonusId, isAiMode = true, earnedStarsThisRun = 3, isFinalMapBonus = true),
+                state,
+                bonusDefs
+            )
+            state = eval1.state
+            assertEquals(listOf("${idPrefix}_1"), eval1.newlyUnlocked.map { it.id })
+
+            // 2nd and 3rd 3-star runs advance count to 2 and 3 without unlocking tier 2
+            val eval2 = engine.evaluate(
+                RunFacts(subject, bonusId, isAiMode = true, earnedStarsThisRun = 3, isFinalMapBonus = true),
+                state,
+                bonusDefs
+            )
+            state = eval2.state
+            assertTrue(eval2.newlyUnlocked.isEmpty())
+
+            val eval3 = engine.evaluate(
+                RunFacts(subject, bonusId, isAiMode = true, earnedStarsThisRun = 3, isFinalMapBonus = true),
+                state,
+                bonusDefs
+            )
+            state = eval3.state
+            assertTrue(eval3.newlyUnlocked.isEmpty())
+
+            // 4th 3-star run ("3 times more") unlocks tier 2
+            val eval4 = engine.evaluate(
+                RunFacts(subject, bonusId, isAiMode = true, earnedStarsThisRun = 3, isFinalMapBonus = true),
+                state,
+                bonusDefs
+            )
+            assertEquals(listOf("${idPrefix}_4"), eval4.newlyUnlocked.map { it.id })
+        }
+    }
+
+    @Test
+    fun finalMapBonus_progressionAwardsLegendaryOn1stAnd4thRunWithNextChallenge() {
+        val engine = ProgressionAndGiftEngine(random = Random(71))
+        val achievements = LixoRepository.buildSeedAchievements(BundledTestContent.content.dropRules.achievementRewards)
+        val geoBonusDefs = achievements.filter { it.action == AchievementAction.BONUS_GEOGRAPHY }
+        val bonusLevel = CampaignLevel(
+            id = "bonus_course_geo_1",
+            courseId = "course_geo_1",
+            order = 190,
+            title = "Slumpbana: Världsresan",
+            biomeNameSv = "Världsresan",
+            subject = Subject.GEOGRAPHY,
+            difficulty = 3,
+            timeRequirementSeconds = 120,
+            referenceWpm = 0,
+            taskId = "task_bonus_course_geo_1"
+        )
+        val today = DailyActivityRecord(profileId = "p_bonus71", calendarDateIso = "2026-11-27")
+        var profile = ChildProfile(id = "p_bonus71", displayName = "Saga")
+        val owned = mutableSetOf<String>()
+
+        fun runOnce(stars: Int) = engine.recordLevelCompletion(
+            profile = profile,
+            level = bonusLevel,
+            previousProgress = null,
+            earnedStarsThisRun = stars,
+            completedInAiMode = true,
+            elapsedSeconds = 30,
+            achievedWpm = 0,
+            completedTimedChallenge = true,
+            eligibleForRepetitionGift = false,
+            clearedLevelsCountBeforeRun = 30,
+            content = BundledTestContent.content,
+            currentlyUnlockedItemIds = owned.toSet(),
+            todayActivityBeforeRun = today,
+            nowEpochMillis = 1L,
+            achievementDefinitions = geoBonusDefs,
+            runFacts = RunFacts(
+                subject = Subject.GEOGRAPHY,
+                levelId = bonusLevel.id,
+                isAiMode = true,
+                isFinalMapBonus = true
+            )
+        ).also { outcome ->
+            profile = outcome.updatedProfile
+            owned += outcome.newlyUnlockedItems.map { it.id }
+        }
+
+        // Run 1: 3 stars -> COURSE_BONUS (EPIC) + ACHIEVEMENT (LEGENDARY) + nextChallenge = tier 2
+        val r1 = runOnce(3)
+        assertEquals(Rarity.EPIC, r1.newlyUnlockedRewards.single { it.source == RewardSource.COURSE_BONUS }.item.rarity)
+        val leg1 = r1.newlyUnlockedRewards.single { it.source == RewardSource.ACHIEVEMENT }.item
+        assertEquals(Rarity.LEGENDARY, leg1.rarity)
+        assertEquals("ach_bonus_geography_4", r1.nextChallengeByRewardItemId[leg1.id]?.id)
+
+        // Runs 2 & 3: no achievement reward
+        assertTrue(runOnce(3).newlyUnlockedRewards.none { it.source == RewardSource.ACHIEVEMENT })
+        assertTrue(runOnce(3).newlyUnlockedRewards.none { it.source == RewardSource.ACHIEVEMENT })
+
+        // Run 4 (3 times more): second distinct LEGENDARY achievement reward, no further tier
+        val r4 = runOnce(3)
+        val leg2 = r4.newlyUnlockedRewards.single { it.source == RewardSource.ACHIEVEMENT }.item
+        assertEquals(Rarity.LEGENDARY, leg2.rarity)
+        assertTrue(leg2.id != leg1.id, "second legendary must be distinct from the first")
+        assertTrue(r4.nextChallengeByRewardItemId.isEmpty())
     }
 }

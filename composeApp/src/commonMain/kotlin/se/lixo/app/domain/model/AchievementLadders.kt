@@ -22,7 +22,11 @@ val AchievementAction.counting: ChainCounting
         AchievementAction.READ_ALOUD,
         AchievementAction.EXPLORE_WORLD -> ChainCounting.DISTINCT_LEVELS
         AchievementAction.FIRST_TRY,
-        AchievementAction.CLOCK_MONEY -> ChainCounting.CUMULATIVE
+        AchievementAction.CLOCK_MONEY,
+        AchievementAction.BONUS_SWEDISH,
+        AchievementAction.BONUS_MATH,
+        AchievementAction.BONUS_ENGLISH,
+        AchievementAction.BONUS_GEOGRAPHY -> ChainCounting.CUMULATIVE
         AchievementAction.COLLECT_STARS,
         AchievementAction.STREAK_DAY -> ChainCounting.MAX
     }
@@ -30,6 +34,13 @@ val AchievementAction.counting: ChainCounting
 /** Chains that only progress during AI-assisted reading runs. */
 val AchievementAction.requiresAiMode: Boolean
     get() = this == AchievementAction.READ_FAST || this == AchievementAction.READ_ALOUD
+
+/** Chains whose rewards are rolled by rarity from the chest pool rather than mapped in `dropRules.achievementRewards`. */
+val AchievementAction.rollsRewardByRarity: Boolean
+    get() = this == AchievementAction.BONUS_SWEDISH ||
+        this == AchievementAction.BONUS_MATH ||
+        this == AchievementAction.BONUS_ENGLISH ||
+        this == AchievementAction.BONUS_GEOGRAPHY
 
 /** The key used in [ChildProfile.achievementProgress]/[ChildProfile.achievementCountedLevelIds] for this chain's own counter. */
 val AchievementAction.chainKey: String
@@ -115,6 +126,22 @@ val ACHIEVEMENT_LADDERS: Map<AchievementAction, List<LadderTier>> = mapOf(
         LadderTier(20, Rarity.RARE),
         LadderTier(25, Rarity.EPIC),
         LadderTier(30, Rarity.LEGENDARY)
+    ),
+    AchievementAction.BONUS_SWEDISH to listOf(
+        LadderTier(1, Rarity.LEGENDARY),
+        LadderTier(4, Rarity.LEGENDARY)
+    ),
+    AchievementAction.BONUS_MATH to listOf(
+        LadderTier(1, Rarity.LEGENDARY),
+        LadderTier(4, Rarity.LEGENDARY)
+    ),
+    AchievementAction.BONUS_ENGLISH to listOf(
+        LadderTier(1, Rarity.LEGENDARY),
+        LadderTier(4, Rarity.LEGENDARY)
+    ),
+    AchievementAction.BONUS_GEOGRAPHY to listOf(
+        LadderTier(1, Rarity.LEGENDARY),
+        LadderTier(4, Rarity.LEGENDARY)
     )
 )
 

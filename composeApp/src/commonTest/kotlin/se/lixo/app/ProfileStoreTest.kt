@@ -22,10 +22,14 @@ import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.SampleContentPack
 import se.lixo.app.domain.model.BalanceConfig
 import se.lixo.app.domain.model.ChildProfile
+import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
+import se.lixo.app.domain.model.MathErrorLog
+import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.RenameProfileResult
+import se.lixo.app.domain.model.StruggledWordLog
 import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.social.Nickname
 
@@ -40,6 +44,9 @@ class FakeProfileStore : ProfileStore {
     val unlockedMeta = LinkedHashMap<String, UnlockedItemRecord>()
     val savedProfileIds = mutableListOf<String>()
     val levelProgress = LinkedHashMap<Pair<String, String>, LevelProgress>()
+    val dailyActivity = LinkedHashMap<Pair<String, String>, DailyActivityRecord>()
+    val struggledWords = LinkedHashMap<String, StruggledWordLog>()
+    val mathErrors = LinkedHashMap<String, MathErrorLog>()
     val friendsByProfile = LinkedHashMap<String, LinkedHashMap<String, FriendProfile>>()
     var cloudUid: String? = null
 
@@ -92,6 +99,42 @@ class FakeProfileStore : ProfileStore {
         progress.forEach { levelProgress[it.profileId to it.levelId] = it }
     }
 
+    override suspend fun loadDailyActivity(): List<DailyActivityRecord> = dailyActivity.values.toList()
+
+    override suspend fun saveDailyActivity(record: DailyActivityRecord) {
+        dailyActivity[record.profileId to record.calendarDateIso] = record
+    }
+
+    override suspend fun replaceDailyActivity(profileId: String, rows: List<DailyActivityRecord>) {
+        val keysToRemove = dailyActivity.keys.filter { it.first == profileId }
+        keysToRemove.forEach { dailyActivity.remove(it) }
+        rows.forEach { dailyActivity[it.profileId to it.calendarDateIso] = it }
+    }
+
+    override suspend fun loadStruggledWords(): List<StruggledWordLog> = struggledWords.values.toList()
+
+    override suspend fun saveStruggledWord(log: StruggledWordLog) {
+        struggledWords[log.id] = log
+    }
+
+    override suspend fun replaceStruggledWords(profileId: String, rows: List<StruggledWordLog>) {
+        val keysToRemove = struggledWords.values.filter { it.profileId == profileId }.map { it.id }
+        keysToRemove.forEach { struggledWords.remove(it) }
+        rows.forEach { struggledWords[it.id] = it }
+    }
+
+    override suspend fun loadMathErrors(): List<MathErrorLog> = mathErrors.values.toList()
+
+    override suspend fun saveMathError(log: MathErrorLog) {
+        mathErrors[log.id] = log
+    }
+
+    override suspend fun replaceMathErrors(profileId: String, rows: List<MathErrorLog>) {
+        val keysToRemove = mathErrors.values.filter { it.profileId == profileId }.map { it.id }
+        keysToRemove.forEach { mathErrors.remove(it) }
+        rows.forEach { mathErrors[it.id] = it }
+    }
+
     override suspend fun loadFriends(): Map<String, List<FriendProfile>> =
         friendsByProfile.mapValues { (_, byUid) -> byUid.values.toList() }
 
@@ -101,6 +144,12 @@ class FakeProfileStore : ProfileStore {
 
     override suspend fun deleteFriend(profileId: String, friendUid: String) {
         friendsByProfile[profileId]?.remove(friendUid)
+    }
+
+    override suspend fun replaceFriends(profileId: String, friends: List<FriendProfile>) {
+        val map = LinkedHashMap<String, FriendProfile>()
+        friends.forEach { map[it.userId] = it }
+        friendsByProfile[profileId] = map
     }
 
     override suspend fun updateFriendCard(profileId: String, friendUid: String, nick: Nickname, appearance: AvatarAppearance) {
@@ -134,6 +183,12 @@ class FakeProfileStore : ProfileStore {
 
     override suspend fun deleteFriendRemovalTombstone(profileId: String, friendUid: String) {
         tombstones.remove(profileId to friendUid)
+    }
+
+    override suspend fun replaceFriendRemovalTombstones(profileId: String, tombstones: List<FriendRemovalTombstone>) {
+        val keysToRemove = this.tombstones.keys.filter { it.first == profileId }
+        keysToRemove.forEach { this.tombstones.remove(it) }
+        tombstones.forEach { this.tombstones[profileId to it.friendUid] = it }
     }
 }
 
@@ -753,5 +808,48 @@ class ProfileStoreTest {
         val repoB = newRepo(store, isDebugBuild = false)
         repoB.profilesLoaded.first { it }
         assertEquals(otherHatId, repoB.profiles.value.single { it.id == ella.id }.appearance.equipped[EquipmentSlot.HAT])
+    }
+
+    // --- doc/plans/072: daily activity, struggled words, and math errors persist across restarts ---
+
+    @Test
+    fun dailyActivityStruggledWordsAndMathErrors_persistAcrossRepositoryInstances() = runTest {
+        val store = FakeProfileStore()
+        val repoA = newRepo(store, isDebugBuild = false)
+        repoA.profilesLoaded.first { it }
+        val ella = repoA.createProfile("Ella", 8)
+
+        val record = DailyActivityRecord(
+            profileId = ella.id,
+            calendarDateIso = "2026-11-27",
+            readingSecondsCompleted = 240,
+            readingTasksCompleted = 2,
+            mathProblemsCompleted = 14,
+            mathTasksCompleted = 2,
+            englishTasksCompleted = 1,
+            geographyTasksCompleted = 3,
+            wordsReadCount = 120
+        )
+        repoA.saveDailyActivity(record)
+        repoA.logStruggledWord(ella.id, "Kretslopp", "level_21")
+        repoA.logStruggledWord(ella.id, "kretslopp", "level_21")
+        repoA.logMathError(ella.id, MathProblemType.MULTIPLICATION, "Vad blir 6 × 7?", wrongAttempts = 2, hintsUsed = 1)
+        repoA.awaitPendingProfileWrites()
+
+        val repoB = newRepo(store, isDebugBuild = false)
+        repoB.profilesLoaded.first { it }
+
+        assertEquals(record, repoB.dailyActivityByProfile.value[ella.id]?.get("2026-11-27"))
+        val words = repoB.struggledWordsByProfile.value[ella.id].orEmpty()
+        assertEquals(1, words.size)
+        assertEquals("kretslopp", words.single().wordNormalized)
+        assertEquals(2, words.single().encounterCount)
+
+        val errors = repoB.mathErrorsByProfile.value[ella.id].orEmpty()
+        assertEquals(1, errors.size)
+        assertEquals(MathProblemType.MULTIPLICATION, errors.single().problemType)
+        assertEquals("Vad blir 6 × 7?", errors.single().problemPrompt)
+        assertEquals(2, errors.single().wrongAttemptsCount)
+        assertEquals(1, errors.single().hintsUsedCount)
     }
 }

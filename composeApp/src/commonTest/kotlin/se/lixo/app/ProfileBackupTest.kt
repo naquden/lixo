@@ -7,8 +7,13 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import se.lixo.app.data.local.BackupAppearance
+import se.lixo.app.data.local.BackupDailyActivity
+import se.lixo.app.data.local.BackupFriend
+import se.lixo.app.data.local.BackupFriendRemovalTombstone
 import se.lixo.app.data.local.BackupLevelProgress
+import se.lixo.app.data.local.BackupMathError
 import se.lixo.app.data.local.BackupProfile
+import se.lixo.app.data.local.BackupStruggledWord
 import se.lixo.app.data.local.BackupUnlockedItem
 import se.lixo.app.data.local.ProfileBackup
 import se.lixo.app.data.local.ProfileBackupError
@@ -17,9 +22,11 @@ import se.lixo.app.data.local.encodeProfileBackup
 import se.lixo.app.data.local.profileBackupFileName
 import se.lixo.app.data.local.toBackupProfile
 import se.lixo.app.data.local.toChildProfile
+import se.lixo.app.data.local.toDomain
 import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.EquipmentSlot
+import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.social.Nickname
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -71,6 +78,57 @@ class ProfileBackupTest {
         unlockedItems = listOf(
             BackupUnlockedItem("item_hat_test_cone", 10L, "LEVEL_REWARD"),
             BackupUnlockedItem("item_pants_test_shorts", 20L, "STAR_MILESTONE")
+        ),
+        dailyActivity = listOf(
+            BackupDailyActivity(
+                calendarDateIso = "2026-11-27",
+                readingSecondsCompleted = 180,
+                readingTasksCompleted = 2,
+                mathProblemsCompleted = 12,
+                mathTasksCompleted = 2,
+                englishTasksCompleted = 1,
+                geographyTasksCompleted = 3,
+                wordsReadCount = 95
+            )
+        ),
+        struggledWords = listOf(
+            BackupStruggledWord(
+                id = "sw_profile_ella_djungel",
+                wordNormalized = "djungel",
+                syllables = "djung-el",
+                levelId = "level_1",
+                encounterCount = 3,
+                lastEncounteredEpochMillis = 4_000L
+            )
+        ),
+        mathErrors = listOf(
+            BackupMathError(
+                id = "me_profile_ella_5000",
+                problemType = "multiplication",
+                problemPrompt = "Vad blir 7 × 8?",
+                wrongAttemptsCount = 2,
+                hintsUsedCount = 1,
+                timestampEpochMillis = 5_000L
+            )
+        ),
+        friends = listOf(
+            BackupFriend(
+                userId = "friend_uid_1",
+                cardId = "card_friend_1",
+                nick = Nickname(adj = 1, animal = 4, num = 19),
+                appearance = BackupAppearance(avatarId = "avatar_dog", equipped = mapOf("HAT" to "item_hat_test_cone")),
+                label = "Olle",
+                addedAtEpochMillis = 6_000L,
+                revealedAtEpochMillis = 6_500L
+            )
+        ),
+        friendRemovalTombstones = listOf(
+            BackupFriendRemovalTombstone(
+                friendUid = "removed_uid_9",
+                myCardId = "card_secret_123",
+                friendCardId = "card_removed_9",
+                createdAtEpochMillis = 7_000L
+            )
         )
     )
 
@@ -81,15 +139,21 @@ class ProfileBackupTest {
         val decoded = decodeProfileBackup(json).getOrThrow()
 
         assertEquals(backup.profile, decoded.profile)
+        assertEquals("card_secret_123", decoded.profile.friendCardId)
         assertEquals(backup.levelProgress, decoded.levelProgress)
         assertEquals(backup.unlockedItems, decoded.unlockedItems)
+        assertEquals(backup.dailyActivity, decoded.dailyActivity)
+        assertEquals(backup.struggledWords, decoded.struggledWords)
+        assertEquals(backup.mathErrors, decoded.mathErrors)
+        assertEquals(backup.friends, decoded.friends)
+        assertEquals(backup.friendRemovalTombstones, decoded.friendRemovalTombstones)
         assertEquals(backup.appVersionCode, decoded.appVersionCode)
         assertEquals(backup.exportedAtEpochMillis, decoded.exportedAtEpochMillis)
         assertEquals(backup.firebaseUid, decoded.firebaseUid)
     }
 
     @Test
-    fun decode_legacyBackupWithoutFirebaseUid_defaultsToNull() {
+    fun decode_legacyV1BackupWithoutNewFields_defaultsToNull() {
         val legacyJson = """
             {
               "format":"lixo-profile-backup",
@@ -101,7 +165,39 @@ class ProfileBackupTest {
         """.trimIndent()
         val decoded = decodeProfileBackup(legacyJson).getOrThrow()
         assertNull(decoded.firebaseUid)
+        assertNull(decoded.profile.friendCardId)
+        assertNull(decoded.dailyActivity)
+        assertNull(decoded.struggledWords)
+        assertNull(decoded.mathErrors)
+        assertNull(decoded.friends)
+        assertNull(decoded.friendRemovalTombstones)
         assertEquals("profile_legacy", decoded.profile.id)
+    }
+
+    @Test
+    fun decode_unknownMathProblemType_fallsBackSafely() {
+        val json = """
+            {
+              "format":"lixo-profile-backup",
+              "schemaVersion":1,
+              "exportedAtEpochMillis":123456,
+              "profile":{"id":"profile_math","displayName":"Math"},
+              "mathErrors":[
+                {
+                  "id":"me_1",
+                  "problemType":"FUTURE_CALCULUS",
+                  "problemPrompt":"Integrera x^2",
+                  "wrongAttemptsCount":1,
+                  "hintsUsedCount":2,
+                  "timestampEpochMillis":999
+                }
+              ]
+            }
+        """.trimIndent()
+        val decoded = decodeProfileBackup(json).getOrThrow()
+        val domainError = decoded.mathErrors!!.single().toDomain("profile_math")
+        assertEquals(MathProblemType.ADDITION, domainError.problemType)
+        assertEquals("Integrera x^2", domainError.problemPrompt)
     }
 
     @Test
@@ -158,14 +254,18 @@ class ProfileBackupTest {
     }
 
     @Test
-    fun export_stripsFriendCardIdAndHasNoFriends() {
-        val profile = sampleProfile()
-        val backup = ProfileBackup(exportedAtEpochMillis = 1L, profile = profile.toBackupProfile())
+    fun export_includesFriendCardIdFriendsAndLogs() {
+        val backup = sampleBackup()
         val json = encodeProfileBackup(backup)
 
-        assertFalse(json.contains("friendCardId"))
-        assertFalse(json.contains("card_secret_123"))
-        assertFalse(json.contains("friends"))
+        assertTrue(json.contains("\"friendCardId\""))
+        assertTrue(json.contains("card_secret_123"))
+        assertTrue(json.contains("\"friends\""))
+        assertTrue(json.contains("Olle"))
+        assertTrue(json.contains("\"dailyActivity\""))
+        assertTrue(json.contains("\"struggledWords\""))
+        assertTrue(json.contains("\"mathErrors\""))
+        assertTrue(json.contains("\"friendRemovalTombstones\""))
     }
 
     @Test

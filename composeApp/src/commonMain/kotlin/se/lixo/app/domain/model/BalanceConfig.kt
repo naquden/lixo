@@ -89,7 +89,9 @@ object BalanceConfig {
 
     /** Per-word alternate spellings the recognizer commonly produces for names/invented words, keyed by [se.lixo.app.domain.engine.ForcedAlignmentEngine.Companion.normalizeForAlignment]d target word. */
     val STT_WORD_ALIASES: Map<String, List<String>> = mapOf(
-        "lixo" to listOf("lixå", "lisso", "liksso", "lixxo", "licko", "lix", "lissa", "lixa", "liso", "leckso")
+        "lixo" to listOf("lixå", "lisso", "liksso", "lixxo", "licko", "lix", "lissa", "lixa", "liso", "leckso"),
+        "billy" to listOf("billi", "billie", "bily", "bille", "villig", "billig"),
+        "koko" to listOf("coco", "kåko", "kocko", "kåkå", "coko")
     )
 
     /** Requested number of N-best transcripts from the speech recognizer (`EXTRA_MAX_RESULTS`). */
@@ -120,22 +122,17 @@ object BalanceConfig {
     const val STUCK_WORD_PROMPT_DELAY_MS = 4_500L
 
     /**
-     * Milliseconds stalled on the final story word before offering "Jag har läst klart"
-     * (the recognizer probably missed the last word).
+     * Minimum floor in seconds for the expected AI-reading countdown so very short test/custom
+     * texts still show a brief countdown before unlocking "Jag har läst klart" (doc/plans/073).
      */
-    const val LAST_WORD_MISSED_FALLBACK_DELAY_MS = STUCK_WORD_PROMPT_DELAY_MS
+    const val AI_EXPECTED_READING_MIN_SECONDS = 5
 
     /**
-     * Minimum fraction of story words completed before "Jag har läst klart" can appear after a
-     * stall when the AI listener misses the final paragraph, preventing skipping the whole story.
+     * Minimum fraction of story words completed before "Jag har läst klart" unlocks immediately
+     * (without waiting for the expected-reading countdown) when the AI listener misses the final
+     * paragraph or near-end words (doc/plans/058, doc/plans/073).
      */
     const val LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS = 0.80f
-
-    /**
-     * Milliseconds stalled when at least [LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS] of the story is
-     * completed before offering "Jag har läst klart".
-     */
-    const val LAST_PARAGRAPH_FALLBACK_DELAY_MS = 6_000L
 
     // --- Streak Rules (§2 "Streak") ---
     /**

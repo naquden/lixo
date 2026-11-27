@@ -299,4 +299,46 @@ class SttToleranceTest {
         assertTrue(session.isAwaitingUnreadWords)
         assertEquals(listOf("lixo"), session.upcomingWordsForStt)
     }
+
+    @Test
+    fun alias_matchesBillyAndKoko() {
+        val story = "Billy och Koko följer Lixo genom djungeln."
+        var session = alignmentEngine.startSession(
+            storyText = story,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            listOf(
+                RecognizedSpeechToken("billi", "billi", 0.90f, 100L),
+                RecognizedSpeechToken("och", "och", 0.90f, 200L),
+                RecognizedSpeechToken("coco", "coco", 0.90f, 300L),
+                RecognizedSpeechToken("följer", "följer", 0.90f, 400L),
+                RecognizedSpeechToken("lisso", "lisso", 0.90f, 500L),
+                RecognizedSpeechToken("genom", "genom", 0.90f, 600L),
+                RecognizedSpeechToken("djungeln", "djungeln", 0.90f, 700L)
+            )
+        )
+        assertTrue(session.isCompleted)
+        assertTrue(session.words.none { it.needsPractice })
+        assertTrue(session.struggledWordsNormalized.isEmpty())
+
+        var session2 = alignmentEngine.startSession(
+            storyText = "Billy ropar på Koko.",
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        session2 = alignmentEngine.processRecognizedTokens(
+            session2,
+            listOf(
+                RecognizedSpeechToken("billie", "billie", 0.90f, 100L),
+                RecognizedSpeechToken("ropar", "ropar", 0.90f, 200L),
+                RecognizedSpeechToken("på", "på", 0.90f, 300L),
+                RecognizedSpeechToken("kåko", "kåko", 0.90f, 400L)
+            )
+        )
+        assertTrue(session2.isCompleted)
+        assertTrue(session2.words.none { it.needsPractice })
+    }
 }

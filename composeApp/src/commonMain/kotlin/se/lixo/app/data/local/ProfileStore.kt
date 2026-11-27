@@ -3,8 +3,11 @@ package se.lixo.app.data.local
 import kotlin.time.Clock
 import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.model.ChildProfile
+import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
+import se.lixo.app.domain.model.MathErrorLog
+import se.lixo.app.domain.model.StruggledWordLog
 import se.lixo.app.domain.social.Nickname
 import se.lixo.app.platform.createPlatformLixoDatabase
 
@@ -46,10 +49,24 @@ interface ProfileStore {
     /** Atomically deletes [profileId]'s level_progress rows, then inserts [progress] (doc/plans/045). */
     suspend fun replaceLevelProgress(profileId: String, progress: List<LevelProgress>)
 
+    /** Local daily activity & pedagogical logs (doc/plans/072). */
+    suspend fun loadDailyActivity(): List<DailyActivityRecord>
+    suspend fun saveDailyActivity(record: DailyActivityRecord)
+    suspend fun replaceDailyActivity(profileId: String, rows: List<DailyActivityRecord>)
+
+    suspend fun loadStruggledWords(): List<StruggledWordLog>
+    suspend fun saveStruggledWord(log: StruggledWordLog)
+    suspend fun replaceStruggledWords(profileId: String, rows: List<StruggledWordLog>)
+
+    suspend fun loadMathErrors(): List<MathErrorLog>
+    suspend fun saveMathError(log: MathErrorLog)
+    suspend fun replaceMathErrors(profileId: String, rows: List<MathErrorLog>)
+
     /** doc/plans/030 §5: every friend, for every profile, keyed by owning profile id. */
     suspend fun loadFriends(): Map<String, List<FriendProfile>>
     suspend fun saveFriend(profileId: String, friend: FriendProfile)
     suspend fun deleteFriend(profileId: String, friendUid: String)
+    suspend fun replaceFriends(profileId: String, friends: List<FriendProfile>)
 
     /** Updates the card-derived fields only; never touches the device-only [FriendProfile.label]. */
     suspend fun updateFriendCard(profileId: String, friendUid: String, nick: Nickname, appearance: AvatarAppearance)
@@ -60,6 +77,7 @@ interface ProfileStore {
     suspend fun loadFriendRemovalTombstones(): List<FriendRemovalTombstone>
     suspend fun saveFriendRemovalTombstone(tombstone: FriendRemovalTombstone)
     suspend fun deleteFriendRemovalTombstone(profileId: String, friendUid: String)
+    suspend fun replaceFriendRemovalTombstones(profileId: String, tombstones: List<FriendRemovalTombstone>)
 
     /** doc/plans/030 §1: the current Firebase Auth uid, cached so it survives an offline restart. */
     suspend fun loadCloudUid(): String?
@@ -108,6 +126,39 @@ class RoomProfileStore(private val dao: LixoDao) : ProfileStore {
         dao.replaceLevelProgress(profileId, progress.map { it.toEntity() })
     }
 
+    override suspend fun loadDailyActivity(): List<DailyActivityRecord> =
+        dao.getAllDailyActivity().map { it.toDomain() }
+
+    override suspend fun saveDailyActivity(record: DailyActivityRecord) {
+        dao.upsertDailyActivity(record.toEntity())
+    }
+
+    override suspend fun replaceDailyActivity(profileId: String, rows: List<DailyActivityRecord>) {
+        dao.replaceDailyActivity(profileId, rows.map { it.toEntity() })
+    }
+
+    override suspend fun loadStruggledWords(): List<StruggledWordLog> =
+        dao.getAllStruggledWords().map { it.toDomain() }
+
+    override suspend fun saveStruggledWord(log: StruggledWordLog) {
+        dao.upsertStruggledWord(log.toEntity())
+    }
+
+    override suspend fun replaceStruggledWords(profileId: String, rows: List<StruggledWordLog>) {
+        dao.replaceStruggledWords(profileId, rows.map { it.toEntity() })
+    }
+
+    override suspend fun loadMathErrors(): List<MathErrorLog> =
+        dao.getAllMathErrors().map { it.toDomain() }
+
+    override suspend fun saveMathError(log: MathErrorLog) {
+        dao.insertMathError(log.toEntity())
+    }
+
+    override suspend fun replaceMathErrors(profileId: String, rows: List<MathErrorLog>) {
+        dao.replaceMathErrors(profileId, rows.map { it.toEntity() })
+    }
+
     override suspend fun loadFriends(): Map<String, List<FriendProfile>> =
         dao.getAllFriends().groupBy({ it.profileId }, { it.toDomain() })
 
@@ -117,6 +168,10 @@ class RoomProfileStore(private val dao: LixoDao) : ProfileStore {
 
     override suspend fun deleteFriend(profileId: String, friendUid: String) {
         dao.deleteFriend(profileId, friendUid)
+    }
+
+    override suspend fun replaceFriends(profileId: String, friends: List<FriendProfile>) {
+        dao.replaceFriends(profileId, friends.map { it.toEntity(profileId) })
     }
 
     override suspend fun updateFriendCard(profileId: String, friendUid: String, nick: Nickname, appearance: AvatarAppearance) {
@@ -155,6 +210,21 @@ class RoomProfileStore(private val dao: LixoDao) : ProfileStore {
 
     override suspend fun deleteFriendRemovalTombstone(profileId: String, friendUid: String) {
         dao.deleteFriendRemovalTombstone(profileId, friendUid)
+    }
+
+    override suspend fun replaceFriendRemovalTombstones(profileId: String, tombstones: List<FriendRemovalTombstone>) {
+        dao.replaceFriendRemovalTombstones(
+            profileId,
+            tombstones.map {
+                FriendRemovalTombstoneEntity(
+                    profileId = profileId,
+                    friendUid = it.friendUid,
+                    myCardId = it.myCardId,
+                    friendCardId = it.friendCardId,
+                    createdAtEpochMillis = it.createdAtEpochMillis
+                )
+            }
+        )
     }
 
     override suspend fun loadCloudUid(): String? = dao.getAppSettings()?.cloudUid

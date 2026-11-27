@@ -25,6 +25,10 @@ object AchievementStrings {
         AchievementAction.READ_FAST -> "Snabbläsare"
         AchievementAction.READ_ALOUD -> "Högläsare"
         AchievementAction.EXPLORE_WORLD -> "Världsresenär"
+        AchievementAction.BONUS_SWEDISH -> "Läsvärlden (?)"
+        AchievementAction.BONUS_MATH -> "Mattevärlden (?)"
+        AchievementAction.BONUS_ENGLISH -> "Engelskavärlden (?)"
+        AchievementAction.BONUS_GEOGRAPHY -> "Världsresan (?)"
     }
 
     /** Tier title for a generated (non-handmade) achievement, e.g. "Sagoläsare 3". */
@@ -44,6 +48,10 @@ object AchievementStrings {
             AchievementAction.READ_FAST -> if (n == 1) "Läs 1 saga snabbt" else "Läs $n sagor snabbt"
             AchievementAction.READ_ALOUD -> if (n == 1) "Läs 1 saga högt" else "Läs $n sagor högt"
             AchievementAction.EXPLORE_WORLD -> if (n == 1) "Klara 1 flaggbana" else "Klara $n flaggbanor"
+            AchievementAction.BONUS_SWEDISH -> if (n == 1) "3 stjärnor på sista ? i Läsvärlden" else "3 stjärnor på sista ? i Läsvärlden ($n ggr)"
+            AchievementAction.BONUS_MATH -> if (n == 1) "3 stjärnor på sista ? i Mattevärlden" else "3 stjärnor på sista ? i Mattevärlden ($n ggr)"
+            AchievementAction.BONUS_ENGLISH -> if (n == 1) "3 stjärnor på sista ? i Engelskavärlden" else "3 stjärnor på sista ? i Engelskavärlden ($n ggr)"
+            AchievementAction.BONUS_GEOGRAPHY -> if (n == 1) "3 stjärnor på sista ? i Världsresan" else "3 stjärnor på sista ? i Världsresan ($n ggr)"
         }
     }
 
@@ -61,6 +69,10 @@ object AchievementStrings {
             AchievementAction.READ_FAST -> if (n == 1) "Läs 1 saga snabbt och högt." else "Läs $n sagor snabbt och högt."
             AchievementAction.READ_ALOUD -> if (n == 1) "Läs 1 saga högt utan att hoppa över ord." else "Läs $n sagor högt utan att hoppa över ord."
             AchievementAction.EXPLORE_WORLD -> if (n == 1) "Klara 1 flaggbana." else "Klara $n flaggbanor."
+            AchievementAction.BONUS_SWEDISH -> if (n == 1) "Få 3 stjärnor på sista frågetecknet i Läsvärlden 1 gång." else "Få 3 stjärnor på sista frågetecknet i Läsvärlden $n gånger."
+            AchievementAction.BONUS_MATH -> if (n == 1) "Få 3 stjärnor på sista frågetecknet i Mattevärlden 1 gång." else "Få 3 stjärnor på sista frågetecknet i Mattevärlden $n gånger."
+            AchievementAction.BONUS_ENGLISH -> if (n == 1) "Få 3 stjärnor på sista frågetecknet i Engelskavärlden 1 gång." else "Få 3 stjärnor på sista frågetecknet i Engelskavärlden $n gånger."
+            AchievementAction.BONUS_GEOGRAPHY -> if (n == 1) "Få 3 stjärnor på sista frågetecknet i Världsresan 1 gång." else "Få 3 stjärnor på sista frågetecknet i Världsresan $n gånger."
         }
         return "$actionSentence Då får du en ${rarityNameSv(rarity).lowercase()} skatt!"
     }

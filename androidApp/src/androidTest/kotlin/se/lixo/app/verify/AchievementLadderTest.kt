@@ -111,7 +111,7 @@ class AchievementLadderTest {
         }
         compose.waitForIdle()
 
-        assertTrue(compose.onAllNodes(challengeCardTag).fetchSemanticsNodes().size == 10)
+        assertTrue(compose.onAllNodes(challengeCardTag).fetchSemanticsNodes().size == 14)
         assertTrue(compose.onAllNodesWithText("Läs 1 saga", substring = true).fetchSemanticsNodes().isNotEmpty())
         compose.onNodeWithTag("ladder_tier_ach_read_story_50").assertExists()
         assertTrue(compose.onAllNodesWithContentDescription("Läs upp").fetchSemanticsNodes().isNotEmpty())
@@ -270,5 +270,77 @@ class AchievementLadderTest {
         assertTrue("last tier right=$tierRight must be inside card right=$cardRight", tierRight <= cardRight)
 
         shot("verify_018_ladder_360dp")
+    }
+
+    @Test
+    fun finalMapBonus_showsFourCardsAndCelebratesLegendaryThenNextTier() {
+        val definitions = LixoRepository.buildSeedAchievements(TestContent.active.dropRules.achievementRewards)
+        val (levels, tasks) = LixoRepository.buildSeedCampaignLevelsAndTasks(TestContent.active.dropRules.levelRewards)
+        val geoCourse = se.lixo.app.domain.model.Course(
+            id = "course_geo_1",
+            title = "Världsresan: Länder & flaggor",
+            subject = Subject.GEOGRAPHY,
+            minGrade = 1,
+            version = 1,
+            updatedAt = 0L
+        )
+        val (bonusLevel, _) = se.lixo.app.domain.content.CourseBonusCurriculum.buildBonusLevelAndTask(
+            course = geoCourse,
+            levels = levels,
+            tasksById = tasks
+        )
+        val today = DailyActivityRecord(profileId = "p_bonus071", calendarDateIso = "2026-11-27")
+        val preUnlockedOther = definitions.map { it.id }.toSet() - setOf("ach_bonus_geography_1", "ach_bonus_geography_4")
+        val startProfile = ChildProfile(
+            id = "p_bonus071",
+            displayName = "Saga",
+            unlockedAchievementIds = preUnlockedOther
+        )
+
+        val outcome = ProgressionAndGiftEngine().recordLevelCompletion(
+            profile = startProfile,
+            level = bonusLevel,
+            previousProgress = null,
+            earnedStarsThisRun = 3,
+            completedInAiMode = true,
+            elapsedSeconds = 25,
+            achievedWpm = 0,
+            completedTimedChallenge = true,
+            eligibleForRepetitionGift = true,
+            clearedLevelsCountBeforeRun = 30,
+            content = TestContent.active,
+            currentlyUnlockedItemIds = emptySet(),
+            todayActivityBeforeRun = today,
+            nowEpochMillis = 1L,
+            achievementDefinitions = definitions,
+            runFacts = RunFacts(
+                subject = Subject.GEOGRAPHY,
+                levelId = bonusLevel.id,
+                isAiMode = true,
+                isFinalMapBonus = true
+            )
+        )
+
+        val profileState = mutableStateOf(outcome.updatedProfile)
+        compose.setContent {
+            LixoTheme {
+                TrophiesScreen(
+                    achievements = AchievementEngine.withProfileProgress(definitions, profileState.value),
+                    ttsEngine = RecordingTts()
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        for (actionName in listOf("BONUS_SWEDISH", "BONUS_MATH", "BONUS_ENGLISH", "BONUS_GEOGRAPHY")) {
+            compose.onNodeWithTag("challenge_$actionName").assertExists()
+        }
+        compose.onNodeWithTag("ladder_tier_ach_bonus_geography_1").assertExists()
+        compose.onNodeWithTag("ladder_tier_ach_bonus_geography_4").assertExists()
+        assertTrue(
+            compose.onAllNodesWithText("3 stjärnor på sista ? i Världsresan (4 ggr)", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        )
+        shot("verify_071_trophies_bonus_tier2")
     }
 }

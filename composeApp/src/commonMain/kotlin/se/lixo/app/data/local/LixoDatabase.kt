@@ -6,10 +6,11 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 
 /**
- * Schema version 8 (`doc/plans/062-version-0-2-0-and-room-migration.md`): supersedes both the
- * pre-022 schema history (`1..7`) and the 022/024/030 `version = 1` schemas, with explicit
- * non-destructive migrations (`1..7 -> 8`) in [LIXO_MIGRATIONS]. Every future `version` bump MUST
- * add a matching `Migration` in [LIXO_MIGRATIONS] -- there is no destructive fallback.
+ * Schema version 9 (`doc/plans/072-profile-export-import-all-data.md`): adds
+ * `DailyActivityEntity.geographyTasksCompleted` (`8 -> 9`) on top of the v8 migration baseline
+ * (`1..7 -> 8`, `doc/plans/062-version-0-2-0-and-room-migration.md`) in [LIXO_MIGRATIONS]. Every
+ * future `version` bump MUST add a matching `Migration` in [LIXO_MIGRATIONS] -- there is no
+ * destructive fallback.
  */
 @Database(
     entities = [
@@ -30,7 +31,7 @@ import androidx.room.RoomDatabaseConstructor
         ContentPackMetaEntity::class,
         ContentPackChunkEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 @ConstructedBy(LixoDatabaseConstructor::class)

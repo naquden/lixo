@@ -64,6 +64,10 @@ fun AchievementAction.icon(): ImageVector = when (this) {
     AchievementAction.READ_FAST -> LixoIcons.Bolt
     AchievementAction.READ_ALOUD -> LixoIcons.Mic
     AchievementAction.EXPLORE_WORLD -> LixoIcons.Globe
+    AchievementAction.BONUS_SWEDISH -> LixoIcons.Book
+    AchievementAction.BONUS_MATH -> LixoIcons.Calculator
+    AchievementAction.BONUS_ENGLISH -> LixoIcons.Star
+    AchievementAction.BONUS_GEOGRAPHY -> LixoIcons.Globe
 }
 
 /**

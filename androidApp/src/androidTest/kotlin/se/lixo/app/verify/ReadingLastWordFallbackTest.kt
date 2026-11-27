@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -173,40 +175,73 @@ class ReadingLastWordFallbackTest {
         compose.waitForIdle()
     }
 
-    private fun stallPastFallbackDelay() {
-        compose.mainClock.advanceTimeBy(BalanceConfig.LAST_WORD_MISSED_FALLBACK_DELAY_MS + 750)
-        compose.waitForIdle()
-    }
-
     @Test
-    fun fallbackHiddenAtStart_removedButtonsGone() {
+    fun countdownBubbleVisibleAtStart_andTransformsToFinishButtonAtZero() {
         val f = fixture()
         val stt = SilentSttEngine()
-        setReading(f, stt) {}
-        startAiSession()
-        stallPastFallbackDelay()
+        var score: ReadingScoreResult? = null
+        setReading(f, stt) { score = it }
 
-        compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
-        compose.onNodeWithText("Säg fel ord").assertDoesNotExist()
-        compose.onNodeWithText("Hoppa över ord").assertDoesNotExist()
-        compose.onNodeWithText("Läs hela meningen").assertDoesNotExist()
-        shot("043_fallback_hidden_at_start")
+        compose.onNodeWithText("STARTA LÄSNING").performScrollTo()
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.onNodeWithText("STARTA LÄSNING").performClick()
+            compose.mainClock.advanceTimeBy(50)
+
+            val expectedStartSec = ForcedAlignmentEngine()
+                .calculateExpectedAiReadingMillis(f.words.size, f.level.referenceWpm) / 1000L
+            compose.onNodeWithTag("reading_ai_countdown_bubble")
+                .assertExists()
+                .assertTextEquals("${expectedStartSec}s")
+            compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
+            compose.onNodeWithText("Säg fel ord").assertDoesNotExist()
+            compose.onNodeWithText("Hoppa över ord").assertDoesNotExist()
+            compose.onNodeWithText("Läs hela meningen").assertDoesNotExist()
+            shot("073_ai_countdown_bubble_start")
+
+            // Advance halfway (~25s): still counting down, finish button still absent.
+            compose.mainClock.advanceTimeBy(25_000)
+            compose.onNodeWithTag("reading_ai_countdown_bubble").assertExists()
+            compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
+
+            // Advance past remaining expected duration + AnimatedContent transition.
+            compose.mainClock.advanceTimeBy((expectedStartSec * 1000L) - 24_000L)
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+
+            compose.onNodeWithTag("reading_ai_countdown_bubble").assertDoesNotExist()
+            compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).performScrollTo().assertExists()
+            shot("073_ai_countdown_transformed_button")
+
+            compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).performClick()
+            compose.mainClock.advanceTimeBy(1_000)
+            compose.waitForIdle()
+
+            assertTrue("onFinishReadingSession must be called", score != null)
+            assertTrue(
+                "countdown completion with 0 words heard must not log false struggled words",
+                score!!.struggledWordsToLog.isEmpty()
+            )
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
     }
 
     @Test
-    fun fallbackAppearsWhenStuckOnLastWord_andFinishes() {
+    fun finishButtonAppearsImmediatelyWhenOnlyLastWordOrParagraphMissed() {
         val f = fixture()
         val stt = SilentSttEngine()
         var score: ReadingScoreResult? = null
         setReading(f, stt) { score = it }
         startAiSession()
 
+        // Emit all words except the last one — button must appear immediately with NO stall delay.
         emit(stt, f.words.dropLast(1))
-        compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
+        compose.waitForIdle()
 
-        stallPastFallbackDelay()
+        compose.onNodeWithTag("reading_ai_countdown_bubble").assertDoesNotExist()
         compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).performScrollTo().assertExists()
-        shot("043_fallback_visible_on_last_word")
+        shot("073_fallback_immediate_on_last_word")
 
         compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).performClick()
         compose.mainClock.advanceTimeBy(1_000)
@@ -220,11 +255,11 @@ class ReadingLastWordFallbackTest {
         compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
         compose.onNodeWithText("ord per minut", substring = true).performScrollTo().assertExists()
         compose.onNodeWithText("WPM", substring = true).assertDoesNotExist()
-        shot("043_fallback_finished")
+        shot("073_fallback_finished")
     }
 
     @Test
-    fun fallbackWithYellowWords_goesToYellowFlow() {
+    fun fallbackWithYellowWords_goesToYellowFlow_andHidesBubble() {
         val f = fixture()
         val stt = SilentSttEngine()
         var score: ReadingScoreResult? = null
@@ -236,15 +271,31 @@ class ReadingLastWordFallbackTest {
                 f.words.count { it.normalizedText == w.normalizedText } == 1
         }
         emit(stt, f.words.dropLast(1).filter { it.index != skipped.index })
-        stallPastFallbackDelay()
+        compose.waitForIdle()
 
         compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).performScrollTo().performClick()
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
 
         compose.onNodeWithText(LixoStrings.READING_CONTINUE_WITH_YELLOW_BTN.uppercase()).performScrollTo().assertExists()
+        compose.onNodeWithTag("reading_ai_countdown_bubble").assertDoesNotExist()
         compose.onNodeWithText(LixoStrings.READING_LAST_WORD_MISSED_BTN).assertDoesNotExist()
         assertTrue("session must not finish while yellow words remain", score == null)
-        shot("043_fallback_yellow_flow")
+        shot("073_fallback_yellow_flow")
+    }
+
+    @Test
+    fun levelOne_rendersLixoAndBillyJungleExpeditionStory() {
+        val f = fixture()
+        val stt = SilentSttEngine()
+        setReading(f, stt) {}
+
+        compose.onNodeWithText("Bana 1: Vid Djungelns Kant").assertExists()
+        startAiSession()
+
+        compose.onNodeWithText("Lixo").assertExists()
+        compose.onNodeWithText("Billy").assertExists()
+        compose.onNodeWithText("djungel.").assertExists()
+        shot("075_level_1_lixo_billy_jungle")
     }
 }

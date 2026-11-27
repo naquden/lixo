@@ -88,6 +88,9 @@ interface LixoDao {
     }
 
     // --- Daily Activity & Streak ---
+    @Query("SELECT * FROM daily_activity_log")
+    suspend fun getAllDailyActivity(): List<DailyActivityEntity>
+
     @Query("SELECT * FROM daily_activity_log WHERE profileId = :profileId ORDER BY calendarDateIso DESC")
     fun observeDailyActivity(profileId: String): Flow<List<DailyActivityEntity>>
 
@@ -97,18 +100,60 @@ interface LixoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDailyActivity(activity: DailyActivityEntity)
 
+    @Query("DELETE FROM daily_activity_log WHERE profileId = :profileId")
+    suspend fun deleteDailyActivityForProfile(profileId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDailyActivityList(rows: List<DailyActivityEntity>)
+
+    @Transaction
+    suspend fun replaceDailyActivity(profileId: String, rows: List<DailyActivityEntity>) {
+        deleteDailyActivityForProfile(profileId)
+        upsertDailyActivityList(rows)
+    }
+
     // --- Local Pedagogical Logs (Struggled Words & Math Errors) ---
+    @Query("SELECT * FROM struggled_words_log ORDER BY encounterCount DESC, lastEncounteredEpochMillis DESC")
+    suspend fun getAllStruggledWords(): List<StruggledWordEntity>
+
     @Query("SELECT * FROM struggled_words_log WHERE profileId = :profileId ORDER BY encounterCount DESC, lastEncounteredEpochMillis DESC")
     fun observeStruggledWords(profileId: String): Flow<List<StruggledWordEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertStruggledWord(entity: StruggledWordEntity)
 
+    @Query("DELETE FROM struggled_words_log WHERE profileId = :profileId")
+    suspend fun deleteStruggledWordsForProfile(profileId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertStruggledWords(rows: List<StruggledWordEntity>)
+
+    @Transaction
+    suspend fun replaceStruggledWords(profileId: String, rows: List<StruggledWordEntity>) {
+        deleteStruggledWordsForProfile(profileId)
+        upsertStruggledWords(rows)
+    }
+
+    @Query("SELECT * FROM math_error_log ORDER BY timestampEpochMillis DESC")
+    suspend fun getAllMathErrors(): List<MathErrorEntity>
+
     @Query("SELECT * FROM math_error_log WHERE profileId = :profileId ORDER BY timestampEpochMillis DESC")
     fun observeMathErrors(profileId: String): Flow<List<MathErrorEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMathError(entity: MathErrorEntity)
+
+    @Query("DELETE FROM math_error_log WHERE profileId = :profileId")
+    suspend fun deleteMathErrorsForProfile(profileId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMathErrors(rows: List<MathErrorEntity>)
+
+    @Transaction
+    suspend fun replaceMathErrors(profileId: String, rows: List<MathErrorEntity>) {
+        deleteMathErrorsForProfile(profileId)
+        insertMathErrors(rows)
+    }
 
     // --- Offline Swedish Dictionary ---
     @Query("SELECT * FROM dictionary_entries WHERE wordNormalized = :wordNormalized LIMIT 1")
@@ -149,6 +194,18 @@ interface LixoDao {
     @Query("DELETE FROM friends WHERE profileId = :profileId AND friendUid = :friendUid")
     suspend fun deleteFriend(profileId: String, friendUid: String)
 
+    @Query("DELETE FROM friends WHERE profileId = :profileId")
+    suspend fun deleteFriendsForProfile(profileId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFriends(friends: List<FriendEntity>)
+
+    @Transaction
+    suspend fun replaceFriends(profileId: String, friends: List<FriendEntity>) {
+        deleteFriendsForProfile(profileId)
+        insertFriends(friends)
+    }
+
     /** Updates the card-derived fields only; never touches [FriendEntity.label] (device-only name). */
     @Query(
         "UPDATE friends SET nickJson = :nickJson, appearanceJson = :appearanceJson " +
@@ -174,6 +231,18 @@ interface LixoDao {
 
     @Query("DELETE FROM friend_removal_tombstones WHERE profileId = :profileId AND friendUid = :friendUid")
     suspend fun deleteFriendRemovalTombstone(profileId: String, friendUid: String)
+
+    @Query("DELETE FROM friend_removal_tombstones WHERE profileId = :profileId")
+    suspend fun deleteFriendRemovalTombstonesForProfile(profileId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFriendRemovalTombstones(rows: List<FriendRemovalTombstoneEntity>)
+
+    @Transaction
+    suspend fun replaceFriendRemovalTombstones(profileId: String, rows: List<FriendRemovalTombstoneEntity>) {
+        deleteFriendRemovalTombstonesForProfile(profileId)
+        insertFriendRemovalTombstones(rows)
+    }
 
     // --- App Settings & GDPR Controls ---
     @Query("SELECT * FROM app_settings WHERE singletonId = 1 LIMIT 1")

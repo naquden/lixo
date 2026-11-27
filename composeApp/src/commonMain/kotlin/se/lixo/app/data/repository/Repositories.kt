@@ -55,6 +55,7 @@ import se.lixo.app.domain.engine.ProgressionAndGiftEngine
 import se.lixo.app.domain.model.ACHIEVEMENT_LADDERS
 import se.lixo.app.domain.model.Achievement
 import se.lixo.app.domain.model.AchievementAction
+import se.lixo.app.domain.model.rollsRewardByRarity
 import se.lixo.app.domain.model.AddFriendError
 import se.lixo.app.domain.model.AddFriendException
 import se.lixo.app.domain.model.BalanceConfig
@@ -290,6 +291,15 @@ class LixoRepository(
             val persistedTombstones = runCatching { store.loadFriendRemovalTombstones() }
                 .onFailure { println("LixoProfiles: WARN loadFriendRemovalTombstones failed: $it") }
                 .getOrDefault(emptyList())
+            val persistedDailyActivity = runCatching { store.loadDailyActivity() }
+                .onFailure { println("LixoProfiles: WARN loadDailyActivity failed: $it") }
+                .getOrDefault(emptyList())
+            val persistedStruggledWords = runCatching { store.loadStruggledWords() }
+                .onFailure { println("LixoProfiles: WARN loadStruggledWords failed: $it") }
+                .getOrDefault(emptyList())
+            val persistedMathErrors = runCatching { store.loadMathErrors() }
+                .onFailure { println("LixoProfiles: WARN loadMathErrors failed: $it") }
+                .getOrDefault(emptyList())
 
             var profilesToMerge = persisted
             if (isDebugBuild && persisted.none { it.id == DEBUG_SAGA_PROFILE_ID }) {
@@ -313,6 +323,34 @@ class LixoRepository(
                     .mapValues { (_, rows) -> rows.associateBy { it.levelId } }
                 (persistedByProfile.keys + mem.keys).associateWith { pid ->
                     persistedByProfile[pid].orEmpty() + mem[pid].orEmpty()
+                }
+            }
+            _dailyActivityByProfile.update { mem ->
+                val persistedByProfile = persistedDailyActivity.groupBy { it.profileId }
+                    .mapValues { (_, rows) -> rows.associateBy { it.calendarDateIso } }
+                (persistedByProfile.keys + mem.keys).associateWith { pid ->
+                    persistedByProfile[pid].orEmpty() + mem[pid].orEmpty()
+                }
+            }
+            _struggledWordsByProfile.update { mem ->
+                val persistedByProfile = persistedStruggledWords.groupBy { it.profileId }
+                (persistedByProfile.keys + mem.keys).associateWith { pid ->
+                    val memWords = mem[pid].orEmpty()
+                    val memNorms = memWords.map { it.wordNormalized.lowercase() }.toSet()
+                    (memWords + persistedByProfile[pid].orEmpty().filterNot { it.wordNormalized.lowercase() in memNorms })
+                        .sortedWith(
+                            compareByDescending<StruggledWordLog> { it.encounterCount }
+                                .thenByDescending { it.lastEncounteredEpochMillis }
+                        )
+                }
+            }
+            _mathErrorsByProfile.update { mem ->
+                val persistedByProfile = persistedMathErrors.groupBy { it.profileId }
+                (persistedByProfile.keys + mem.keys).associateWith { pid ->
+                    val memErrors = mem[pid].orEmpty()
+                    val memIds = memErrors.map { it.id }.toSet()
+                    (memErrors + persistedByProfile[pid].orEmpty().filterNot { it.id in memIds })
+                        .sortedByDescending { it.timestampEpochMillis }
                 }
             }
             _friendsByProfile.update { mem ->
@@ -423,9 +461,9 @@ class LixoRepository(
         // Seed Courses (baseline version 1 so Firestore version 2+ triggers delta download)
         val seedTimestamp = 1730000000000L
         _courses.value = listOf(
-            Course("course_sv_1", "Svenska Sagor: Viskande Skogen", Subject.SWEDISH, minGrade = 1, version = 1, updatedAt = seedTimestamp),
-            Course("course_sv_2", "Svenska Sagor: Kristallbergen", Subject.SWEDISH, minGrade = 2, version = 1, updatedAt = seedTimestamp),
-            Course("course_sv_3", "Svenska Sagor: Stjärnborgens Krönikor", Subject.SWEDISH, minGrade = 3, version = 1, updatedAt = seedTimestamp),
+            Course("course_sv_1", "Svenska Sagor: Den Gömda Djungeln", Subject.SWEDISH, minGrade = 1, version = 1, updatedAt = seedTimestamp),
+            Course("course_sv_2", "Svenska Sagor: Djuphavet & Vulkanön", Subject.SWEDISH, minGrade = 2, version = 1, updatedAt = seedTimestamp),
+            Course("course_sv_3", "Svenska Sagor: Resan till Jordens Kärna", Subject.SWEDISH, minGrade = 3, version = 1, updatedAt = seedTimestamp),
             Course("course_math_1", "Matteäventyret: Plus, Minus & Tiokompisar", Subject.MATH, minGrade = 1, version = 1, updatedAt = seedTimestamp),
             Course("course_math_2", "Klocktornet & Guldbörsen: Tiotal, Tid och Pengar", Subject.MATH, minGrade = 1, version = 1, updatedAt = seedTimestamp),
             Course("course_math_3", "Sifferdalens Kluringar: Hundratal, Gåtor & Klockmästaren", Subject.MATH, minGrade = 2, version = 1, updatedAt = seedTimestamp),
@@ -693,6 +731,17 @@ class LixoRepository(
         val levelProgress = _levelProgressByProfile.value[profileId].orEmpty().values
             .sortedBy { it.levelOrder }
             .map { it.toBackup() }
+        val dailyActivity = _dailyActivityByProfile.value[profileId].orEmpty().values
+            .sortedBy { it.calendarDateIso }
+            .map { it.toBackup() }
+        val struggledWords = _struggledWordsByProfile.value[profileId].orEmpty()
+            .map { it.toBackup() }
+        val mathErrors = _mathErrorsByProfile.value[profileId].orEmpty()
+            .map { it.toBackup() }
+        val friends = _friendsByProfile.value[profileId].orEmpty()
+            .map { it.toBackup() }
+        val friendRemovalTombstones = loadTombstonesFor(profileId)
+            .map { it.toBackup() }
         val firebaseUid = (_cloudUid.value ?: cloudGateway.currentSignedInUid() ?: _privacySettings.value.optionalCloudUserId)
             ?.takeIf { it.isNotBlank() }
         return ProfileBackup(
@@ -701,7 +750,12 @@ class LixoRepository(
             firebaseUid = firebaseUid,
             profile = profile.toBackupProfile(),
             levelProgress = levelProgress,
-            unlockedItems = unlockedItems
+            unlockedItems = unlockedItems,
+            dailyActivity = dailyActivity,
+            struggledWords = struggledWords,
+            mathErrors = mathErrors,
+            friends = friends,
+            friendRemovalTombstones = friendRemovalTombstones
         )
     }
 
@@ -710,16 +764,13 @@ class LixoRepository(
         _profiles.value.any { it.id == backup.profile.id }
 
     /**
-     * Restores [backup] per [mode] (doc/plans/045 §C, doc/plans/070). Never touches
-     * `_friendsByProfile` or tombstones: [ImportMode.REPLACE_EXISTING] keeps the existing local
-     * `friendCardId` (and its nickname, since the cloud card was published under that nickname),
-     * so friends already added on this device are never orphaned; [ImportMode.AS_NEW] always
-     * imports with `friendCardId = null` (a new card is created later, if ever, by
-     * `ensureMyCard`). A non-blank [ProfileBackup.firebaseUid] is restored into [_cloudUid] and
-     * persisted via [ProfileStore.saveCloudUid] (resetting [cloudUidVerified] so a later
-     * [ensureCloudIdentity] still verifies against the live Firebase Auth session). Unlocked items
-     * are unioned into the universal pool and never removed. Appearance is sanitized against the
-     * active content pack so an import from an older/newer/different pack can't crash rendering.
+     * Restores [backup] per [mode] (doc/plans/045 §C, doc/plans/070, doc/plans/072). Restores
+     * profile state, `friendCardId`, `firebaseUid`, level progress, daily activity, struggled
+     * words, math errors, friends, and friend removal tombstones. Legacy v1 backups that omit the
+     * 072 fields (`friends == null && profile.friendCardId == null`) preserve existing local
+     * friends and `friendCardId` on [ImportMode.REPLACE_EXISTING]. Unlocked items are unioned into
+     * the universal pool and never removed. Appearance is sanitized against the active content pack
+     * so an import from an older/newer/different pack can't crash rendering.
      */
     suspend fun importProfileBackup(backup: ProfileBackup, mode: ImportMode): Result<ChildProfile> {
         _profilesLoaded.first { it }
@@ -780,11 +831,19 @@ class LixoRepository(
             unlockedAvatarIds = unlockedAvatarIds,
             updatedAtEpochMillis = now
         )
+        val incomingCardId = backup.profile.friendCardId?.takeIf { it.isNotBlank() }
         val restored = if (mode == ImportMode.REPLACE_EXISTING) {
-            val keptNickname = if (existing!!.friendCardId != null) existing.nickname else backup.profile.nickname
-            restoredBase.copy(friendCardId = existing.friendCardId, nickname = keptNickname)
+            if (backup.friends != null || incomingCardId != null) {
+                restoredBase.copy(
+                    friendCardId = incomingCardId ?: existing!!.friendCardId,
+                    nickname = backup.profile.nickname ?: existing!!.nickname
+                )
+            } else {
+                val keptNickname = if (existing!!.friendCardId != null) existing.nickname else backup.profile.nickname
+                restoredBase.copy(friendCardId = existing.friendCardId, nickname = keptNickname)
+            }
         } else {
-            restoredBase.copy(friendCardId = null, nickname = backup.profile.nickname)
+            restoredBase.copy(friendCardId = incomingCardId, nickname = backup.profile.nickname)
         }
 
         updateProfiles { list ->
@@ -799,6 +858,68 @@ class LixoRepository(
         _levelProgressByProfile.update { it + (restored.id to rows.associateBy { row -> row.levelId }) }
         enqueueProfileWrite { replaceLevelProgress(restored.id, rows) }
 
+        backup.dailyActivity?.let { incomingDaily ->
+            val dailyRows = incomingDaily
+                .filter { it.calendarDateIso.isNotBlank() }
+                .distinctBy { it.calendarDateIso }
+                .map { it.toDomain(restored.id) }
+            _dailyActivityByProfile.update { it + (restored.id to dailyRows.associateBy { r -> r.calendarDateIso }) }
+            enqueueProfileWrite { replaceDailyActivity(restored.id, dailyRows) }
+        }
+
+        backup.struggledWords?.let { incomingWords ->
+            val wordRows = incomingWords
+                .filter { it.wordNormalized.isNotBlank() }
+                .distinctBy { it.wordNormalized.lowercase() }
+                .map { it.toDomain(restored.id) }
+                .sortedWith(
+                    compareByDescending<StruggledWordLog> { it.encounterCount }
+                        .thenByDescending { it.lastEncounteredEpochMillis }
+                )
+            _struggledWordsByProfile.update { it + (restored.id to wordRows) }
+            enqueueProfileWrite { replaceStruggledWords(restored.id, wordRows) }
+        }
+
+        backup.mathErrors?.let { incomingErrors ->
+            val mathRows = incomingErrors
+                .filter { it.problemPrompt.isNotBlank() }
+                .map { it.toDomain(restored.id) }
+                .distinctBy { it.id }
+                .sortedByDescending { it.timestampEpochMillis }
+            _mathErrorsByProfile.update { it + (restored.id to mathRows) }
+            enqueueProfileWrite { replaceMathErrors(restored.id, mathRows) }
+        }
+
+        backup.friends?.let { incomingFriends ->
+            val restoredFriends = incomingFriends
+                .filter { it.userId.isNotBlank() && it.cardId.isNotBlank() }
+                .distinctBy { it.userId }
+                .map { bf ->
+                    val domainFriend = bf.toDomain()
+                    val friendAvatarId = domainFriend.appearance.avatarId
+                        .takeIf { it in active.avatarsById } ?: active.defaultAvatar.id
+                    domainFriend.copy(
+                        appearance = domainFriend.appearance.copy(avatarId = friendAvatarId)
+                    )
+                }
+            _friendsByProfile.update { it + (restored.id to restoredFriends) }
+            enqueueProfileWrite { replaceFriends(restored.id, restoredFriends) }
+        }
+
+        backup.friendRemovalTombstones?.let { incomingTombstones ->
+            val restoredTombstones = incomingTombstones
+                .filter { it.friendUid.isNotBlank() }
+                .distinctBy { it.friendUid }
+                .map { it.toDomain(restored.id) }
+            pendingRemovalsByProfile[restored.id] = restoredTombstones
+                .associateBy { it.friendUid }
+                .toMutableMap()
+            _tombstonedUidsByProfile.update {
+                it + (restored.id to restoredTombstones.map { t -> t.friendUid }.toSet())
+            }
+            enqueueProfileWrite { replaceFriendRemovalTombstones(restored.id, restoredTombstones) }
+        }
+
         selectProfile(restored.id)
         if (restored.friendCardId != null) scheduleCardUpsertDebounced()
 
@@ -811,37 +932,45 @@ class LixoRepository(
             currentForProfile[record.calendarDateIso] = record
             map + (record.profileId to currentForProfile)
         }
+        enqueueProfileWrite { saveDailyActivity(record) }
     }
 
     fun logStruggledWord(profileId: String, wordNormalized: String, levelId: String) {
         val now = Clock.System.now().toEpochMilliseconds()
         val dictEntry = _dictionary.value[ForcedAlignmentEngine.normalizeForAlignment(wordNormalized)]
         val syllables = dictEntry?.syllables ?: splitSwedishSyllablesHeuristic(wordNormalized)
+        val normLower = wordNormalized.lowercase()
+        var savedEntry: StruggledWordLog? = null
 
         _struggledWordsByProfile.update { map ->
             val currentList = map[profileId].orEmpty().toMutableList()
-            val idx = currentList.indexOfFirst { it.wordNormalized == wordNormalized.lowercase() }
-            if (idx >= 0) {
+            val idx = currentList.indexOfFirst { it.wordNormalized == normLower }
+            val updated = if (idx >= 0) {
                 val existing = currentList[idx]
-                currentList[idx] = existing.copy(
+                existing.copy(
                     encounterCount = existing.encounterCount + 1,
                     lastEncounteredEpochMillis = now
-                )
+                ).also { currentList[idx] = it }
             } else {
-                currentList.add(
-                    StruggledWordLog(
-                        id = "sw_${profileId}_${wordNormalized.lowercase()}",
-                        profileId = profileId,
-                        wordNormalized = wordNormalized.lowercase(),
-                        syllables = syllables,
-                        levelId = levelId,
-                        encounterCount = 1,
-                        lastEncounteredEpochMillis = now
-                    )
-                )
+                StruggledWordLog(
+                    id = "sw_${profileId}_$normLower",
+                    profileId = profileId,
+                    wordNormalized = normLower,
+                    syllables = syllables,
+                    levelId = levelId,
+                    encounterCount = 1,
+                    lastEncounteredEpochMillis = now
+                ).also { currentList.add(it) }
             }
-            map + (profileId to currentList.sortedByDescending { it.encounterCount })
+            savedEntry = updated
+            map + (
+                profileId to currentList.sortedWith(
+                    compareByDescending<StruggledWordLog> { it.encounterCount }
+                        .thenByDescending { it.lastEncounteredEpochMillis }
+                )
+            )
         }
+        savedEntry?.let { entry -> enqueueProfileWrite { saveStruggledWord(entry) } }
     }
 
     fun logMathError(
@@ -865,6 +994,7 @@ class LixoRepository(
             val currentList = map[profileId].orEmpty()
             map + (profileId to (listOf(entry) + currentList))
         }
+        enqueueProfileWrite { saveMathError(entry) }
     }
 
     fun lookupDictionaryWord(rawWord: String): DictionaryEntry {
@@ -1564,46 +1694,46 @@ class LixoRepository(
             // Ordered by difficulty: 40 unique stories, one per Swedish level (no repeats).
             // 1-14 = course_sv_1 (grade 1), 15-27 = course_sv_2 (grade 2), 28-40 = course_sv_3 (grade 3).
             val swedishStories = listOf(
-                "Den Tysta Skogen" to "Lixo var en liten katt. Han bodde i en stor skog. Träden där kunde viska. Men i kväll var allt tyst. Lixo spetsade öronen. Vad hade hänt? Lixo sprang fort till hunden Bo.",
-                "Stjärnorna Slocknar" to "Bo satt utanför sin koja. ”Hör du?” sa Lixo. ”Skogen är helt tyst!” Bo tittade upp mot himlen. Då slocknade en stjärna. Sedan en till! Bo gnydde lågt. ”Vi måste fråga ugglan”, sa Lixo.",
-                "Den Kloka Ugglan" to "De sprang till en gammal ek. Där satt den kloka ugglan. ”Någon tar stjärnornas ljus”, sa hon. ”Snart är magin borta.” Lixo svalde. ”Hur kan vi hjälpa till?” frågade han. Ugglan flög ner mot dem.",
-                "Den Tomma Lyktan" to "Ugglan gav Lixo en lykta. Den var tom och kall. ”Hitta fyra gnistor”, sa hon. ”Då kan stjärnorna lysa igen.” Bo viftade på svansen. De gick ut på den mörka stigen. Vad väntade där ute?",
-                "Skuggan på Stigen" to "Stigen var mörk och smal. Lixo bar lyktan. Bo gick tätt bakom. Då rörde sig en skugga. Den var inte Lixos. Den var inte Bos. Skuggan gled snabbt mot bäcken. Vem kunde det vara?",
-                "Grodan vid Bäcken" to "De sprang efter skuggan ner till bäcken. Men den var borta. På en sten satt en groda. ”Kvack! Den flög nyss förbi!” sa den. Lixo visade lyktan. Grodan pekade mot skogen. ”Gå till de gröna ljusen. Men akta er!”",
-                "Den Första Gnistan" to "De smög mot de gröna ljusen. Bakom en sten lyste små svampar. Mitt bland dem dansade en gnista! Lixo öppnade lyktan. Hopp! Gnistan flög in. Träden viskade mjukt: ”Tack, Lixo!” Sedan lade de sig att sova. Men någon tittade på dem.",
-                "Någon i Natten" to "Mitt i natten vaknade Lixo. Någon smög runt lyktan. Det var skuggan! Den sträckte fram en lång, mörk hand. Bo skällde så högt han kunde. Skuggan flydde bort över träden. Kvar på marken låg en svart fjäder. Lixo tog försiktigt upp den.",
-                "Klockan som Stannade" to "Lixo stoppade fjädern i fickan. På morgonen följde de spåren till Sifferdalen. Mitt i byn stod ett högt klocktorn. Men visarna rörde sig inte. Byborna stod oroliga på torget. ”Klockan stannade i natt”, sa bagaren. ”Just när en mörk skugga flög förbi!”",
-                "Klockmästaren" to "Bagaren pekade mot tornets dörr. Där stod klockmästaren med sitt långa, vita skägg. ”Något sitter fast uppe i klockan”, sa han ledsen. ”Men trappan är lång och mina ben är trötta.” Lixo tittade på Bo. De log mot gubben. ”Vi kan klättra upp!”",
-                "Hundra Trappsteg" to "Klockmästaren öppnade dörren till den smala trappan. Lixo och Bo klättrade uppåt. De räknade stegen: tio, femtio, hundra! Bo flåsade tungt. Högst upp stod alla hjulen stilla. Mellan två stora hjul satt en liten gnista fast. Skuggan måste ha tappat den! Skulle Lixo nå den?",
-                "Den Andra Gnistan" to "Lixo sträckte försiktigt in tassen mellan hjulen. Gnistan var varm och kittlades. Plopp! Den flög fri. Genast började hjulen snurra igen. Klockan slog tolv slag, och nere på torget jublade byborna. Gnistan svävade in i lyktan. Nu lyste två gnistor där inne! Nere på torget väntade någon.",
-                "Trollkarlens Gåva" to "När de kom ner mötte de en trollkarl i blå hatt. ”Bra gjort!” sa han. ”Jag såg skuggan flyga mot havet.” Sedan gav han Lixo en liten silverklocka. ”Ring i den när ni behöver hjälp”, viskade han. ”Men bara en gång!”",
-                "Den Svarta Fjädern" to "Lixo stoppade silverklockan i fickan. Där kände tassen den svarta fjädern från skogen. Den glittrade som natthimlen. ”Ingen fågel har sådana fjädrar”, sa Bo. Plötsligt började fjädern lysa starkt! De tittade upp. På taket satt skuggan och stirrade på dem. Sedan flög den mot havet.",
-                "Flickan på Marknaden" to "Skuggan var på väg mot havet, och Lixo visste att resan skulle bli lång. Innan de gav sig av skyndade de till marknaden för att köpa mat. För tio kronor köpte Lixo två bullar och ett äpple, och Bo fick en korv av slaktaren. Då steg en flicka med guldkrona och svärd fram till dem. ”Jag såg också skuggan”, sa hon. ”Jag heter Mira. Får jag följa med er?”",
-                "Miras Hemlighet" to "”Ja, gärna!” sa Lixo, och Bo viftade glatt på svansen. Medan de vandrade längs floden mot havet berättade Mira om sitt hem. Hon var prinsessa i Stjärnborgen, där Stjärnhjärtat lyste högt i tornet. Men för varje natt hade det blivit mörkare. Lixo lyfte upp lyktan med de två gnistorna, och Mira log hoppfullt. Långt framme hörde de nu havets vågor.",
-                "Den Mörka Fyren" to "Snart kom de ner till Glosornas Hamn, där sjömännen ropade till varandra på många olika språk. ”Hello!” hälsade en kapten med röd mössa när de gick förbi. Sedan pekade han oroligt ut mot en hög klippa, där den gamla fyren stod alldeles mörk. ”Lampan slocknade i natt”, sa han. ”Nu hittar båtarna inte hem.” Mira knöt näven. Det måste vara skuggan igen! Men hur skulle de komma ut till klippan?",
-                "Över Vågorna" to "Kaptenen hörde dem och lånade ut sin lilla roddbåt. Lixo och Mira tog varsin åra, medan Bo satt längst fram i fören och spanade ut mot klippan. Vågorna blev större och större, och snart var Bo lite grön om nosen. Till slut dunsade båten mot stenarna. Framför dem reste sig fyren, hög och tyst. Dörren stod på glänt, som om någon nyss hade gått in.",
-                "Fyrvaktaren" to "Lixo höll lyktan högt och sköt försiktigt upp den gnisslande dörren. Där inne satt inte skuggan, utan fyrvaktaren vid ett litet bord med en sjal runt axlarna. ”Skuggan kom hit i natt och tog ljuset från lampan”, berättade hon darrande. ”Men det konstiga var att den grät. Jag hörde den snyfta hela vägen uppför trappan.” Lixo och Mira såg förvånat på varandra. Kunde en tjuv verkligen vara ledsen?",
-                "Brevet från Ugglan" to "Just då knackade det ivrigt på fönstret. Utanför satt en vit brevduva med ett brev i näbben, och det var från ugglan! ”Skuggan gömmer ljuset i grottan under fyren”, läste Lixo högt. ”Var försiktiga!” Längst ner hade duvan tyvärr ätit upp ett hörn, så resten gick inte att läsa. Bo nosade misstänksamt på duvan. Då pekade fyrvaktaren mot en liten dörr i golvet.",
-                "Grottan under Fyren" to "Bakom dörren ledde en smal stentrappa ner under klippan. Lixo höll upp lyktan, och de två gnistorna lyste upp grottans våta väggar. Det droppade från taket, och ekot härmade varje steg de tog. Längst in låg ett bo av svarta fjädrar, precis som den i Lixos ficka. Mitt i boet glimmade fyrens gnista, ensam och klar. Plötsligt hörde de ett iskallt väsande bakom sig!",
-                "Rädda Ögon" to "Luften i grottan blev genast iskall. Skuggan svepte in genom öppningen och ställde sig framför boet. Mira drog sitt svärd, och Bo morrade lågt. Men Lixo såg något som de andra missade: skuggans ögon var inte arga, utan rädda. ”Vi vill inte skada dig”, sa Lixo mjukt. Då ylade skuggan och flög ut över havet, bort mot de snöiga bergen. Kvar i boet låg fyrens gnista.",
-                "Ljus som Delas" to "Lixo plockade försiktigt upp gnistan och bar den tillbaka upp i fyren. Där tvekade Lixo. Om gnistan stannade i lyktan skulle båtarna aldrig hitta hem. Därför lade Lixo tillbaka den i den stora lampan. Genast svepte ett starkt ljus över havet, och båtarna tutade av glädje. Då lossnade en liten gnista och flög in i lyktan. ”Ljus som delas blir aldrig mindre”, log fyrvaktaren. Nu hade de tre gnistor!",
-                "Riddaren Ruben" to "Nästa morgon lade ett stort skepp till vid kajen när vännerna gjorde sig redo att följa efter skuggan. Ut klev en riddare i blänkande rustning. ”Jag är riddaren Ruben”, sa han och bugade. ”I tre veckor har jag jagat ett skuggmonster mot bergen.” Lixo berättade om de rädda ögonen i grottan, men Ruben skakade på huvudet. ”Monster är monster”, sa han bestämt. Ändå gick han med dem mot Kristallbergen.",
-                "Stenen som Nös" to "Stigen upp i Kristallbergen var brant och täckt av snö. Ruben gick först och skröt om hur han skulle besegra monstret. Mitt på stigen låg en jättelik sten som blockerade vägen, och Ruben sköt på den av all kraft. Då nös stenen! Det var ett sömnigt troll. ”Skuggan?” muttrade trollet och pekade bort mot en djup ravin. ”Den sitter och gråter i Sjungande grottan varje natt.”",
-                "Bron över Ravinen" to "Framme vid ravinen hängde en smal bro av rep och plankor mellan två bergstoppar. Långt där nere brusade en iskall flod. Bo vägrade först att gå, så Mira bar honom tryggt i famnen. Mitt på bron slet vinden plötsligt tag i lyktan! Den gled mot kanten, men Ruben kastade sig fram och fångade den i sista stund. Skakiga nådde de andra sidan, där grottans öppning väntade.",
-                "Snöleopardens Berättelse" to "Vid ingången till Sjungande grottan låg en vit snöleopard och vaktade. Den betraktade vännerna med stora, gröna ögon. ”Ni letar efter skuggan”, sa den lugnt. ”Men vet ni vem den egentligen är?” Ingen svarade. ”För länge sedan föll en liten stjärna ner från himlen”, fortsatte leoparden. ”Den har försökt ta sig hem ända sedan dess.” Sedan klev leoparden åt sidan och lät dem gå in i mörkret.",
-                "Sjungande Grottan" to "De steg försiktigt förbi snöleoparden och in i den svala grottan. Väggarna glittrade av kristaller i blått och lila, och varje gång någon tog ett steg ljöd en klar ton, som från ett piano. Ruben smög så tyst han kunde, men hans rustning skramlade ändå i takt med musiken. Längst in, där kristallerna var som störst, satt den fjärde gnistan fastfrusen i en isklump. Bredvid den låg skuggan hopkrupen och sov, inte större än en liten räv. Ruben lade handen på sitt svärd.",
-                "Ruben Sänker Svärdet" to "Ruben lyfte långsamt sitt svärd, men Lixo ställde sig genast mellan riddaren och den sovande skuggan. ”Titta på den”, viskade Lixo. ”Den fryser ju.” Riddaren tvekade länge, och till slut sänkte han svärdet med en djup suck. I samma stund slog skuggan upp sina ögon, som glimmade svagt likt två avlägsna stjärnor. ”Snälla, ta inte mitt ljus”, sa den med en röst som lät som vinden. ”Utan ljus kan jag aldrig flyga hem.”",
-                "Novas Berättelse" to "Lixo satte sig lugnt ner i snön och lovade att lyssna. Då berättade skuggan att den hette Nova och att den en gång hade varit en liten stjärna högt över Stjärnborgen. En stormig natt hade den ramlat ner, och när den slog i marken hade allt dess ljus runnit ut i mossan. Sedan dess hade Nova vandrat genom landet som en grå skugga. Varje gnista den hittade gjorde den lite starkare, men den märkte inte att världen omkring den blev allt mörkare. ”Jag ville aldrig att någon skulle bli ledsen”, snyftade Nova.",
-                "Miras Sägen" to "Mira satt tyst en lång stund och tänkte på Novas ord. Sedan berättade hon om en gammal sägen från Stjärnborgen: om Stjärnhjärtat tändes med gnistor som hade getts frivilligt, skulle dess ljus kunna bära en vilsen stjärna hem. ”Då behöver du aldrig mer stjäla”, sa Lixo mjukt till Nova. Tillsammans värmde de isklumpen, Bo med sin varma tunga och Nova med sin svaga glöd, tills den fjärde gnistan flög in i lyktan. Nu var alla fyra samlade, men utanför grottan började stormen tjuta.",
-                "Lavinen" to "När de skyndade ut ur grottan hade en vild snöstorm dragit in över bergen. Vinden ven, och plötsligt hördes ett dovt mullrande högt ovanför dem. En lavin! Snömassorna rusade nerför sluttningen, men Nova kastade sig fram och bredde ut sig som ett mörkt tält över sina nya vänner. Snön dundrade förbi, och när det äntligen blev tyst var Nova så blek att den knappt syntes. ”Nu tror jag på dig”, sa Ruben och svepte försiktigt sin mantel om den lilla skuggan. Tillsammans skyndade de vidare mot Stjärnborgen.",
-                "Stjärnborgens Port" to "Efter tre dagars vandring med Nova tryggt insvept i Rubens mantel såg de äntligen Stjärnborgen resa sig på en kulle framför dem. Förr hade slottets torn glittrat som smycken, men nu stod de mörka och tysta, och bara en svag glöd syntes i det högsta fönstret. Vid porten stod två vakter, och när Nova kikade fram riktade de genast sina spjut mot den. ”Stopp!” ropade Mira och drog av sig huvan. ”Det är jag, er prinsessa, och det här är mina vänner!”",
-                "Häxan Hilda" to "Vakterna kände genast igen prinsessan, sänkte sina spjut och öppnade den tunga porten. Inne i slottets stora sal väntade häxan Hilda, som hade vakat över Stjärnhjärtat i många år. Hon höjde sin trollstav mot Nova, och ett silvrigt damm virvlade upp i luften. ”Stjärnstoft”, mumlade hon förvånat. ”Den talar sanning.” Sedan förklarade hon att Stjärnhjärtat bara kunde tändas vid midnatt, och att vägen dit gick genom det gamla biblioteket. Där vaktade en drake som aldrig släppte förbi någon som inte kunde lösa hans gåta.",
-                "Det Viskande Biblioteket" to "Hilda ledde dem in i biblioteket, som var större än något Lixo någonsin hade sett. Hyllorna sträckte sig ända upp till det välvda taket, och böckerna viskade sakta när de gick förbi, precis som träden hemma i Viskande Skogen. På väggen hängde en klocka som visade att det bara var en timme kvar till midnatt. Ruben ville springa, men Hilda höll honom tillbaka. ”Den som springer här inne går vilse bland hyllorna”, varnade hon. Bakom en tung dörr av ek hördes ett dovt och regelbundet snarkande.",
-                "Drakens Gåta" to "Lixo sköt försiktigt upp ekdörren, och där inne låg en gammal, grön drake med runda glasögon längst ut på nosen. Han vaknade och gäspade så att hela rummet luktade rök, och sa sedan med mullrande röst: ”Den som vill förbi måste lösa min gåta. Vad har en rygg men ingen mage, och massor av blad men inga grenar?” Ruben föreslog ett träd, och Bo skällde något som ingen förstod. Lixo tittade på alla hyllor och log. ”Det är en bok!” Nöjd flyttade draken sin svans och avslöjade trappan upp i tornet.",
-                "Mörkret i Tornet" to "De skyndade uppför torntrappan, men halvvägs upp slocknade plötsligt det sista ljuset i Stjärnhjärtat, och ett kompakt mörker sänkte sig omkring dem. Till och med gnistorna i lyktan bleknade, Bo gnydde och Nova blev nästan genomskinlig. Då kom Lixo att tänka på trollkarlens silverklocka, som hade legat gömd i fickan ända sedan Sifferdalen. Med darrande tass tog Lixo fram den och ringde, en enda gång. Klangen var klar och spröd, och den spred sig långt ut över landet, ända bort till skogen, byn och havet.",
-                "Ljuset Svarar" to "Långt borta i Viskande Skogen hörde ugglan klangen, och genast lyste svamparna starkare än någonsin. I Sifferdalen tände klockmästaren alla lampor i tornet, och ute vid havet vred fyrvaktaren sin stråle mot Stjärnborgen. Till och med kristallerna i bergen började glöda. Från alla håll strömmade ljus in genom tornets fönster, så att trappan framför dem lystes upp. Med lyktan i famnen rusade Lixo uppför de sista stegen och nådde toppen precis när klockan slog midnatt.",
-                "Stjärnhjärtat" to "Mitt i tornrummet svävade Stjärnhjärtat, grått och kallt som en sten. Lixo öppnade lyktan, och de fyra gnistorna flög ut och cirklade runt det, men ingenting hände. ”Något fattas”, viskade Hilda och pekade på en inskription i golvet. Bokstäverna var nästan bortnötta, men Lixo läste dem högt, långsamt och tydligt: ”Ljus som delas blir aldrig mindre.” I samma ögonblick lade Nova sin sista lilla glöd mot Stjärnhjärtat, och ett bländande sken fyllde hela rummet.",
-                "Hem till Stjärnorna" to "När skenet äntligen bleknade lyste Stjärnhjärtat starkare än någonsin, och ute på himlen tändes stjärnorna igen, en efter en. Nova var inte längre en grå skugga, utan en glittrande liten stjärna som svävade framför dem. ”Tack för att ni trodde på mig”, sa den och kramade var och en av sina vänner, till och med Ruben, som låtsades att han hade fått något i ögat. Sedan steg Nova mot himlen. Än i dag blinkar en stjärna lite extra när Lixo tittar upp, och träden i Viskande Skogen har aldrig slutat viska."
+                "Vid Djungelns Kant" to "Lixo är en nyfiken katt. Billy är hans glada hund. Framför dem står en grön djungel. Här är luften varm och blöt. Det regnar nästan varje dag. Nu går vännerna in bland träden!",
+                "Jordens Gröna Lungor" to "Träden i djungeln är jättehöga. Deras gröna blad fångar solens ljus. Av ljus och vatten gör bladen nytt syre. Alla djur på jorden behöver syre för att andas. Billy drar ett djupt andetag. ”Vilken frisk luft!” säger Lixo.",
+                "Taket av Löv" to "Lixo och Billy går längre in på stigen. Högst upp bildar grenarna ett tätt tak av löv. Nästan allt solljus stannar där uppe i toppen. Nere på marken är det svalt och skuggigt. Plötsligt slutar den smala stigen!",
+                "Ut på Okänd Mark" to "Framför vännerna finns inga fotspår alls. Ingen människa har gått här förut! Djungeln ligger nära jordens mittlinje, ekvatorn. Därför blir det aldrig vinter eller snö här. Lixo viker undan ett stort ormbunksblad. Bakom bladet lyser något blått.",
+                "Den Lysande Blomman" to "På en mossig stam växer en okänd blå blomma. Den lyser svagt i skuggan och doftar sött som honung. En stor nattfjäril landar mjukt på kronbladen. Fjärilen bär vidare blommans frömjöl till nästa växt. Billy tittar storögt utan att skälla.",
+                "Bladet som Går" to "Billy nosar på ett grönt löv på en gren. Plötsligt reser sig lövet på sex smala ben och går iväg! ”Det är en vandrande insekt!” viskar Lixo glatt. Att likna ett blad kallas kamouflage. Då syns insekten inte för hungriga fåglar.",
+                "Grodans Starka Färger" to "Vid en våt rot sitter en pytteliten gul och svart groda. Den gömmer sig inte alls. ”Nosar vi på den?” frågar Billy. ”Nej, stopp!” säger Lixo snabbt. I naturen betyder starka färger ofta varning. Grodans hud har gift som skyddar den.",
+                "Jätteträdets Rötter" to "De vandrar ännu djupare in i den vilda regnskogen. Här står ett uråldrigt träd med rötter höga som väggar ovanpå marken. I djungeln ligger näringen ytligt i jorden. Därför breder jätteträden ut breda stödrötter för att inte välta i stormen. Mellan två rötter hörs brusande vatten.",
+                "Vattnets Kretslopp" to "Varm ånga stiger från bladen upp mot himlen och bildar nya regnmoln. Det kallas vattnets kretslopp. En klar bäck porlar fram mellan rötterna. Jordens dragningskraft drar alltid vattnet nedåt mot lägre mark och ut mot havet. ”Vi följer bäcken!” föreslår Billy och viftar på svansen.",
+                "Ravinens Eko" to "Bäcken leder dem in mot en djup ravin med branta klippor. Billy skäller glatt, och genast svarar klippan: ”Voff, voff!” Billy backar förvånat. Lixo skrattar mjukt och förklarar att ljud färdas som osynliga vågor i luften. När ljudvågorna studsar tillbaka mot berget hör vi ett eko.",
+                "Snäckor i Berget" to "Lixo lyser med sin ficklampa mot den våta klippväggen i ravinen. Mitt i den hårda stenen sitter vita avtryck av urgamla snäckor! Det är fossil som är miljontals år gamla. ”Hur kom havssnäckor hit?” undrar Billy. ”Marken här var en gång havets botten”, viskar Lixo häpet.",
+                "Bakom Vattenfallet" to "Längst in i ravinen kastar sig bäcken utför ett glittrande vattenfall. Lixo ser en mörk öppning bakom den fallande vattenridån. I tusentals år har vattnet nött bort den mjuka kalkstenen och skapat en hemlig grotta. Med blöta pälsar smyger Lixo och Billy modigt in bakom vattenfallet.",
+                "Den Gömda Lagunen" to "Inne i grottan öppnar sig en enorm, turkosblå lagun som ingen annan har upptäckt. Billy smakar på en vattendroppe och grimaserar. ”Det smakar salt!” utbrister han. En bred undervattensport leder härifrån rakt ut till världshavet. Mitt i lagunen guppar en rund, knallgul ubåt av blank metall!",
+                "Ubåten Startar" to "Lixo och Billy klättrar in genom luckan på den gamla forskningsubåten. På väggen hänger kartor över djuphavet, och batterierna laddas av vattenfallets ström! Lixo kikar i periskopet, där två speglar vinklar ljuset så man ser över ytan. De stänger luckan, startar propellern och dyker ut mot havet!",
+                "Ut i den Blå Världen" to "Den gula ubåten gled ut ur grottunneln och in i ett solbelyst, kristallklart hav. Genom det runda fönstret såg vännerna stim av silverglänsande fiskar. Vid ratten satt en liten jordglob. Lixo läste högt att över sjuttio procent av jordens yta täcks av vatten. ”Från rymden ser jorden ut som en blå glaskula”, sa Lixo medan Billy viftade glatt på svansen.",
+                "Korallrevets Städer" to "Strax under ytan bredde ett färgsprakande korallrev ut sig i rött, gult och lila. En havssköldpadda paddlade lugnt förbi fönstret, och små clownfiskar gömde sig bland mjuka anemoner. ”Vilka vackra stenblommor!” utbrast Billy förtjust. Lixo läste på ubåtens skärm att koraller varken är stenar eller växter. De består av tusentals små djur som bygger sina kalkskelett tillsammans som en storstad.",
+                "In i Skymningszonen" to "Lixo styrde ubåten längre nedåt, förbi tvåhundra meters djup. Vattnet utanför fönstret skiftade från turkost till mörkblått, eftersom vattnet suger upp solens ljusstrålar. Här nere i skymningszonen kunde inga växter eller alger leva längre. Samtidigt knäppte det svagt i ubåtens tjocka stålväggar. Ju djupare de dök, desto mer vatten vilade ovanför dem och skapade ett väldigt tryck från alla håll.",
+                "Sången i Djupet" to "Plötsligt fylldes kabinen av djupa, sjungande toner som fick nosen att kittla på Billy. Utanför gled en enorm kaskelot förbi i halvmörkret! I vatten färdas ljud mer än fyra gånger snabbare än i luften på land. Både valar och ubåtens ekolod skickar ut snabba ljudklick genom mörkret. När ljudet studsar mot klippor kan man höra var alla hinder finns.",
+                "Levande Ljus i Mörkret" to "Vid tusen meters djup var havet kolsvart som natten. När Lixo släckte ubåtens strålkastare hände något alldeles magiskt utanför rutan. Runt omkring dem tändes svävande maneter och små lyktfiskar i grönt och blått! Många djur på stora djup tillverkar sitt eget kalla ljus genom bioluminiscens. Vissa lockar till sig mat med en lysande antenn, medan andra skrämmer bort rovfiskar.",
+                "Skorstenar på Havets Botten" to "Äntligen nådde de havets botten, där svarta klippformationer reste sig som höga skorstenar. Ur dem bolmade mörka moln av glödhett vatten som värmts upp djupt inuti jorden! Trots det iskalla mörkret levde vita krabbor och långa rörmaskar runt de varma källorna. Plötsligt tystnade en av källorna helt. Ett dovt skalv skakade havsbottnen så att en vass sten träffade ubåten!",
+                "Ubåten Läcker!" to "En smal spricka slog upp vid ubåtens golvlucka, och kallt havsvatten började spruta in! Varningslampan blinkade rött medan Billy försökte hålla tassen för läckan. ”Vi måste upp till ytan genast!” ropade Lixo och drog i nödspaken. Stark tryckluft pressade ut det tunga vattnet ur ubåtens ballasttankar. Då blev ubåten lättare än vattnet runt omkring och sköt uppåt som en kork.",
+                "Strandade på den Mystiska Ön" to "Med ett väldigt plask bröt den läckande ubåten genom vågorna och gled upp på en strand av kolsvart sand! Vännerna rullade ut i solskenet, blöta men oskadda, och såg sig förundrat omkring. Mitt ur det öde havet reste sig en dimhöljd ö som inte fanns med på kartan. Lixo kände på den svarta sanden av stelnad basalt. Hela ön hade fötts ur en gammal vulkan på havets botten.",
+                "Den Nyfikna Apan Koko" to "Lixo tog fram sin kompass för att se var de hade landat, men nålen snurrade bara runt som en visp! Normalt pekar en kompass alltid mot norr tack vare jordens osynliga magnetfält. Då prasslade det uppe i en kokospalm, och en pigg liten apa svingade sig ner i sin svans. ”Hej, jag heter Koko!” kvittrade hon glatt. ”Min kompass snurrar också, för något märkligt händer djupt nere i berget!”",
+                "Solurets Långa Skugga" to "Koko vinkade ivrigt med dem uppför en stenig stig till tolv urgamla stenpelare i en cirkel. ”Titta på skuggan från mittstenen”, sa Koko allvarligt. ”Den brukade följa markeringarna exakt under dagen, men nu släpar skuggan efter!” Lixo flämtade när han förstod vad det betydde. Solen står stilla, och vi får dag och natt därför att jorden snurrar ett varv på tjugofyra timmar. Höll jordens rotation på att sakta ner?",
+                "Gejsern som Tappade Kraften" to "Längre upp på sluttningen visade Koko en rund klippbassäng där varma gejsrar brukade spruta högt mot himlen. Gejsrar uppstår när vatten under marken hettas upp av jordens inre värme tills ångan trycker upp vattnet som en fontän. Men nu bubblade vattnet bara svagt och ljummet i bassängen. ”Först den kalla källan på havsbottnen, sedan kompassen och nu gejsern”, sa Billy fundersamt. ”Värmen inuti jorden håller på att försvinna!”",
+                "Vulkanens Kalla Andetag" to "De tre vännerna klättrade hela vägen upp till kanten av öns mäktiga vulkan, högt ovanför molnen. En vulkan är en öppning i jordskorpan där smält sten brukar tränga upp. Under marken kallas den heta stenen magma, och ovanpå marken kallas den lava. Men ur den här kratern steg ingen rök alls, utan sval vind sögs nedåt i djupet. I kraterväggen pekade Koko mot en slät tunnel av stelnad lava.",
+                "Hemligheten i Lavaröret" to "Med ficklamporna tända smög Lixo, Billy och Koko in i det breda lavaröret under kratern. Tunneln hade bildats för tusentals år sedan när ytan på en lavaström stelnade medan den flytande lavan inuti rann bort. Längst in glittrade en rund sal där en klotformad kristallkapsel vilade på magnetiska skenor. På en koppartavla stod det att kapseln byggts av forntida väktare för att färdas ända ner till jordens mitt!",
+                "Genom den Tunna Jordskorpan" to "Så snart Koko drog i startspaken slöt sig kristallkapselns kupol ljudlöst, och de sjönk mjukt nedåt genom schaktet under vulkanen. På en lysande väggkarta syntes hela jordklotet i genomskärning, så att vännerna kunde följa sin färd genom jordens fyra lager. Först reste de genom jordskorpan, det hårda men tunna yttersta skalet där alla berg, skogar och världshav vilar. ”Jämfört med hela jorden är jordskorpan inte tjockare än skalet på ett äpple!” läste Lixo förbluffat.",
+                "Jordens Vandrande Plattor" to "Nere vid slutet av jordskorpan darrade kristallkapseln till när skenorna passerade en väldig spricka mellan två enorma bergsblock. Väggkartan visade att jordskorpan inte är ett enda helt skal, utan ligger sprucken som ett stort pussel av tektoniska plattor. Plattorna glider sakta runt ovanpå jordens heta inre i samma lugna takt som våra fingernaglar växer. När två plattor krockar eller skaver mot varandra darrar marken i jordbävningar, och höga bergskedjor veckas sakta uppåt.",
+                "Mantelns Glödande Hav" to "Plötsligt fylldes kupolen av ett varmt, orangefärgat sken när kristallkapseln lämnade jordskorpan och dök in i manteln, jordens allra tjockaste lager. Här nere var det över tusen grader varmt, men tack vare kapselns diamantsköld höll sig kabinen behagligt sval. Utanför fönstret rörde sig den heta stenen långsamt som seg kola i väldiga strömmar som bar värme underifrån. Billy tryckte nosen mot glaset och märkte genast att strömmarna rörde sig oroväckande trögt.",
+                "Diamanternas Kammare" to "Halvvägs genom den nästan tretusen kilometer djupa manteln passerade kristallkapseln en gnistrande bergvägg full av klara stenar som bröt ljuset i regnbågens färger. Koko hoppade jämfota av förtjusning när skärmen visade att kristallerna var äkta diamanter som bildats under miljontals år. Så djupt under marken blir både trycket och hettan ofattbart starka. Då pressas vanligt kol, samma ämne som sitter i en vanlig blyertspenna, samman tills det förvandlas till jordens hårdaste ädelsten.",
+                "Det Flytande Järnhavet" to "Efter en hisnande färd nådde vännerna gränsen till jordens yttre kärna, där stenen tog slut och ett gigantiskt hav av flytande järn och nickel tog vid. När detta glödande metallhav virvlar runt fungerar det som en enorm generator som skapar jordens osynliga magnetfält. Utan den magnetiska skölden skulle farlig strålning från solen slita bort atmosfären och luften vi andas! Men nu låg stora delar av järnhavet nästan stilla under mörka, kallnande skuggor.",
+                "Jordens Slocknande Hjärta" to "Skenorna ledde fram till en uråldrig brygga precis framför jordens innersta mitt, där den inre kärnan svävade som ett väldigt klot av fast järn. Trots att hettan där inne normalt överstiger femtusen grader, lika varmt som på solens yta, pressar tyngden från hela planeten ihop järnet så att det inte kan smälta. Nu flämtade kärnan svagt som en falnande lägereld, och vännerna insåg att om den slocknade helt skulle jorden sluta rotera!",
+                "Om Jorden Stannar" to "Framme vid bryggans kontrollbord läste Lixo högt ur väktarnas loggbok medan Billy och Koko lyssnade med spetsade öron och bultande hjärtan. Om kärnan slocknade och jorden slutade snurra skulle den ena halvan av klotet bada i evig, brännande dag medan den andra halvan frös till is i evig natt. Samtidigt visade kartskärmen orsaken till krisen: tre enorma proppar av avsvalnad slaggsten hade täppt igen strömportarna runt kärnan och kvävt dess livsviktiga glöd.",
+                "Tre Vänner, Tre Kunskaper" to "Ingen ensam äventyrare kunde öppna alla tre strömportarna samtidigt, men tillsammans hade vännerna precis de kunskaper från resan som krävdes! Första porten styrdes av tryck och hävstänger som de hade använt i ubåten, och andra porten krävde rätt ljudton för att skaka loss stenen med resonans, precis som ekot i ravinen. Tredje porten låstes upp med magneter där nordpol och sydpol dras mot varandra. ”Billy tar spaken, Koko sköter magnetringarna och jag styr ekotonen!” ropade Lixo.",
+                "Kampen vid Strömportarna" to "Medan kärnans sista glöd krympte till en svag röd strimma pressade sig Billy med alla krafter mot den tunga hävstången tills första porten gled upp med ett dån. Högt uppe i ställningen svingade sig Koko blixtsnabbt i svansen mellan kopparringarna och vände magnetblocken så att nordpol mötte sydpol och drog undan nästa hinder. Samtidigt sjöng Lixo in en klar, stadig ton i ljudtratten tills den tredje stenproppen vibrerade i takt och sprack!",
+                "Gnistan som Väckte Planeten" to "Genom de tre öppna portarna strömmade det flytande järnet åter fram mot jordens mitt, men kärnan behövde en sista kraftfull gnista för att tändas på nytt. Mitt på kontrollbordet lyste en inskription som bara öppnade gnistkammaren när orden lästes högt och tydligt: ”Skog, hav och glödande kärna hör samman.” Lixo läste meningen med klar röst medan Koko och Billy tryckte ner startknappen tillsammans, och en bländande blixt av ren energi fick kärnan att flamma upp som en sol!",
+                "Färden Upp genom Vulkanen" to "Ett mäktigt, tryggt mullrande spred sig genom hela planeten när det flytande järnhavet åter började virvla och jordens rotation fick tillbaka sin jämna takt! Eftersom varm luft och varmt vatten utvidgar sig och stiger uppåt genom konvektion fylldes sidokanalen genast av en väldig uppström. Vännerna rusade in i kristallkapseln i sista stund, och på en mjuk kudde av ånga sköts de upp genom manteln och jordskorpan tills kapseln bröt havsytan i glittrande solsken vid vulkanön!",
+                "Norrsken över det Stora Havet" to "Inne på vulkanöns strand snurrade inte Lixos kompass längre, utan pekade stadigt mot norr igen, och skuggan vid stenpelarna vandrade åter i rätt takt. Med seg kåda från träden och tät vulkanlera hjälpte Koko till att laga sprickan i den gula ubåten, innan hon glatt packade en korg bananer för att följa med sina nya vänner hem. När de styrde ut över kvällshavet dansade ett grönt sken på stjärnhimlen, ett vackert bevis på att jordens magnetfält var räddat.",
+                "Jordens Tre Väktare" to "Genom den gömda lagunen och ut bakom vattenfallet återvände Lixo, Billy och Koko till djungelns bryn lagom till en gyllene soluppgång. Uppe i sin trädkoja bredde vännerna ut en stor handritad karta över hela äventyret, från regnskogens syrerika lövtak och djuphavets lysande djur till vulkanöns lavarör och jordens glödheta kärna. De hade förstått hur allt på vår planet hänger ihop i ett enda levande kretslopp, och medan jorden snurrade vidare mot en ny klar dag planerade de redan nästa resa."
             )
 
             // Swedish (40 levels) and English (20 levels) occupy orders 1..100, interleaved with
@@ -1759,6 +1889,13 @@ class LixoRepository(
         /** Every achievement id the app build knows about (doc/plans/014), from [ACHIEVEMENT_LADDERS]. */
         fun seedAchievementIds(): Set<String> =
             ACHIEVEMENT_LADDERS.flatMap { (action, tiers) -> tiers.map { achievementId(action, it) } }.toSet()
+
+        /** Achievement ids that require a fixed item entry in `dropRules.achievementRewards`. */
+        fun fixedRewardAchievementIds(): Set<String> =
+            ACHIEVEMENT_LADDERS
+                .filterKeys { !it.rollsRewardByRarity }
+                .flatMap { (action, tiers) -> tiers.map { achievementId(action, it) } }
+                .toSet()
 
         /**
          * Seed the plan-014 ladders (48 tiered achievements, see AchievementLadders.kt). All start

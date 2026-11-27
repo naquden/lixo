@@ -56,7 +56,7 @@ object BundledTestContent {
     }
 
     private fun appAchievementIds(): Set<String> =
-        se.lixo.app.data.repository.LixoRepository.seedAchievementIds()
+        se.lixo.app.data.repository.LixoRepository.fixedRewardAchievementIds()
 
     fun repository(): ContentRepository = ContentRepository(content)
 

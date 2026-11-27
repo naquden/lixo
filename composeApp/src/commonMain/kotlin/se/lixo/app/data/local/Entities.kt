@@ -107,6 +107,7 @@ data class DailyActivityEntity(
     val mathProblemsCompleted: Int,
     val mathTasksCompleted: Int,
     val englishTasksCompleted: Int,
+    @ColumnInfo(defaultValue = "0") val geographyTasksCompleted: Int = 0,
     val wordsReadCount: Int
 )
 
