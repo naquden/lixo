@@ -280,7 +280,7 @@ object SampleContentPack {
             }
           ],
           "dropRules": {
-            "rarityWeights": { "COMMON": 40, "UNCOMMON": 28, "RARE": 18, "EPIC": 10, "LEGENDARY": 4 },
+            "rarityWeights": { "COMMON": 40, "UNCOMMON": 28, "RARE": 18, "EPIC": 10, "LEGENDARY": 4, "MYTHIC": 1 },
             "chestCostHalfPoints": 20,
             "progressRunHalfPoints": 2,
             "replayRunHalfPoints": 1,

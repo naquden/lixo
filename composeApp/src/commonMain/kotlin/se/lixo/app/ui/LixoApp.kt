@@ -362,7 +362,9 @@ fun LixoApp(
                                     referenceWpm = scoreResult.referenceWpm,
                                     pronunciationEligible = scoreResult.eligibleForPronunciationAchievement
                                 ),
-                                events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault())
+                                events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault()),
+                                levels = levels,
+                                progressByLevelId = levelProgressByProfile[activeProfile.id].orEmpty()
                             )
                             repository.updateProfile(outcome.updatedProfile)
                             repository.saveLevelProgress(outcome.updatedLevelProgress)
@@ -432,7 +434,9 @@ fun LixoApp(
                                         levels = levels
                                     )
                                 ),
-                                events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault())
+                                events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault()),
+                                levels = levels,
+                                progressByLevelId = levelProgressByProfile[activeProfile.id].orEmpty()
                             )
                             repository.updateProfile(outcome.updatedProfile)
                             repository.saveLevelProgress(outcome.updatedLevelProgress)

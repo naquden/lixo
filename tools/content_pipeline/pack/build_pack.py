@@ -43,6 +43,7 @@ EXTRA_CATALOG_FILES_ORDER = (
     "nostalgic_games.json",
     "meme_trends.json",
     "face_items.json",
+    "mythic_map_sets.json",
 )
 
 
@@ -290,6 +291,13 @@ def mini_pack(full: dict) -> dict:
     filtered_drop_rules["weeklyStreakSetPieceItemIds"] = [
         i for i in drop_rules["weeklyStreakSetPieceItemIds"] if i in included_ids
     ]
+    # Plan 078: a mastery set is all-or-nothing (exactly one item per slot), so the mini pack only
+    # keeps a subject's set if every one of its items made it in (in practice: none do).
+    filtered_drop_rules["masterySetItemIds"] = {
+        subject: ids
+        for subject, ids in drop_rules.get("masterySetItemIds", {}).items()
+        if all(i in included_ids for i in ids)
+    }
     filtered_drop_rules["tutorialRewardItemId"] = drop_rules["tutorialRewardItemId"]
 
     used_keys = set()

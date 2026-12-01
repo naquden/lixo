@@ -31,7 +31,10 @@ STRINGS_DIR = PACK_DIR / "strings"
 DROP_RULES_PATH = PACK_DIR / "drop_rules.json"
 HANDMADE_PATH = CATALOG_DIR / "handmade.json"
 
-RARITY_WEIGHTS = {"COMMON": 40, "UNCOMMON": 28, "RARE": 18, "EPIC": 10, "LEGENDARY": 4}
+# MYTHIC (plan 078) is never rolled: the weight only exists because the Kotlin validator requires
+# every `Rarity` to have one > 0. `masterySetItemIds` is hand-authored into the frozen
+# drop_rules.json (catalog/mythic_map_sets.json), never produced by this script.
+RARITY_WEIGHTS = {"COMMON": 40, "UNCOMMON": 28, "RARE": 18, "EPIC": 10, "LEGENDARY": 4, "MYTHIC": 1}
 PITY = {"RARE": 4, "EPIC": 10, "LEGENDARY": 20}
 CHEST_COST_HALF_POINTS = 20
 PROGRESS_RUN_HALF_POINTS = 2

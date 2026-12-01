@@ -120,6 +120,7 @@ fun confettiCountFor(rarity: Rarity?): Int = when (rarity) {
     Rarity.RARE -> 75
     Rarity.EPIC -> 100
     Rarity.LEGENDARY -> 140
+    Rarity.MYTHIC -> 190
 }
 
 fun confettiPaletteFor(rarity: Rarity?): List<Color> {
@@ -132,7 +133,11 @@ fun confettiPaletteFor(rarity: Rarity?): List<Color> {
         LixoColors.Gold,
         Color.White
     )
-    return if (rarity == Rarity.LEGENDARY) base + listOf(LixoColors.Gold, LixoColors.Gold) else base
+    return when (rarity) {
+        Rarity.LEGENDARY -> base + listOf(LixoColors.Gold, LixoColors.Gold)
+        Rarity.MYTHIC -> base + listOf(LixoColors.Purple, Color.White, LixoColors.rarityColor(rarity))
+        else -> base
+    }
 }
 
 @Stable

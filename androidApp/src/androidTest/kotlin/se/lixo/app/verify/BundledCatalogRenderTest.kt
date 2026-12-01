@@ -318,6 +318,69 @@ class BundledCatalogRenderTest {
         }
     }
 
+    /**
+     * Plan 078: the 4 mythic map-mastery sets (one item per slot each, 40 placeholders) render
+     * fully equipped, as a whole set, on every avatar.
+     */
+    @Test
+    fun everyMythicMasterySet_rendersFullyEquippedOnEveryAvatar() {
+        clearShots("mythic_equipped_")
+        val sets = content.dropRules.masterySetItemIds.entries.toList()
+        assertEquals("one mythic set per subject map", 4, sets.size)
+        for ((subject, ids) in sets) {
+            assertEquals("$subject set size", EquipmentSlot.entries.size, ids.size)
+            ids.forEach { id ->
+                val item = content.itemsById[id]
+                assertTrue("missing mythic item $id", item != null)
+                assertEquals(se.lixo.app.domain.model.Rarity.MYTHIC, item!!.rarity)
+            }
+        }
+        val loadouts: List<Map<EquipmentSlot, String>> = sets.map { (_, ids) ->
+            ids.associateBy { content.itemsById.getValue(it).slot }
+        }
+
+        val avatars = content.avatarsOrdered
+        val idx = mutableIntStateOf(0)
+        compose.mainClock.autoAdvance = false
+
+        compose.setContent {
+            LixoTheme {
+                key(idx.intValue) {
+                    val equipped = loadouts[idx.intValue]
+                    Column(Modifier.background(Color.White)) {
+                        avatars.chunked(4).forEach { rowAvatars ->
+                            Row {
+                                rowAvatars.forEach { avatar ->
+                                    AvatarViewport(
+                                        content,
+                                        AvatarAppearance(avatar.id, equipped = equipped),
+                                        Modifier.size(88.dp),
+                                        interactiveRotation = false
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        loadouts.forEachIndexed { i, equipped ->
+            compose.runOnUiThread { idx.intValue = i }
+            compose.mainClock.advanceTimeBy(500)
+
+            for (avatar in avatars) {
+                val expected = content.avatarName(avatar.id) + ": " +
+                    EquipmentSlot.entries.mapNotNull { slot ->
+                        equipped[slot]?.let { id -> content.itemName(content.itemsById.getValue(id)) }
+                    }.joinToString(", ")
+                compose.onNodeWithContentDescription(expected).assertExists()
+            }
+
+            shot("mythic_equipped_%02d".format(i + 1))
+        }
+    }
+
     private fun appearanceFor(avatarId: String, style: Int) = AvatarAppearance(
         avatarId,
         equipped = EquipmentSlot.entries.associateWith { slot -> STYLE_REPRESENTATIVES.getValue(slot)[style] }

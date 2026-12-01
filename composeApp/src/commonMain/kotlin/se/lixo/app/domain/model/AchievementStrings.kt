@@ -11,6 +11,15 @@ object AchievementStrings {
         Rarity.RARE -> "Sällsynt"
         Rarity.EPIC -> "Episk"
         Rarity.LEGENDARY -> "Legendarisk"
+        Rarity.MYTHIC -> "Mytisk"
+    }
+
+    /** The subject map's display name, as used by the "(?)" bonus chains and the map-mastery chests (plan 078). */
+    fun mapNameSv(subject: Subject): String = when (subject) {
+        Subject.SWEDISH -> "Läsvärlden"
+        Subject.MATH -> "Mattevärlden"
+        Subject.ENGLISH -> "Engelskavärlden"
+        Subject.GEOGRAPHY -> "Världsresan"
     }
 
     /** The chain's display name, used as the base of its tier titles (e.g. "Sagoläsare 1"). */

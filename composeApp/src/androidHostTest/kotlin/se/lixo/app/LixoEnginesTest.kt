@@ -767,21 +767,33 @@ class LixoEnginesTest {
         val engine = ProgressionAndGiftEngine(random = Random(42))
         val streakItem = chestFixtureItem("item_streak", pool = ItemPool.SETPIECE)
         val achievementItem = chestFixtureItem("item_achievement", pool = ItemPool.ACHIEVEMENT)
+        // Plan 078: a mythic map-mastery piece must never be rolled either.
+        val masteryItem = chestFixtureItem("item_mastery", pool = ItemPool.MASTERY_SET, rarity = Rarity.MYTHIC)
         val catalog = listOf(
             chestFixtureItem("item_a"),
             chestFixtureItem("item_b"),
             streakItem,
-            achievementItem
+            achievementItem,
+            masteryItem
         )
 
         repeat(200) {
             val outcome = engine.rollChest(allItems = catalog, unlockedItemIds = emptySet(), dropRules = rules)
             assertNotNull(outcome)
             assertTrue(
-                outcome.rolledItem.id != streakItem.id && outcome.rolledItem.id != achievementItem.id,
-                "Chest pool must exclude weekly-streak set pieces and achievement-linked items"
+                outcome.rolledItem.id != streakItem.id &&
+                    outcome.rolledItem.id != achievementItem.id &&
+                    outcome.rolledItem.id != masteryItem.id,
+                "Chest pool must exclude weekly-streak set pieces, achievement-linked items and mastery-set items"
             )
+            val gift = engine.rollPresentGift(Subject.SWEDISH, catalog, emptySet(), rules)
+            assertTrue(gift.rolledItem.id != masteryItem.id, "Present gifts must exclude mastery-set items")
         }
+        assertTrue(!ProgressionAndGiftEngine.isChestEligible(masteryItem))
+        assertTrue(
+            ProgressionAndGiftEngine.exhaustedChestTiers(catalog, emptySet()).contains(Rarity.MYTHIC),
+            "MYTHIC has no chest-eligible items, so it counts as exhausted for pity"
+        )
     }
 
     @Test
@@ -886,11 +898,11 @@ class LixoEnginesTest {
     @Test
     fun rarityFallbackOrder_nearestLowerFirst() {
         assertEquals(
-            listOf(Rarity.RARE, Rarity.UNCOMMON, Rarity.EPIC, Rarity.COMMON, Rarity.LEGENDARY),
+            listOf(Rarity.RARE, Rarity.UNCOMMON, Rarity.EPIC, Rarity.COMMON, Rarity.LEGENDARY, Rarity.MYTHIC),
             ProgressionAndGiftEngine.rarityFallbackOrder(Rarity.RARE)
         )
         assertEquals(
-            listOf(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY),
+            listOf(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.MYTHIC),
             ProgressionAndGiftEngine.rarityFallbackOrder(Rarity.COMMON)
         )
     }

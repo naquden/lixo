@@ -16,6 +16,8 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -33,6 +35,7 @@ import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -47,6 +50,8 @@ import se.lixo.app.data.repository.LixoRepository
 import se.lixo.app.domain.content.ContentItem
 import se.lixo.app.domain.content.UnlockType
 import se.lixo.app.domain.model.EquipmentSlot
+import se.lixo.app.domain.model.Rarity
+import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.model.accepts
 import se.lixo.app.platform.AndroidPlatformContext
 import se.lixo.app.platform.NoOpTextToSpeechEngine
@@ -55,6 +60,7 @@ import se.lixo.app.ui.components.avatar.avatarContentDescription
 import se.lixo.app.ui.screens.wardrobe.WARDROBE_AVATAR_STAGE_TAG
 import se.lixo.app.ui.screens.wardrobe.WARDROBE_ITEM_GRID_TAG
 import se.lixo.app.ui.screens.wardrobe.WardrobeScreen
+import se.lixo.app.ui.screens.wardrobe.wardrobeRarityCountTag
 import se.lixo.app.ui.theme.LixoStrings
 import se.lixo.app.ui.theme.LixoTheme
 
@@ -430,5 +436,39 @@ class WardrobeScreenContentTest {
         assertEquals(hatId, equipped[EquipmentSlot.HAT])
         assertEquals(targetId, equipped[EquipmentSlot.FACE])
         shot("074_wardrobe_expanded_face_and_hat")
+    }
+
+    /**
+     * Plan 078: the rarity row has a Mythic ("Mytiska") count chip, and an owned mythic item's
+     * "MYTISK" badge stays on one line like the other rarities' badges.
+     */
+    @Test
+    fun mythicItemOwned_showsMythicCountChipAndOneLineBadge() {
+        val content = TestContent.active
+        val mythicHat = content.items.first {
+            it.rarity == Rarity.MYTHIC && it.slot == EquipmentSlot.HAT && it.subjectTheme == Subject.ENGLISH
+        }
+        val mythicTotal = content.items.count { it.rarity == Rarity.MYTHIC }
+        assertEquals("4 maps x 10 slots", 40, mythicTotal)
+        repo.unlockWardrobeItem(mythicHat.id)
+        render()
+
+        compose.onNodeWithTag(wardrobeRarityCountTag(Rarity.MYTHIC))
+            .assertExists()
+            .assertTextEquals(LixoStrings.wardrobeRarityCount(Rarity.MYTHIC, 1, mythicTotal))
+        compose.onNodeWithTag(wardrobeRarityCountTag(Rarity.MYTHIC)).assertTextContains("Mytiska 1/40")
+
+        // Rarity-sorted, so the mythic hat is the first card of the HAT grid.
+        compose.onNodeWithText(LixoStrings.slotName(EquipmentSlot.HAT)).performScrollTo().performClick()
+        compose.waitForIdle()
+        val badge = compose.onNodeWithText(LixoStrings.rarityName(Rarity.MYTHIC).uppercase())
+            .assertExists()
+            .fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        badge.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertEquals("MYTISK badge must not wrap", 1, layouts.first().lineCount)
+        assertTrue(!layouts.first().didOverflowWidth)
+
+        shot("078_wardrobe_mythic_chip")
     }
 }

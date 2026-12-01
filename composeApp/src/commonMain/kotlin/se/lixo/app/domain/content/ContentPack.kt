@@ -158,6 +158,8 @@ enum class ItemPool {
     @SerialName("achievement") ACHIEVEMENT,
     @SerialName("level") LEVEL,
     @SerialName("setpiece") SETPIECE,
+    /** Plan 078: the mythic map-mastery sets, awarded only via `DropRules.masterySetItemIds`. */
+    @SerialName("mastery_set") MASTERY_SET,
     @SerialName("none") NONE
 }
 
@@ -265,7 +267,12 @@ data class DropRules(
     val levelRewards: List<LevelReward> = emptyList(),
     val achievementRewards: Map<String, String> = emptyMap(),
     val tutorialRewardItemId: String,
-    val weeklyStreakSetPieceItemIds: List<String> = emptyList()
+    val weeklyStreakSetPieceItemIds: List<String> = emptyList(),
+    /**
+     * Plan 078: per subject map, the 10 mythic items (one per [se.lixo.app.domain.model.EquipmentSlot])
+     * awarded together once every non-bonus level of that map has 3 stars. Append-only.
+     */
+    val masterySetItemIds: Map<Subject, List<String>> = emptyMap()
 )
 
 @Serializable

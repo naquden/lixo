@@ -62,7 +62,10 @@ enum class Rarity(
     UNCOMMON("uncommon", "rarity_uncommon", 0xFF2ECC71, 0xFF27AE60),
     RARE("rare", "rarity_rare", 0xFF3498DB, 0xFF2980B9),
     EPIC("epic", "rarity_epic", 0xFF9B59B6, 0xFF8E44AD),
-    LEGENDARY("legendary", "rarity_legendary", 0xFFF39C12, 0xFFE67E22)
+    LEGENDARY("legendary", "rarity_legendary", 0xFFF39C12, 0xFFE67E22),
+    // Plan 078: top tier, only ever handed out by the map-mastery sets (ItemPool.MASTERY_SET),
+    // never rolled from a chest. Appended last so ordinal order (COMMON < ... < MYTHIC) holds.
+    MYTHIC("mythic", "rarity_mythic", 0xFF00E5FF, 0xFFE0F7FF)
 }
 
 /**
@@ -211,9 +214,10 @@ enum class ItemOrnament { NONE, TRIM, GEM, GLOW, SPARKLE }
  * Source of a single unlocked reward within a run (`project.md` §2 "Belöningskurva"). The
  * declaration order below is also the celebration order within a run: progression (LEVEL or
  * STARS, which share one progression slot per run), then FLITKISTA, GIFT, WEEKLY_STREAK and
- * finally ACHIEVEMENT.
+ * finally ACHIEVEMENT. MAP_MASTERY (plan 078: the 10-piece mythic set unlocked by 3-starring every
+ * level of a subject map) is awarded in one batch, so one run can carry up to 10 of them.
  */
-enum class RewardSource { LEVEL, STARS, FLITKISTA, GIFT, WEEKLY_STREAK, ACHIEVEMENT, COURSE_BONUS }
+enum class RewardSource { LEVEL, STARS, FLITKISTA, GIFT, WEEKLY_STREAK, ACHIEVEMENT, COURSE_BONUS, MAP_MASTERY }
 
 /**
  * A single reward moment produced by [se.lixo.app.domain.engine.ProgressionAndGiftEngine.recordLevelCompletion]:

@@ -52,6 +52,20 @@ object CourseBonusCurriculum {
         return (progressByLevelId[finalLevel.id]?.starsEarned ?: 0) >= 1
     }
 
+    /**
+     * Plan 078: whether every real (non-"?" bonus) level of [subject]'s map has 3 stars. False
+     * when [levels] has no level for the subject, or any level is missing progress / below 3 stars.
+     */
+    fun isSubjectFullyMastered(
+        subject: Subject,
+        levels: List<CampaignLevel>,
+        progressByLevelId: Map<String, LevelProgress>
+    ): Boolean {
+        val subjectLevels = levels.filter { it.subject == subject && !isBonusLevelId(it.id) }
+        if (subjectLevels.isEmpty()) return false
+        return subjectLevels.all { (progressByLevelId[it.id]?.starsEarned ?: 0) >= 3 }
+    }
+
     fun rewardRarityForStars(starsEarned: Int): Rarity = when (starsEarned) {
         3 -> Rarity.EPIC
         2 -> Rarity.RARE

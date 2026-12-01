@@ -10,6 +10,7 @@ import se.lixo.app.ui.components.celebration.ConfettiParticle
 import se.lixo.app.ui.components.celebration.ConfettiShape
 import se.lixo.app.ui.components.celebration.chestTeaserSpecFor
 import se.lixo.app.ui.components.celebration.confettiCountFor
+import se.lixo.app.ui.components.celebration.confettiPaletteFor
 import se.lixo.app.ui.components.celebration.lightBurstSpecFor
 import se.lixo.app.ui.components.celebration.spawnConfettiBurst
 import se.lixo.app.ui.components.celebration.stepParticles
@@ -93,6 +94,13 @@ class ConfettiPhysicsTest {
             assertTrue(counts[i] > counts[i - 1], "expected increasing counts, got $counts")
         }
         assertTrue(confettiCountFor(Rarity.LEGENDARY) > confettiCountFor(Rarity.COMMON))
+        assertTrue(confettiCountFor(Rarity.MYTHIC) > confettiCountFor(Rarity.LEGENDARY), "MYTHIC is the new top tier")
+    }
+
+    @Test
+    fun confettiPalette_mythicIsWiderThanLegendaryAndNeverEmpty() {
+        for (r in Rarity.entries) assertTrue(confettiPaletteFor(r).isNotEmpty())
+        assertTrue(confettiPaletteFor(Rarity.MYTHIC).size > confettiPaletteFor(Rarity.EPIC).size)
     }
 
     @Test
@@ -106,6 +114,11 @@ class ConfettiPhysicsTest {
                 assertTrue(!lightBurstSpecFor(r).goldGlow)
             }
         }
+        // MYTHIC (plan 078) is strictly louder than LEGENDARY but keeps LEGENDARY's gold look to itself.
+        val mythic = lightBurstSpecFor(Rarity.MYTHIC)
+        assertTrue(mythic.rayCount > legendary.rayCount)
+        assertTrue(mythic.glowAlpha > legendary.glowAlpha)
+        assertTrue(mythic.rayLengthFraction >= legendary.rayLengthFraction)
     }
 
     @Test
@@ -160,6 +173,12 @@ class ConfettiPhysicsTest {
                     spec.openDurationScale in 1.25f..1.35f,
                     "expected LEGENDARY openDurationScale in 1.25..1.35, got ${spec.openDurationScale}"
                 )
+            } else if (r == Rarity.MYTHIC) {
+                // Own cyan look (no gold), but shakes harder and opens slower than LEGENDARY.
+                assertTrue(!spec.goldGlow)
+                assertTrue(spec.shakeAmplitudeDp > legendary.shakeAmplitudeDp)
+                assertTrue(spec.openDurationScale > legendary.openDurationScale)
+                assertTrue(spec.sparkleCount > legendary.sparkleCount)
             } else {
                 assertTrue(!spec.goldGlow)
                 assertEquals(0f, spec.shakeAmplitudeDp)
@@ -181,5 +200,6 @@ class ConfettiPhysicsTest {
         }
 
         assertTrue(chestTeaserSpecFor(Rarity.LEGENDARY).shakeAmplitudeDp > 0f)
+        assertTrue(chestTeaserSpecFor(Rarity.MYTHIC).shakeAmplitudeDp > 0f)
     }
 }

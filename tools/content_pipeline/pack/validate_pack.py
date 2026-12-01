@@ -57,7 +57,14 @@ STANDARD_BONE_BOX = {
 }
 BONE_BOX_OVERHANG = 1.5
 
-RARITIES = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY")
+RARITIES = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC")
+
+# `EquipmentSlot` enum constant names, as written in `ContentItem.slot`.
+EQUIPMENT_SLOTS = (
+    "HAT", "FACE", "SHOULDERS_BACK", "ARMS_GLOVES", "ARMOR_SHIRT",
+    "PANTS", "SHOES", "HAND_RIGHT", "HAND_LEFT", "TAIL",
+)
+SUBJECTS = ("SWEDISH", "MATH", "ENGLISH", "GEOGRAPHY")
 
 
 def parse_hex(value: str) -> Optional[int]:
@@ -521,6 +528,40 @@ def drop_rules_errors(rules: dict) -> List[str]:
     return errors
 
 
+def mastery_set_errors(sets: Dict[str, List[str]], items_by_id: Dict[str, dict]) -> List[str]:
+    """Port of `ContentPackValidator.masterySetItemIdsError` (doc/plans/078): each listed subject
+    maps to exactly one item per `EquipmentSlot` (10 ids, 10 distinct slots), each an existing
+    item with `rarity == MYTHIC`, `pool == mastery_set` and `subjectTheme == subject`."""
+    errors: List[str] = []
+    for subject, ids in sets.items():
+        if subject not in SUBJECTS:
+            errors.append(f"masterySetItemIds has unknown subject {subject}")
+            continue
+        if len(ids) != len(EQUIPMENT_SLOTS):
+            errors.append(f"masterySetItemIds[{subject}] must list exactly {len(EQUIPMENT_SLOTS)} items, got {len(ids)}")
+        slots = set()
+        for item_id in ids:
+            item = items_by_id.get(item_id)
+            if item is None:
+                errors.append(f"masterySetItemIds[{subject}] references unknown item {item_id}")
+                continue
+            if item.get("rarity") != "MYTHIC":
+                errors.append(f"masterySetItemIds[{subject}] item {item_id} must be MYTHIC")
+            if item.get("pool") != "mastery_set":
+                errors.append(f"masterySetItemIds[{subject}] item {item_id} must be pool mastery_set")
+            if item.get("subjectTheme") != subject:
+                errors.append(
+                    f"masterySetItemIds[{subject}] item {item_id} has subjectTheme {item.get('subjectTheme')}"
+                )
+            slot = item.get("slot")
+            if slot in slots:
+                errors.append(f"masterySetItemIds[{subject}] has two items for slot {slot}")
+            slots.add(slot)
+        if len(ids) == len(EQUIPMENT_SLOTS) and slots != set(EQUIPMENT_SLOTS):
+            errors.append(f"masterySetItemIds[{subject}] must cover every slot, missing {sorted(set(EQUIPMENT_SLOTS) - slots)}")
+    return errors
+
+
 def validate(pack: dict) -> List[str]:
     """Every error, as a flat list; an empty list means the pack would be fully `Accepted` with
     0 skips by the Kotlin `ContentPackValidator`."""
@@ -607,6 +648,7 @@ def validate(pack: dict) -> List[str]:
     for item_id in drop_rules.get("weeklyStreakSetPieceItemIds", []):
         if item_id not in seen_item_ids:
             errors.append(f"weeklyStreakSetPieceItemIds references unknown item {item_id}")
+    errors.extend(mastery_set_errors(drop_rules.get("masterySetItemIds", {}), items_by_id))
 
     return errors
 
@@ -645,6 +687,13 @@ def stability_errors(new: dict, old: dict, allow_star_unlock_change: bool = Fals
         new_star_unlocks = {(s["stars"], s["itemId"]) for s in new.get("dropRules", {}).get("starUnlocks", [])}
         for missing in old_star_unlocks - new_star_unlocks:
             errors.append(f"starUnlock {missing} missing")
+
+    # Plan 078: a published mastery set never changes (children may already own its pieces).
+    old_mastery = old.get("dropRules", {}).get("masterySetItemIds", {})
+    new_mastery = new.get("dropRules", {}).get("masterySetItemIds", {})
+    for subject, ids in old_mastery.items():
+        if new_mastery.get(subject) != ids:
+            errors.append(f"masterySetItemIds[{subject}] changed or missing")
 
     old_slots = {i["id"]: i["slot"] for i in old.get("items", [])}
     new_slots = {i["id"]: i["slot"] for i in new.get("items", [])}
