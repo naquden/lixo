@@ -81,7 +81,7 @@ internal val CelebrationScrim = Color(0xB3000000)
  */
 const val REWARD_CHEST_TAG = "reward_chest"
 
-/** Plan 011 section 4: how loudly the CLOSED chest hints at its rarity. Escalates COMMON -> LEGENDARY. */
+/** Plan 011 section 4: how loudly the CLOSED chest hints at its rarity. Escalates COMMON -> MYTHIC. */
 data class ChestTeaserSpec(
     val glowAlpha: Float,          // peak alpha of the radial glow behind the chest; 0 = no glow
     val pulseAmplitude: Float,     // 0..1, the share of glowAlpha/ringAlpha that pulses
@@ -149,6 +149,19 @@ fun chestTeaserSpecFor(rarity: Rarity): ChestTeaserSpec = when (rarity) {
         goldGlow = true,
         shakeAmplitudeDp = 2.5f,
         openDurationScale = 1.3f
+    )
+    // Plan 078: the new top tier. Louder than LEGENDARY in every dimension, tinted by its own
+    // cyan rarity colour (goldGlow stays LEGENDARY's alone) so it reads as a different tier.
+    Rarity.MYTHIC -> ChestTeaserSpec(
+        glowAlpha = 0.90f,
+        pulseAmplitude = 0.60f,
+        pulsePeriodMs = 450,
+        ringAlpha = 1.0f,
+        ringWidthDp = 7f,
+        sparkleCount = 12,
+        goldGlow = false,
+        shakeAmplitudeDp = 3.5f,
+        openDurationScale = 1.5f
     )
 }
 

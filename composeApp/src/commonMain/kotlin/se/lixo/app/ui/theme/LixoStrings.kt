@@ -296,6 +296,7 @@ object LixoStrings {
         Rarity.RARE -> "Sällsynta"
         Rarity.EPIC -> "Episka"
         Rarity.LEGENDARY -> "Legendariska"
+        Rarity.MYTHIC -> "Mytiska"
     }
 
     /** Collection-count chip label for the wardrobe's rarity row, e.g. "Legendariska 2/38". */
@@ -307,6 +308,8 @@ object LixoStrings {
      * when present and non-blank (e.g. "Prestation: Blixtläsaren" for an achievement chest).
      */
     fun rewardSourceLabel(source: RewardSource, detail: String? = null): String {
+        // MAP_MASTERY's detail already reads "Läsvärlden-mästerskapet (3/10)", so it stands alone.
+        if (source == RewardSource.MAP_MASTERY && !detail.isNullOrBlank()) return detail
         val base = when (source) {
             RewardSource.LEVEL -> "Banbelöning"
             RewardSource.STARS -> "Stjärnbelöning"
@@ -315,6 +318,7 @@ object LixoStrings {
             RewardSource.WEEKLY_STREAK -> "Veckans streak"
             RewardSource.ACHIEVEMENT -> "Prestation"
             RewardSource.COURSE_BONUS -> "Kursbelöning"
+            RewardSource.MAP_MASTERY -> "Kartmästerskap"
         }
         return if (detail.isNullOrBlank()) base else "$base: $detail"
     }

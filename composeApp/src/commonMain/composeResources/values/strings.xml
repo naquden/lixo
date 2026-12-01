@@ -73,6 +73,7 @@
     <string name="rarity_rare">Sällsynt</string>
     <string name="rarity_epic">Episk</string>
     <string name="rarity_legendary">Legendarisk</string>
+    <string name="rarity_mythic">Mytisk</string>
 
     <!-- Trophies & Friends (doc/plans/030: friends are added with a code/QR, no username search) -->
     <string name="tab_trophies">Troféer</string>

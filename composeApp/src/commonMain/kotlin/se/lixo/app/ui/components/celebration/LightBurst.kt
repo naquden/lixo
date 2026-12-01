@@ -34,6 +34,8 @@ fun lightBurstSpecFor(rarity: Rarity): LightBurstSpec = when (rarity) {
     Rarity.RARE -> LightBurstSpec(rayCount = 14, rayLengthFraction = 0.85f, glowAlpha = 0.45f, goldGlow = false)
     Rarity.EPIC -> LightBurstSpec(rayCount = 16, rayLengthFraction = 0.92f, glowAlpha = 0.55f, goldGlow = false)
     Rarity.LEGENDARY -> LightBurstSpec(rayCount = 20, rayLengthFraction = 1.0f, glowAlpha = 0.7f, goldGlow = true)
+    // Plan 078: more, longer rays and a brighter glow than LEGENDARY, in MYTHIC's own cyan.
+    Rarity.MYTHIC -> LightBurstSpec(rayCount = 28, rayLengthFraction = 1.0f, glowAlpha = 0.85f, goldGlow = false)
 }
 
 /** Rotating radial rays plus a radial glow behind a revealed item, tinted by rarity. */

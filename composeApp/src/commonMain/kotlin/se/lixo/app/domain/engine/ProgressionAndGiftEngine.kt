@@ -12,6 +12,7 @@ import se.lixo.app.domain.content.DropRules
 import se.lixo.app.domain.content.ItemPool
 import se.lixo.app.domain.content.UnlockType
 import se.lixo.app.domain.model.Achievement
+import se.lixo.app.domain.model.AchievementStrings
 import se.lixo.app.domain.model.BalanceConfig
 import se.lixo.app.domain.model.CampaignLevel
 import se.lixo.app.domain.model.ChildProfile
@@ -91,7 +92,10 @@ data class LevelCompletionOutcome(
  *   and STARS share one "progression" slot, so an onboarding/task item in a run defers any star
  *   unlock to a later run. Other sources may stack in the same run. The celebration order of
  *   [LevelCompletionOutcome.newlyUnlockedRewards] is: progression (LEVEL or STARS), FLITKISTA,
- *   GIFT, WEEKLY_STREAK, ACHIEVEMENT. The onboarding-track item is the level's curated, app-owned
+ *   GIFT, WEEKLY_STREAK, ACHIEVEMENT, then MAP_MASTERY (plan 078: the whole mythic set of a
+ *   subject map once every non-bonus level of it has 3 stars; up to 10 items in one run, awarded
+ *   idempotently from `dropRules.masterySetItemIds`, so only unowned pieces are ever handed out and
+ *   mythic items never enter a chest/gift/onboarding roll, see [isChestEligible]). The onboarding-track item is the level's curated, app-owned
  *   item (`content.levelRewardItemId(level.order)`, from the content pack's `dropRules.levelRewards`,
  *   see `doc/plans/002-level-reward-item-ids.md`) when it resolves, is unowned, and is
  *   chest-eligible; otherwise it falls back to [rollOnboardingItem]. Off-schedule clears and
@@ -129,8 +133,8 @@ class ProgressionAndGiftEngine(
     companion object {
         /**
          * Shared eligibility filter for chest/onboarding/level rolls: standard-pool, non-retired
-         * items only. Event/achievement/level/setpiece-pool items have their own dedicated reward
-         * moments.
+         * items only. Event/achievement/level/setpiece/mastery_set-pool items have their own
+         * dedicated reward moments (the mythic map-mastery sets, plan 078, are never rolled).
          */
         fun isChestEligible(item: ContentItem): Boolean =
             item.pool == ItemPool.STANDARD && !item.retired
@@ -291,6 +295,11 @@ class ProgressionAndGiftEngine(
      * snapshot frozen at run start (doc/plans/023), so a mid-run content hot swap (024) can't
      * change this run's outcome. The curated level item comes from
      * `content.levelRewardItemId(level.order)`, resolved only on a scheduled first clear.
+     * @param levels every campaign level (plan 078), used with [progressByLevelId] to detect that
+     * the run just 3-starred the last level of [level]'s subject map. Empty (default) disables
+     * the map-mastery award.
+     * @param progressByLevelId the profile's [LevelProgress] per level id *before* this run; the
+     * run's own updated progress is overlaid on it for the mastery check.
      */
     fun recordLevelCompletion(
         profile: ChildProfile,
@@ -309,7 +318,9 @@ class ProgressionAndGiftEngine(
         nowEpochMillis: Long,
         achievementDefinitions: List<Achievement> = emptyList(),
         runFacts: RunFacts? = null,
-        events: EventSnapshot = EventSnapshot.NONE
+        events: EventSnapshot = EventSnapshot.NONE,
+        levels: List<CampaignLevel> = emptyList(),
+        progressByLevelId: Map<String, LevelProgress> = emptyMap()
     ): LevelCompletionOutcome {
         val rules = content.dropRules
         val clampedStars = earnedStarsThisRun.coerceIn(1, 3)
@@ -534,6 +545,24 @@ class ProgressionAndGiftEngine(
                 println("LixoRewards: achievement ${ach.id} awarded ${item.id}")
             } else {
                 stillPending += ach.id
+            }
+        }
+
+        // 8. Map mastery (plan 078): once every non-bonus level of this subject's map has 3 stars
+        // (counting this run's result), hand out every still-unowned piece of the subject's mythic
+        // set, one chest per piece. Idempotent: owned/retired/unknown pieces are skipped, so a later
+        // run after a full award yields nothing, and a partially-owned set (recovery) is completed.
+        if (levels.isNotEmpty()) {
+            val workingProgress = progressByLevelId + (updatedProgress.levelId to updatedProgress)
+            if (CourseBonusCurriculum.isSubjectFullyMastered(level.subject, levels, workingProgress)) {
+                val setIds = rules.masterySetItemIds[level.subject].orEmpty()
+                val mapName = AchievementStrings.mapNameSv(level.subject)
+                var n = 0
+                for (id in setIds) {
+                    n++
+                    val item = content.itemsById[id]?.takeIf { !it.retired && it.id !in workingUnlockedIds } ?: continue
+                    award(item, RewardSource.MAP_MASTERY, "$mapName-mästerskapet ($n/${setIds.size})")
+                }
             }
         }
 

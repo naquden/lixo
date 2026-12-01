@@ -15,6 +15,7 @@ import se.lixo.app.domain.content.ValidationResult
 import se.lixo.app.domain.content.parseContentHex
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.Rarity
+import se.lixo.app.domain.model.Subject
 
 /**
  * `androidHostTest` (JVM, `withHostTest {}`): reads the bundled `content_pack.json` snapshot via
@@ -58,7 +59,9 @@ class BundledPackValidTest {
                 Rarity.UNCOMMON to 28,
                 Rarity.RARE to 18,
                 Rarity.EPIC to 10,
-                Rarity.LEGENDARY to 4
+                Rarity.LEGENDARY to 4,
+                // Plan 078: required by the validator (every Rarity > 0) but never rolled.
+                Rarity.MYTHIC to 1
             ),
             pack.dropRules.rarityWeights
         )
@@ -347,7 +350,34 @@ class BundledPackValidTest {
             assertTrue(!svStrings[item.descKey].isNullOrBlank(), "$id Swedish description blank")
             faceRarities += item.rarity
         }
-        assertEquals(Rarity.entries.toSet(), faceRarities, "FACE slot must cover all 5 rarities")
-        assertEquals(60, pack.items.count { it.slot == EquipmentSlot.FACE })
+        // MYTHIC (plan 078) is never in the standard pool, so the 60 standard FACE items cover the 5 chest rarities.
+        assertEquals(Rarity.entries.toSet() - Rarity.MYTHIC, faceRarities, "FACE slot must cover all 5 chest rarities")
+        assertEquals(60, pack.items.count { it.slot == EquipmentSlot.FACE && it.pool != ItemPool.MASTERY_SET })
+    }
+
+    @Test
+    fun bundledPackHasFourMasterySetsOfTenMythicItems() {
+        val pack = BundledTestContent.content.pack
+        val sets = pack.dropRules.masterySetItemIds
+        assertEquals(Subject.entries.toSet(), sets.keys, "one mythic set per subject map")
+        val itemsById = pack.items.associateBy { it.id }
+        val svStrings = pack.strings.getValue("sv")
+        for ((subject, ids) in sets) {
+            assertEquals(EquipmentSlot.entries.size, ids.size, "$subject set must have one item per slot")
+            val items = ids.map { itemsById.getValue(it) }
+            assertEquals(EquipmentSlot.entries.toSet(), items.map { it.slot }.toSet(), "$subject set must cover every slot")
+            for (item in items) {
+                assertEquals(Rarity.MYTHIC, item.rarity, "${item.id} should be MYTHIC")
+                assertEquals(ItemPool.MASTERY_SET, item.pool, "${item.id} should be in the mastery_set pool")
+                assertEquals(subject, item.subjectTheme, "${item.id} subjectTheme")
+                assertTrue(!item.retired)
+                assertTrue(!svStrings[item.nameKey].isNullOrBlank(), "${item.id} Swedish name blank")
+                assertTrue(!svStrings[item.descKey].isNullOrBlank(), "${item.id} Swedish description blank")
+            }
+        }
+        // Mastery items never enter a standard roll pool.
+        assertEquals(40, pack.items.count { it.rarity == Rarity.MYTHIC })
+        assertTrue(ActiveContent.from(pack).standardPoolByRarity.getValue(Rarity.MYTHIC).isEmpty())
+        assertTrue(pack.items.filter { it.pool == ItemPool.MASTERY_SET }.all { it.rarity == Rarity.MYTHIC })
     }
 }

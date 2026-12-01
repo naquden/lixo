@@ -520,7 +520,8 @@ fun buildAvatarDrawList(content: ActiveContent, appearance: AvatarAppearance): A
     }
 
     val layers = sortLayers(partLayers + itemLayers)
-    val hasLegendary = items.any { it.rarity == Rarity.LEGENDARY }
+    // "Legendary" here means LEGENDARY or above (MYTHIC, plan 078): gold stage + aura.
+    val hasLegendary = items.any { it.rarity >= Rarity.LEGENDARY }
     return AvatarDrawList(avatar, items, layers, hasLegendary)
 }
 

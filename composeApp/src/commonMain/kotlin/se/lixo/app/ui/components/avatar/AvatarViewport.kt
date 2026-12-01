@@ -89,7 +89,7 @@ fun AvatarViewport(
  */
 @Composable
 fun ItemPreview(content: ActiveContent, item: ContentItem, modifier: Modifier = Modifier) {
-    val needsAuraClock = item.ornament == ItemOrnament.SPARKLE || item.rarity == Rarity.LEGENDARY
+    val needsAuraClock = item.ornament == ItemOrnament.SPARKLE || item.rarity >= Rarity.LEGENDARY
     val auraPhaseState: State<Float> = if (needsAuraClock) {
         val infiniteTransition = rememberInfiniteTransition(label = "item_preview_sparkle")
         val animTimeSecondsState = infiniteTransition.animateFloat(

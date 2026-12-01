@@ -7,7 +7,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
+import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.Rarity
+import se.lixo.app.domain.model.Subject
 import kotlin.math.PI
 import kotlin.math.abs
 
@@ -230,6 +232,9 @@ object ContentPackValidator {
                 return ValidationResult.Rejected("weeklyStreakSetPieceItemIds references unknown item $itemId")
             }
         }
+        masterySetItemIdsError(dropRules.masterySetItemIds, acceptedItems)?.let {
+            return ValidationResult.Rejected("masterySetItemIds invalid: $it")
+        }
 
         // --- At least one default avatar ---
         if (acceptedAvatars.values.none { it.unlock.type == UnlockType.DEFAULT }) {
@@ -261,6 +266,32 @@ object ContentPackValidator {
     private fun skip(into: MutableList<Skip>, kind: SkipKind, id: String, reason: String) {
         println("LixoContent: skip ${kind.name.lowercase()} $id: $reason")
         into.add(Skip(kind, id, reason))
+    }
+
+    /**
+     * Plan 078: every listed subject must map to exactly one item per [EquipmentSlot] (so exactly
+     * `EquipmentSlot.entries.size` ids, with distinct slots), each an accepted item with
+     * `rarity == MYTHIC`, `pool == MASTERY_SET` and `subjectTheme == subject`. A subject without
+     * an entry simply has no mastery set.
+     */
+    private fun masterySetItemIdsError(
+        sets: Map<Subject, List<String>>,
+        acceptedItems: Map<String, ContentItem>
+    ): String? {
+        for ((subject, ids) in sets) {
+            if (ids.size != EquipmentSlot.entries.size) {
+                return "$subject must list exactly ${EquipmentSlot.entries.size} items, got ${ids.size}"
+            }
+            val slots = HashSet<EquipmentSlot>()
+            for (id in ids) {
+                val item = acceptedItems[id] ?: return "$subject references unknown item $id"
+                if (item.rarity != Rarity.MYTHIC) return "$subject item $id must be MYTHIC"
+                if (item.pool != ItemPool.MASTERY_SET) return "$subject item $id must be pool mastery_set"
+                if (item.subjectTheme != subject) return "$subject item $id has subjectTheme ${item.subjectTheme}"
+                if (!slots.add(item.slot)) return "$subject has two items for slot ${item.slot}"
+            }
+        }
+        return null
     }
 
     private fun dropRulesError(rules: DropRules): String? {

@@ -124,8 +124,12 @@ discriminator — `"type"` would otherwise clash with kotlinx's own `classDiscri
 | `retired` | Boolean | `false` |
 | `preview` | `{ghostBody, yaw}`? | `null` |
 
-`ItemPool` is one of `standard | event | achievement | level | setpiece | none`, serialized
-lower-case.
+`ItemPool` is one of `standard | event | achievement | level | setpiece | mastery_set | none`,
+serialized lower-case. `mastery_set` (plan 078) is only ever awarded through
+`dropRules.masterySetItemIds` and never rolls from a chest, gift or onboarding.
+
+`Rarity` is `COMMON | UNCOMMON | RARE | EPIC | LEGENDARY | MYTHIC`. `MYTHIC` (plan 078) is the top tier
+and is only used by `mastery_set` items; it still needs a `rarityWeights` entry > 0 (unused in practice).
 
 ### `ContentLayer`
 
@@ -193,6 +197,7 @@ field is a required parameter on the function that uses it.
 | `achievementRewards` | Resolved at award time: `achievementRewards[achievementId] ?: achievement.rewardItemId`. The run's frozen pack decides the item, not the `Achievement.rewardItemId` baked in at repository init. |
 | `tutorialRewardItemId` | The hat unlocked and equipped when the tutorial completes (and the debug Saga profile's starting hat). |
 | `weeklyStreakSetPieceItemIds` | The item pool for the 7-day weekly-streak reward. The "every 7th streak day" rule itself stays app code (`BalanceConfig.WEEKLY_STREAK_DAYS_FOR_SET_REWARD`), as does the max-1-item-per-`RewardSource`-per-run cap (`BalanceConfig.MAX_ITEMS_PER_SOURCE_PER_RUN`). |
+| `masterySetItemIds` | Plan 078: per subject (`SWEDISH`/`MATH`/`ENGLISH`/`GEOGRAPHY`), the 10 mythic items (one per `EquipmentSlot`, all `rarity == MYTHIC`, `pool == mastery_set`, `subjectTheme == subject`) awarded together as `RewardSource.MAP_MASTERY` chests once every non-bonus level of that map has 3 stars. Idempotent (only unowned pieces are awarded) and append-only (a published set never changes). Defaults to `{}`; a subject without an entry has no set. Authored in `catalog/mythic_map_sets.json`. |
 
 Each run uses one frozen snapshot of the pack, taken when the run starts (`repository.content.active.value` at the moment play begins): a content hot swap mid-run never changes that run's outcome or celebration.
 

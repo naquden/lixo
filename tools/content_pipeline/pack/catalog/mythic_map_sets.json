@@ -1,0 +1,642 @@
+[
+  {
+    "id": "item_mythic_sv_hat",
+    "slot": "HAT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "hat:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_face",
+    "slot": "FACE",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "face:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_shoulders_back",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "shoulders_back:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_arms_gloves",
+    "slot": "ARMS_GLOVES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "arms_gloves:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_armor_shirt",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "armor_shirt:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_pants",
+    "slot": "PANTS",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "pants:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_shoes",
+    "slot": "SHOES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "shoes:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_hand_right",
+    "slot": "HAND_RIGHT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "hand_right:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_hand_left",
+    "slot": "HAND_LEFT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "hand_left:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_sv_tail",
+    "slot": "TAIL",
+    "rarity": "MYTHIC",
+    "subjectTheme": "SWEDISH",
+    "template": "tail:0",
+    "palette": {
+      "primary": "#1B8F4E",
+      "secondary": "#A8F5C8",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_hat",
+    "slot": "HAT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "hat:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_face",
+    "slot": "FACE",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "face:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_shoulders_back",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "shoulders_back:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_arms_gloves",
+    "slot": "ARMS_GLOVES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "arms_gloves:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_armor_shirt",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "armor_shirt:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_pants",
+    "slot": "PANTS",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "pants:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_shoes",
+    "slot": "SHOES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "shoes:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_hand_right",
+    "slot": "HAND_RIGHT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "hand_right:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_hand_left",
+    "slot": "HAND_LEFT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "hand_left:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_math_tail",
+    "slot": "TAIL",
+    "rarity": "MYTHIC",
+    "subjectTheme": "MATH",
+    "template": "tail:1",
+    "palette": {
+      "primary": "#1F5FBF",
+      "secondary": "#9CC8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_hat",
+    "slot": "HAT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "hat:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_face",
+    "slot": "FACE",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "face:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_shoulders_back",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "shoulders_back:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_arms_gloves",
+    "slot": "ARMS_GLOVES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "arms_gloves:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_armor_shirt",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "armor_shirt:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_pants",
+    "slot": "PANTS",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "pants:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_shoes",
+    "slot": "SHOES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "shoes:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_hand_right",
+    "slot": "HAND_RIGHT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "hand_right:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_hand_left",
+    "slot": "HAND_LEFT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "hand_left:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_en_tail",
+    "slot": "TAIL",
+    "rarity": "MYTHIC",
+    "subjectTheme": "ENGLISH",
+    "template": "tail:2",
+    "palette": {
+      "primary": "#7B3FC4",
+      "secondary": "#D9B8FF",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_hat",
+    "slot": "HAT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "hat:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_face",
+    "slot": "FACE",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "face:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_shoulders_back",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "shoulders_back:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_arms_gloves",
+    "slot": "ARMS_GLOVES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "arms_gloves:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_armor_shirt",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "armor_shirt:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_pants",
+    "slot": "PANTS",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "pants:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_shoes",
+    "slot": "SHOES",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "shoes:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_hand_right",
+    "slot": "HAND_RIGHT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "hand_right:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_hand_left",
+    "slot": "HAND_LEFT",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "hand_left:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  },
+  {
+    "id": "item_mythic_geo_tail",
+    "slot": "TAIL",
+    "rarity": "MYTHIC",
+    "subjectTheme": "GEOGRAPHY",
+    "template": "tail:3",
+    "palette": {
+      "primary": "#D9701A",
+      "secondary": "#FFD29A",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "STARS",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "mastery_set"
+  }
+]

@@ -890,6 +890,97 @@ class ContentPackPipelineTests(unittest.TestCase):
 
         self.assertEqual(self.validate_pack.validate(pack), [])
 
+    def test_mythic_map_mastery_sets_in_bundled_pack(self) -> None:
+        """doc/plans/078: MYTHIC rarity, 4 maps x 10 slots of placeholder mastery_set items."""
+        bundled_path = (
+            REPO_ROOT / "composeApp" / "src" / "commonMain" / "composeResources" / "files" / "content_pack.json"
+        )
+        pack = json.loads(bundled_path.read_text(encoding="utf-8"))
+        self.assertIn("MYTHIC", self.validate_pack.RARITIES)
+        self.assertGreater(pack["dropRules"]["rarityWeights"]["MYTHIC"], 0)
+
+        sets = pack["dropRules"]["masterySetItemIds"]
+        self.assertEqual(set(sets), {"SWEDISH", "MATH", "ENGLISH", "GEOGRAPHY"})
+        items_by_id = {item["id"]: item for item in pack["items"]}
+        sv = pack["strings"]["sv"]
+        for subject, ids in sets.items():
+            self.assertEqual(len(ids), 10)
+            self.assertEqual({items_by_id[i]["slot"] for i in ids}, set(self.validate_pack.EQUIPMENT_SLOTS))
+            for item_id in ids:
+                item = items_by_id[item_id]
+                self.assertEqual(item["rarity"], "MYTHIC")
+                self.assertEqual(item["pool"], "mastery_set")
+                self.assertEqual(item["subjectTheme"], subject)
+                self.assertIn(item["nameKey"], sv)
+                self.assertIn(item["descKey"], sv)
+        mythic_ids = {i["id"] for i in pack["items"] if i["rarity"] == "MYTHIC"}
+        self.assertEqual(mythic_ids, {i for ids in sets.values() for i in ids})
+        self.assertEqual(len(mythic_ids), 40)
+        self.assertEqual(self.validate_pack.validate(pack), [])
+
+        # Mythic items sit after every older catalog file (append-only index order).
+        first_mythic = min(pack["items"].index(items_by_id[i]) for i in mythic_ids)
+        last_face = max(i for i, item in enumerate(pack["items"]) if item["id"].startswith("item_face_"))
+        self.assertGreater(first_mythic, last_face)
+
+    def test_mastery_set_errors_reject_broken_sets(self) -> None:
+        pack = json.loads(self.build_pack.build(1).decode("utf-8"))
+        items_by_id = {item["id"]: item for item in pack["items"]}
+        good = pack["dropRules"]["masterySetItemIds"]
+        self.assertEqual(self.validate_pack.mastery_set_errors(good, items_by_id), [])
+
+        short = {"ENGLISH": good["ENGLISH"][:9]}
+        self.assertTrue(any("exactly 10" in e for e in self.validate_pack.mastery_set_errors(short, items_by_id)))
+
+        duplicate_slot = {"ENGLISH": [good["ENGLISH"][0]] * 2 + good["ENGLISH"][2:]}
+        self.assertTrue(
+            any("two items for slot" in e for e in self.validate_pack.mastery_set_errors(duplicate_slot, items_by_id))
+        )
+
+        wrong_subject = {"ENGLISH": [good["SWEDISH"][0]] + good["ENGLISH"][1:]}
+        self.assertTrue(
+            any("subjectTheme" in e for e in self.validate_pack.mastery_set_errors(wrong_subject, items_by_id))
+        )
+
+        not_mythic = {"ENGLISH": ["item_hat_starter_explorer"] + good["ENGLISH"][1:]}
+        errors = self.validate_pack.mastery_set_errors(not_mythic, items_by_id)
+        self.assertTrue(any("must be MYTHIC" in e for e in errors), errors)
+        self.assertTrue(any("mastery_set" in e for e in errors), errors)
+
+        unknown = {"ENGLISH": good["ENGLISH"][:9] + ["item_mythic_missing"]}
+        self.assertTrue(any("unknown item" in e for e in self.validate_pack.mastery_set_errors(unknown, items_by_id)))
+
+        self.assertTrue(
+            any("unknown subject" in e for e in self.validate_pack.mastery_set_errors({"ART": good["ENGLISH"]}, items_by_id))
+        )
+
+    def test_stability_diff_freezes_published_mastery_sets(self) -> None:
+        pack = json.loads(self.build_pack.build(8).decode("utf-8"))
+        baseline = copy.deepcopy(pack)
+        baseline["version"] = 7
+        self.assertEqual(self.validate_pack.stability_errors(pack, baseline), [])
+
+        changed = copy.deepcopy(pack)
+        changed["dropRules"]["masterySetItemIds"]["MATH"] = list(reversed(changed["dropRules"]["masterySetItemIds"]["MATH"]))
+        errors = self.validate_pack.stability_errors(changed, baseline)
+        self.assertTrue(any("masterySetItemIds[MATH]" in e for e in errors), errors)
+
+        removed = copy.deepcopy(pack)
+        del removed["dropRules"]["masterySetItemIds"]["GEOGRAPHY"]
+        errors = self.validate_pack.stability_errors(removed, baseline)
+        self.assertTrue(any("masterySetItemIds[GEOGRAPHY]" in e for e in errors), errors)
+
+        # An older published pack without mastery sets never conflicts with a newer one adding them.
+        v5 = json.loads((self.pack_dir / "published" / "pack_v5.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.validate_pack.stability_errors(pack, v5), [])
+
+    def test_mini_pack_keeps_only_complete_mastery_sets(self) -> None:
+        pack = json.loads(self.build_pack.build(1).decode("utf-8"))
+        mini = self.build_pack.mini_pack(pack)
+        self.assertEqual(mini["dropRules"]["masterySetItemIds"], {})
+        self.assertGreater(mini["dropRules"]["rarityWeights"]["MYTHIC"], 0)
+        self.assertEqual(self.validate_pack.validate(mini), [])
+
     def test_event_errors_reject_bad_event(self) -> None:
         pack = json.loads(self.build_pack.build(1).decode("utf-8"))
         event = next(e for e in pack["events"] if e["id"] == "event_jul_2026")

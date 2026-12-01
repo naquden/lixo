@@ -32,8 +32,9 @@ import se.lixo.app.domain.model.Rarity
  * with the pure geometry in `LayerGeometry.kt`: this file only draws, never computes placement.
  */
 
-internal val ContentItem.drawsGlowHalo: Boolean get() = ornament == ItemOrnament.GLOW || rarity == Rarity.LEGENDARY
-internal val ContentItem.drawsSparkle: Boolean get() = ornament == ItemOrnament.SPARKLE || rarity == Rarity.LEGENDARY
+// `>= LEGENDARY` also covers MYTHIC (plan 078), the tier above it.
+internal val ContentItem.drawsGlowHalo: Boolean get() = ornament == ItemOrnament.GLOW || rarity >= Rarity.LEGENDARY
+internal val ContentItem.drawsSparkle: Boolean get() = ornament == ItemOrnament.SPARKLE || rarity >= Rarity.LEGENDARY
 
 private fun ContentItem.secondaryColor(): Color = palette.secondary.let(::parseContentHex)?.let(::Color) ?: Color.Gray
 

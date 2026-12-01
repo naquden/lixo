@@ -49,11 +49,13 @@ fun RarityItemTile(
         modifier = modifier
             .size(tileSize)
             .then(
-                if (item.rarity == Rarity.LEGENDARY) {
+                if (item.rarity >= Rarity.LEGENDARY) {
+                    // LEGENDARY keeps its gold halo; MYTHIC (plan 078) glows in its own rarity colour.
+                    val haloColor = if (item.rarity == Rarity.MYTHIC) LixoColors.rarityColor(item.rarity) else LixoColors.Gold
                     Modifier.drawBehind {
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(LixoColors.Gold.copy(alpha = 0.6f), Color.Transparent)
+                                colors = listOf(haloColor.copy(alpha = 0.6f), Color.Transparent)
                             ),
                             radius = size.minDimension * 0.75f
                         )

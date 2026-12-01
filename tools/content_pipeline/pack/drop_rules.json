@@ -4,7 +4,8 @@
     "UNCOMMON": 28,
     "RARE": 18,
     "EPIC": 10,
-    "LEGENDARY": 4
+    "LEGENDARY": 4,
+    "MYTHIC": 1
   },
   "chestCostHalfPoints": 20,
   "progressRunHalfPoints": 2,
@@ -1043,5 +1044,55 @@
     "item_hand_right_svard_galax",
     "item_hand_left_trolldryck_gyllene",
     "item_tail_odlesvans_regnbags"
-  ]
+  ],
+  "masterySetItemIds": {
+    "SWEDISH": [
+      "item_mythic_sv_hat",
+      "item_mythic_sv_face",
+      "item_mythic_sv_shoulders_back",
+      "item_mythic_sv_arms_gloves",
+      "item_mythic_sv_armor_shirt",
+      "item_mythic_sv_pants",
+      "item_mythic_sv_shoes",
+      "item_mythic_sv_hand_right",
+      "item_mythic_sv_hand_left",
+      "item_mythic_sv_tail"
+    ],
+    "MATH": [
+      "item_mythic_math_hat",
+      "item_mythic_math_face",
+      "item_mythic_math_shoulders_back",
+      "item_mythic_math_arms_gloves",
+      "item_mythic_math_armor_shirt",
+      "item_mythic_math_pants",
+      "item_mythic_math_shoes",
+      "item_mythic_math_hand_right",
+      "item_mythic_math_hand_left",
+      "item_mythic_math_tail"
+    ],
+    "ENGLISH": [
+      "item_mythic_en_hat",
+      "item_mythic_en_face",
+      "item_mythic_en_shoulders_back",
+      "item_mythic_en_arms_gloves",
+      "item_mythic_en_armor_shirt",
+      "item_mythic_en_pants",
+      "item_mythic_en_shoes",
+      "item_mythic_en_hand_right",
+      "item_mythic_en_hand_left",
+      "item_mythic_en_tail"
+    ],
+    "GEOGRAPHY": [
+      "item_mythic_geo_hat",
+      "item_mythic_geo_face",
+      "item_mythic_geo_shoulders_back",
+      "item_mythic_geo_arms_gloves",
+      "item_mythic_geo_armor_shirt",
+      "item_mythic_geo_pants",
+      "item_mythic_geo_shoes",
+      "item_mythic_geo_hand_right",
+      "item_mythic_geo_hand_left",
+      "item_mythic_geo_tail"
+    ]
+  }
 }
