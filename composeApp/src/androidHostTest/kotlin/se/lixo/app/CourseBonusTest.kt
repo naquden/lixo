@@ -7,6 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import se.lixo.app.data.repository.LixoRepository
 import se.lixo.app.domain.content.CourseBonusCurriculum
+import se.lixo.app.domain.content.GeographyMapCurriculum
 import se.lixo.app.domain.engine.ProgressionAndGiftEngine
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.DailyActivityRecord
@@ -32,7 +33,7 @@ class CourseBonusTest {
         val levels = repo.levels.value
         val tasks = repo.tasksById.value
 
-        assertEquals(8, courses.size)
+        assertEquals(9, courses.size)
         val rng = Random(42)
 
         for (course in courses) {
@@ -42,7 +43,18 @@ class CourseBonusTest {
             assertEquals(course.subject, bonusLevel.subject)
 
             when (course.subject) {
-                Subject.GEOGRAPHY -> {
+                Subject.GEOGRAPHY -> if (course.id == GeographyMapCurriculum.COURSE_ID) {
+                    // Plan 079: the map course's "?" samples its own map questions, keeping their viewports.
+                    assertEquals(TaskType.GEOGRAPHY_MAP, bonusTask.type)
+                    assertTrue(bonusTask.flagQuestions.isEmpty())
+                    assertEquals(10, bonusTask.mapQuestions.size)
+                    assertEquals(10, bonusTask.mapQuestions.map { it.countryIso2 }.distinct().size)
+                    val courseQuestions = levels.filter { it.courseId == course.id }
+                        .flatMap { tasks.getValue(it.taskId).mapQuestions }
+                    bonusTask.mapQuestions.forEach { q ->
+                        assertTrue(courseQuestions.any { it.countryIso2 == q.countryIso2 && it.viewportId == q.viewportId })
+                    }
+                } else {
                     assertEquals(TaskType.GEOGRAPHY_FLAGS, bonusTask.type)
                     assertEquals(10, bonusTask.flagQuestions.size)
                     assertEquals(10, bonusTask.flagQuestions.map { it.countryIso2 }.distinct().size)
@@ -66,6 +78,19 @@ class CourseBonusTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun geographyFinalMapBonus_staysPinnedToFlagCourse_notTheMapCourse() {
+        val repo = testRepo()
+        val levels = repo.levels.value
+
+        assertEquals("bonus_course_geo_1", CourseBonusCurriculum.finalBonusLevelIdForSubject(Subject.GEOGRAPHY, levels))
+        assertTrue(CourseBonusCurriculum.isFinalMapBonusLevel("bonus_course_geo_1", Subject.GEOGRAPHY, levels))
+        // The map course's own "?" is a normal course bonus: no Legendary-ladder credit (plan 071).
+        assertFalse(CourseBonusCurriculum.isFinalMapBonusLevel("bonus_course_geo_2", Subject.GEOGRAPHY, levels))
+        // Other subjects still pick their highest-order course.
+        assertEquals("bonus_course_sv_3", CourseBonusCurriculum.finalBonusLevelIdForSubject(Subject.SWEDISH, levels))
     }
 
     @Test

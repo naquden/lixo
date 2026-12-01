@@ -1160,5 +1160,171 @@ class UploadPackTests(unittest.TestCase):
                 self.assertTrue(any(f"_{v}_" in name for name in deleted_names), f"v{v} should be pruned")
 
 
+class MapPipelineTests(unittest.TestCase):
+    """doc/plans/079-geography-map-course.md §1: `tools/map_pipeline/build_map.py`."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from tools.map_pipeline import build_map
+
+        cls.build_map = build_map
+        cls.map_path = (
+            REPO_ROOT / "composeApp/src/commonMain/composeResources/files/geo/world_map.json"
+        )
+        cls.world = json.loads(cls.map_path.read_text(encoding="utf-8"))
+        cls.by_iso = {c["iso2"]: c for c in cls.world["countries"]}
+        cls.iso_rows = build_map.parse_iso_numeric(
+            build_map.ISO_NUMERIC_FILE.read_text(encoding="utf-8")
+        )
+
+    @staticmethod
+    def _decode(ring: list) -> list:
+        points = []
+        x = y = 0
+        for i in range(0, len(ring), 2):
+            x += ring[i]
+            y += ring[i + 1]
+            points.append((x, y))
+        return points
+
+    def test_bundled_map_is_within_the_size_budget(self) -> None:
+        size = self.map_path.stat().st_size
+        self.assertLessEqual(size, self.build_map.MAX_TOTAL_BYTES, f"world_map.json is {size} bytes")
+        self.assertEqual(self.world["version"], self.build_map.FORMAT_VERSION)
+        self.assertEqual(self.world["scale"], self.build_map.GRID)
+        self.assertIn("Natural Earth", self.world["source"])
+
+    def test_iso_numeric_covers_exactly_the_194_app_countries(self) -> None:
+        kotlin = (
+            REPO_ROOT
+            / "composeApp/src/commonMain/kotlin/se/lixo/app/domain/content/GeographyCountries.kt"
+        ).read_text(encoding="utf-8")
+        app_isos = re.findall(r'Country\("(\w\w)"', kotlin)
+        self.assertEqual(len(app_isos), 194)
+        self.assertEqual(sorted({r[1] for r in self.iso_rows}), sorted(app_isos))
+        self.assertEqual(sorted(self.by_iso), sorted(app_isos))
+        # Tuvalu is the only country Natural Earth 1:50m omits entirely.
+        self.assertEqual([r[1] for r in self.iso_rows if r[3]], ["tv"])
+
+    def test_every_country_has_a_drawable_outline_with_consistent_boxes(self) -> None:
+        for iso2, country in self.by_iso.items():
+            rings = [self._decode(r) for r in country["polys"]]
+            self.assertTrue(rings, f"{iso2} has no outline")
+            for ring in rings:
+                self.assertGreaterEqual(len(ring), 3, f"{iso2} has a degenerate ring")
+                self.assertNotEqual(ring[0], ring[-1], f"{iso2} ring is closed on disk")
+            xs = [p[0] for ring in rings for p in ring]
+            ys = [p[1] for ring in rings for p in ring]
+            self.assertEqual(country["bbox"], [min(xs), min(ys), max(xs), max(ys)], iso2)
+            bx0, by0, bx1, by1 = country["bbox"]
+            cx0, cy0, cx1, cy1 = country["core"]
+            self.assertTrue(bx0 <= cx0 <= cx1 <= bx1 and by0 <= cy0 <= cy1 <= by1, f"{iso2} core")
+            lx, ly = country["label"]
+            self.assertTrue(
+                self.build_map.point_in_rings(lx + 0.5, ly + 0.5, rings),
+                f"{iso2} label point is outside the country",
+            )
+
+    def test_land_borders_are_symmetric_between_known_countries(self) -> None:
+        for iso2, country in self.by_iso.items():
+            self.assertEqual(country["neighbours"], sorted(set(country["neighbours"])), iso2)
+            for other in country["neighbours"]:
+                self.assertIn(other, self.by_iso, f"{iso2} borders unknown {other}")
+                self.assertIn(iso2, self.by_iso[other]["neighbours"], f"{iso2}-{other} asymmetric")
+
+    def test_land_borders_match_the_atlas_on_spot_checks(self) -> None:
+        self.assertEqual(self.by_iso["se"]["neighbours"], ["fi", "no"])
+        self.assertEqual(self.by_iso["is"]["neighbours"], [])
+        self.assertEqual(self.by_iso["jp"]["neighbours"], [])
+        self.assertEqual(self.by_iso["cy"]["neighbours"], [])
+        self.assertEqual(self.by_iso["tv"]["neighbours"], [])
+        self.assertEqual(self.by_iso["dk"]["neighbours"], ["de"])
+        self.assertEqual(self.by_iso["va"]["neighbours"], ["it"])
+        self.assertEqual(len(self.by_iso["ru"]["neighbours"]), 14)
+        self.assertEqual(len(self.by_iso["cn"]["neighbours"]), 14)
+        self.assertEqual(len(self.by_iso["de"]["neighbours"]), 9)
+        self.assertLessEqual({"sm", "va"}, set(self.by_iso["it"]["neighbours"]))
+
+    def test_neighbour_overrides_are_applied(self) -> None:
+        additions, removals = self.build_map.parse_overrides(
+            self.build_map.OVERRIDES_FILE.read_text(encoding="utf-8")
+        )
+        self.assertEqual(additions, {frozenset(("dj", "so"))})
+        self.assertEqual(removals, {frozenset(("br", "fr")), frozenset(("fr", "sr"))})
+        self.assertIn("dj", self.by_iso["so"]["neighbours"])
+        self.assertIn("so", self.by_iso["dj"]["neighbours"])
+        self.assertNotIn("br", self.by_iso["fr"]["neighbours"])
+        self.assertNotIn("sr", self.by_iso["fr"]["neighbours"])
+        self.assertEqual(
+            self.by_iso["br"]["neighbours"],
+            ["ar", "bo", "co", "gy", "pe", "py", "sr", "uy", "ve"],
+        )
+
+    def test_apply_overrides_rejects_stale_entries(self) -> None:
+        graph = {"a": {"b"}, "b": {"a"}, "c": set()}
+        merged = self.build_map.apply_overrides(graph, {frozenset(("a", "c"))}, {frozenset(("a", "b"))})
+        self.assertEqual(merged, {"a": {"c"}, "b": set(), "c": {"a"}})
+
+        with self.assertRaises(ValueError):  # already border
+            self.build_map.apply_overrides(graph, {frozenset(("a", "b"))}, set())
+        with self.assertRaises(ValueError):  # do not border
+            self.build_map.apply_overrides(graph, set(), {frozenset(("a", "c"))})
+        with self.assertRaises(ValueError):  # unknown country
+            self.build_map.apply_overrides(graph, {frozenset(("a", "zz"))}, set())
+
+    def test_parsers_reject_malformed_input(self) -> None:
+        with self.assertRaises(ValueError):
+            self.build_map.parse_iso_numeric("752|se")
+        with self.assertRaises(ValueError):
+            self.build_map.parse_iso_numeric("752|se|Sweden\n578|se|Norway")
+        with self.assertRaises(ValueError):
+            self.build_map.parse_overrides("* se|no")
+        with self.assertRaises(ValueError):
+            self.build_map.parse_overrides("+ se|se")
+        with self.assertRaises(ValueError):
+            self.build_map.parse_overrides("+ se|no\n- no|se")
+        self.assertEqual(self.build_map.parse_overrides("# nothing\n\n"), (set(), set()))
+
+    def test_projection_matches_web_mercator(self) -> None:
+        grid = self.build_map.GRID
+        self.assertEqual(self.build_map.project(-180.0, 0.0), (0.0, grid / 2))
+        self.assertEqual(self.build_map.project(180.0, 0.0), (float(grid), grid / 2))
+        x, y = self.build_map.project(0.0, 0.0)
+        self.assertAlmostEqual(x, grid / 2)
+        self.assertAlmostEqual(y, grid / 2)
+        # Clamped, so the poles do not blow up and both axes share one scale.
+        self.assertEqual(self.build_map.project(0.0, 90.0), self.build_map.project(0.0, 85.0))
+        self.assertEqual(self.build_map.project(0.0, -90.0), self.build_map.project(0.0, -85.0))
+        self.assertLess(self.build_map.project(0.0, 60.0)[1], grid / 2)
+
+    def test_douglas_peucker_keeps_corners_and_drops_collinear_points(self) -> None:
+        line = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (3.0, 0.0)]
+        self.assertEqual(self.build_map.douglas_peucker(line, 0.5), [(0.0, 0.0), (3.0, 0.0)])
+        spike = [(0.0, 0.0), (1.0, 10.0), (2.0, 0.0)]
+        self.assertEqual(self.build_map.douglas_peucker(spike, 0.5), spike)
+        self.assertEqual(self.build_map.douglas_peucker(spike, 20.0), [(0.0, 0.0), (2.0, 0.0)])
+
+    def test_delta_encode_and_quantize_round_trip(self) -> None:
+        points = [(10.4, 20.6), (10.4, 20.6), (30.2, -5.1), (10.0, 21.0)]
+        quantized = self.build_map.quantize(points)
+        self.assertEqual(quantized, [(10, 21), (30, -5)])
+        self.assertEqual(self.build_map.delta_encode(quantized), [10, 21, 20, -26])
+        self.assertEqual(self._decode(self.build_map.delta_encode(quantized)), quantized)
+
+    def test_point_in_rings_uses_even_odd_so_holes_punch_through(self) -> None:
+        outer = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        hole = [(4, 4), (6, 4), (6, 6), (4, 6)]
+        self.assertTrue(self.build_map.point_in_rings(1.0, 1.0, [outer]))
+        self.assertTrue(self.build_map.point_in_rings(5.0, 5.0, [outer]))
+        self.assertFalse(self.build_map.point_in_rings(5.0, 5.0, [outer, hole]))
+        self.assertFalse(self.build_map.point_in_rings(-1.0, 5.0, [outer]))
+
+    def test_context_shapes_are_present_but_never_clickable(self) -> None:
+        self.assertGreaterEqual(len(self.world["context"]), 20)
+        for shape in self.world["context"]:
+            self.assertEqual(set(shape), {"polys"})
+            self.assertTrue(shape["polys"])
+
+
 if __name__ == "__main__":
     unittest.main()

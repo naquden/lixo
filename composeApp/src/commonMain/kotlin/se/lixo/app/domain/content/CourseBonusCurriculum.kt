@@ -35,7 +35,17 @@ object CourseBonusCurriculum {
     fun finalLevelForCourse(courseId: String, levels: List<CampaignLevel>): CampaignLevel? =
         levels.filter { it.courseId == courseId }.maxByOrNull { it.order }
 
+    /**
+     * The "?" bonus level that ends [subject]'s map (plan 071 Legendary ladder). Normally the
+     * highest-order course of the subject; Geography is pinned to the flag course `course_geo_1`
+     * (plan 079) so the second, parallel map course doesn't move the Geography Legendary
+     * achievement. The map course's own "?" gives the normal course-bonus rewards.
+     */
     fun finalBonusLevelIdForSubject(subject: Subject, levels: List<CampaignLevel>): String? {
+        if (subject == Subject.GEOGRAPHY) {
+            val pinned = levels.filter { it.subject == subject && it.courseId == GeographyCurriculum.COURSE_ID }
+            if (pinned.isNotEmpty()) return bonusLevelId(GeographyCurriculum.COURSE_ID)
+        }
         val finalLevel = levels.filter { it.subject == subject }.maxByOrNull { it.order } ?: return null
         return bonusLevelId(finalLevel.courseId)
     }
@@ -102,7 +112,20 @@ object CourseBonusCurriculum {
         )
 
         val bonusTask = when (course.subject) {
-            Subject.GEOGRAPHY -> {
+            Subject.GEOGRAPHY -> if (courseTasks.any { it.mapQuestions.isNotEmpty() }) {
+                // Plan 079: the map course's "?" re-asks 10 of its map questions on their own viewports.
+                val allMap = courseTasks
+                    .flatMap { it.mapQuestions }
+                    .distinctBy { it.countryIso2 }
+                val picked = sampleToCount(allMap, QUESTION_COUNT, random)
+                HomeworkTask(
+                    id = taskId,
+                    levelId = bonusId,
+                    type = TaskType.GEOGRAPHY_MAP,
+                    subject = Subject.GEOGRAPHY,
+                    mapQuestions = picked
+                )
+            } else {
                 val allFlags = courseTasks
                     .flatMap { it.flagQuestions }
                     .distinctBy { it.countryIso2 }

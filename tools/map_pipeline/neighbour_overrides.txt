@@ -1,0 +1,47 @@
+# Hand-curated corrections to the land-border graph that build_map.py derives from shared
+# Natural Earth 1:50m arcs (plan 079). Format, one pair per line, iso2 codes lowercase:
+#
+#   + a|b   add the land border a–b
+#   - a|b   remove the land border a–b
+#
+# Both directions are applied; the resulting relation is always symmetric. The script fails on an
+# unknown iso2, on a `+` for a pair that already borders, and on a `-` for a pair that does not,
+# so a stale override can never pass silently when the upstream data changes.
+#
+# The raw arc graph was proofread country by country against a Swedish school atlas. Only the
+# entries below needed a correction; everything else (Ryssland 14, Kina 14, Brasilien 9,
+# Tyskland 9, Frankrike 8, Österrike 8, Turkiet 8, Sverige {Norge, Finland}, Italien incl.
+# San Marino + Vatikanstaten, Island/Japan/Cypern/Malta/Singapore/Bahrain with none) already
+# matched.
+
+# --- Additions -------------------------------------------------------------------------------
+# Somalia gränsar till Djibouti, Etiopien och Kenya. Natural Earth draws the self-declared state
+# Somaliland as its own shape, which sits exactly along the whole Djibouti border, so Somalia and
+# Djibouti end up sharing no arc. Somaliland stays a grey context shape, so the border is added
+# back by hand. (Somalia–Etiopien and Somalia–Kenya survive south of Somaliland.)
++ dj|so
+
+# --- Removals --------------------------------------------------------------------------------
+# Natural Earth's "France" shape includes the overseas department Franska Guyana, which makes
+# France share arcs with Brazil and Suriname. Both are formally true, but the course teaches
+# neighbours as map feedback that zooms to the target plus its neighbours, and jumping from a
+# European viewport to South America is wrong for a 7-year-old. Removing them also restores the
+# classic fact that Brasilien gränsar till alla sydamerikanska länder utom Chile och Ecuador
+# (9 of the 194 countries). Franska Guyana itself is not one of the 194 and is never clickable.
+- br|fr
+- fr|sr
+
+# --- Deliberately NOT overridden ---------------------------------------------------------------
+# * Marocko–Mauretanien: the two only touch through Västsahara, which Natural Earth keeps as a
+#   separate (grey, non-clickable) shape. With Västsahara drawn as its own area on the map,
+#   "Marocko gränsar till Algeriet" is what the map actually shows, so no border is added.
+# * Spanien–Marocko: real through the exclaves Ceuta and Melilla, but Natural Earth 1:50m draws
+#   neither, and two dots on the African coast would only confuse a child reading the map.
+# * Serbien–Albanien: they only touch through Kosovo, which Sweden recognises as independent and
+#   which is a grey context shape here. Serbien keeps its 7 de facto neighbours.
+# * Botswana–Zambia: the Kazungula four-corner point is a ~150 m line that Natural Earth does not
+#   resolve at 1:50m, and it is far too obscure for this course.
+# * Danmark–Kanada: a land border on Hans Island since the 2022 treaty; not in the data and not
+#   something to teach here.
+# * Egypten–Israel stays, Egypten–Palestina does not exist here: Palestina is not one of the 194
+#   and is a grey context shape.

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,9 +52,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -60,7 +64,10 @@ import kotlin.random.Random
 import kotlinx.coroutines.delay
 import se.lixo.app.domain.content.EnglishChoices
 import se.lixo.app.domain.content.GeographyChoices
+import se.lixo.app.data.geo.WorldMapData
 import se.lixo.app.domain.content.GeographyCountries
+import se.lixo.app.domain.content.GeographyMapChoices
+import se.lixo.app.domain.content.MapViewport
 import se.lixo.app.domain.content.MathChoices
 import se.lixo.app.domain.engine.LevelCompletionOutcome
 import se.lixo.app.domain.engine.MathEngine
@@ -78,6 +85,8 @@ import se.lixo.app.ui.components.celebration.FlitChestMeter
 import se.lixo.app.ui.components.celebration.LevelCompleteCard
 import se.lixo.app.ui.components.celebration.chestFillAnimation
 import se.lixo.app.ui.components.celebration.chestMeterStartDelayMillis
+import se.lixo.app.ui.components.geo.CountryMapFeedback
+import se.lixo.app.ui.components.geo.CountryMapPicker
 import se.lixo.app.ui.feedback.SfxCue
 import se.lixo.app.ui.feedback.rememberLixoHaptics
 import se.lixo.app.ui.theme.ChoiceCard
@@ -103,6 +112,9 @@ const val MATH_CHOICE_TAG_PREFIX = "choice_"
 const val MATH_TIMER_TAG = "math_timer"
 const val MATH_PROMPT_TAG = "math_prompt"
 
+/** Spinner shown while the geography map course loads `world_map.json` (plan 079). */
+const val MATH_MAP_LOADING_TAG = "math_map_loading"
+
 private const val MATH_TIMER_TICK_MS = 100L
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -123,7 +135,9 @@ fun MathActivityScreen(
     choiceSeed: Long? = null
 ) {
     val isEnglishTask = task.type == TaskType.ENGLISH_VOCAB
-    val isGeographyTask = task.type == TaskType.GEOGRAPHY_FLAGS
+    val isFlagTask = task.type == TaskType.GEOGRAPHY_FLAGS
+    val isMapTask = task.type == TaskType.GEOGRAPHY_MAP
+    val isGeographyTask = isFlagTask || isMapTask
     val problems = remember(task, choiceSeed) {
         val random = Random(choiceSeed ?: Random.nextLong())
         when {
@@ -142,7 +156,8 @@ fun MathActivityScreen(
                     )
                 }
             }
-            isGeographyTask -> GeographyChoices.buildProblems(task.flagQuestions, random)
+            isFlagTask -> GeographyChoices.buildProblems(task.flagQuestions, random)
+            isMapTask -> GeographyMapChoices.buildProblems(task.mapQuestions)
             else -> MathChoices.shuffleForTask(task.mathProblems, random)
         }
     }
@@ -153,6 +168,33 @@ fun MathActivityScreen(
         LaunchedEffect(task) { onCloseToMap() }
         Box(Modifier.fillMaxSize().background(LixoColors.Background))
         return
+    }
+
+    // Plan 079: the map is parsed once per process (a few hundred ms the first time), so show a
+    // spinner and hold back the timer and the first question until it is there.
+    var mapData by remember { mutableStateOf<WorldMapData?>(null) }
+    var mapLoadFailed by remember { mutableStateOf(false) }
+    if (isMapTask) {
+        LaunchedEffect(Unit) {
+            try {
+                mapData = WorldMapData.load()
+            } catch (e: Exception) {
+                println("LixoMap: WARN could not load world_map.json: ${e.message}")
+                mapLoadFailed = true
+            }
+        }
+        if (mapLoadFailed) {
+            LaunchedEffect(task) { onCloseToMap() }
+        }
+        if (mapData == null) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(LixoColors.Background).testTag(MATH_MAP_LOADING_TAG),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = LixoColors.Blue)
+            }
+            return
+        }
     }
 
     var currentIndex by remember { mutableIntStateOf(0) }
@@ -291,26 +333,49 @@ fun MathActivityScreen(
 
                 Spacer(Modifier.height(8.dp))
 
-                // Problem Question Prompt
+                // Problem Question Prompt (map questions also show the country's small flag, plan 079)
                 val emphasizedPrompt = remember(problem.promptSv, problem.promptEmphasisSv) {
                     promptWithEmphasis(problem.promptSv, problem.promptEmphasisSv)
                 }
-                if (emphasizedPrompt != null) {
-                    Text(
-                        text = emphasizedPrompt,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Normal,
-                        color = LixoColors.TextPrimary,
-                        modifier = Modifier.testTag(MATH_PROMPT_TAG)
-                    )
+                val promptFlag = if (problem.type == MathProblemType.MAP) {
+                    GeographyCountries.find(problem.correctAnswer)
                 } else {
-                    Text(
-                        text = problem.promptSv,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = LixoColors.TextPrimary,
-                        modifier = Modifier.testTag(MATH_PROMPT_TAG)
-                    )
+                    null
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (emphasizedPrompt != null) {
+                        Text(
+                            text = emphasizedPrompt,
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.Normal,
+                            color = LixoColors.TextPrimary,
+                            modifier = Modifier.weight(1f).testTag(MATH_PROMPT_TAG)
+                        )
+                    } else {
+                        Text(
+                            text = problem.promptSv,
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = LixoColors.TextPrimary,
+                            modifier = Modifier.weight(1f).testTag(MATH_PROMPT_TAG)
+                        )
+                    }
+                    if (promptFlag != null) {
+                        Spacer(Modifier.width(12.dp))
+                        Image(
+                            painter = painterResource(promptFlag.flag),
+                            contentDescription = null,
+                            contentScale = ContentScale.FillBounds,
+                            modifier = Modifier
+                                .width(48.dp)
+                                .height(36.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .border(1.dp, LixoColors.Border, RoundedCornerShape(6.dp))
+                        )
+                    }
                 }
 
                 // Visual Manipulative: Clock Face
@@ -428,7 +493,27 @@ fun MathActivityScreen(
                     else -> null
                 }
 
-                if (problem.type == MathProblemType.FLAG) {
+                if (problem.type == MathProblemType.MAP) {
+                    val loadedMap = mapData
+                    if (loadedMap != null) {
+                        val viewport = problem.mapViewportId?.let { MapViewport.find(it) } ?: MapViewport.WORLD
+                        CountryMapPicker(
+                            mapData = loadedMap,
+                            viewport = viewport,
+                            targetIso2 = problem.correctAnswer,
+                            wrongIso2 = wrongChoices,
+                            solved = currentAttempt.isSolved,
+                            hintRing = currentAttempt.hintsRevealed >= 2,
+                            onCountryTapped = onChoiceSelected
+                        )
+                        CountryMapFeedback(
+                            mapData = loadedMap,
+                            targetIso2 = problem.correctAnswer,
+                            lastWrongIso2 = wrongChoices.lastOrNull(),
+                            solved = currentAttempt.isSolved
+                        )
+                    }
+                } else if (problem.type == MathProblemType.FLAG) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         problem.choices.chunked(2).forEach { row ->
                             Row(

@@ -122,7 +122,8 @@ class MapMasteryTest {
         assertEquals(40, real.getValue(Subject.SWEDISH).size)
         assertEquals(100, real.getValue(Subject.MATH).size)
         assertEquals(20, real.getValue(Subject.ENGLISH).size)
-        assertEquals(30, real.getValue(Subject.GEOGRAPHY).size)
+        // 30 flag levels (plan 037) + 30 map levels (plan 079): mastery needs all 60 at 3 stars.
+        assertEquals(60, real.getValue(Subject.GEOGRAPHY).size)
     }
 
     // --- Engine award ---

@@ -48,6 +48,8 @@ import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.ContentItem
 import se.lixo.app.domain.content.GeographyChoices
 import se.lixo.app.domain.content.GeographyCurriculum
+import se.lixo.app.domain.content.GeographyMapChoices
+import se.lixo.app.domain.content.GeographyMapCurriculum
 import se.lixo.app.domain.content.LevelReward
 import se.lixo.app.domain.content.MathCurriculum
 import se.lixo.app.domain.engine.ForcedAlignmentEngine
@@ -468,10 +470,11 @@ class LixoRepository(
             Course("course_math_2", "Klocktornet & Guldbörsen: Tiotal, Tid och Pengar", Subject.MATH, minGrade = 1, version = 1, updatedAt = seedTimestamp),
             Course("course_math_3", "Sifferdalens Kluringar: Hundratal, Gåtor & Klockmästaren", Subject.MATH, minGrade = 2, version = 1, updatedAt = seedTimestamp),
             Course("course_en_1", "Engelska Glosresan", Subject.ENGLISH, minGrade = 2, version = 1, updatedAt = seedTimestamp),
-            Course("course_geo_1", "Världsresan: Länder & flaggor", Subject.GEOGRAPHY, minGrade = 1, version = 1, updatedAt = seedTimestamp)
+            Course("course_geo_1", "Världsresan: Länder & flaggor", Subject.GEOGRAPHY, minGrade = 1, version = 1, updatedAt = seedTimestamp),
+            Course("course_geo_2", "Världsresan: Kartan", Subject.GEOGRAPHY, minGrade = 1, version = 1, updatedAt = seedTimestamp)
         )
 
-        // Seed 190 Campaign Levels (40 Swedish, 100 Math, 20 English, 30 Geography) + Tasks
+        // Seed 220 Campaign Levels (40 Swedish, 100 Math, 20 English, 60 Geography) + Tasks
         val (generatedLevels, generatedTasks) = buildSeedCampaignLevelsAndTasks(content.active.value.dropRules.levelRewards)
         _levels.value = generatedLevels
         _tasksById.value = generatedTasks
@@ -1613,31 +1616,41 @@ class LixoRepository(
     }
 
     /**
-     * Excludes unsafe flag questions (e.g. bad Firestore data) from remote [HomeworkTask]s
-     * before they're merged into [_tasksById] (plan 038). Tasks without flag questions pass
-     * through unchanged. A [TaskType.GEOGRAPHY_FLAGS] task that ends up with zero valid
-     * questions is dropped entirely (`mapNotNull` -> `null`) so the merge keeps whatever local
-     * task already exists (or nothing, if there is none) instead of replacing it with an unusable
-     * one. Any other task just gets its junk questions cleaned, never dropped.
+     * Excludes unsafe geography questions (e.g. bad Firestore data) from remote [HomeworkTask]s
+     * before they're merged into [_tasksById] (plan 038 for flags, plan 079 for map questions).
+     * Tasks without flag or map questions pass through unchanged. A [TaskType.GEOGRAPHY_FLAGS] or
+     * [TaskType.GEOGRAPHY_MAP] task that ends up with zero valid questions is dropped entirely
+     * (`mapNotNull` -> `null`) so the merge keeps whatever local task already exists (or nothing,
+     * if there is none) instead of replacing it with an unusable one. Any other task just gets
+     * its junk questions cleaned, never dropped. A map question is valid when its id is not blank,
+     * its country is a known [Country][se.lixo.app.domain.content.GeographyCountries] and its
+     * viewport is a known [MapViewport].
      */
     private fun sanitizeRemoteFlagTasks(tasks: List<HomeworkTask>): List<HomeworkTask> {
         val notes = mutableListOf<String>()
         val result = tasks.mapNotNull { task ->
-            if (task.type != TaskType.GEOGRAPHY_FLAGS && task.flagQuestions.isEmpty()) {
+            if (task.type != TaskType.GEOGRAPHY_FLAGS && task.type != TaskType.GEOGRAPHY_MAP &&
+                task.flagQuestions.isEmpty() && task.mapQuestions.isEmpty()
+            ) {
                 return@mapNotNull task
             }
-            val total = task.flagQuestions.size
-            val valid = GeographyChoices.sanitize(task.flagQuestions)
-            val dropped = total - valid.size
-            if (task.type == TaskType.GEOGRAPHY_FLAGS && valid.isEmpty()) {
+            val totalFlags = task.flagQuestions.size
+            val validFlags = GeographyChoices.sanitize(task.flagQuestions)
+            val totalMap = task.mapQuestions.size
+            val validMap = GeographyMapChoices.sanitize(task.mapQuestions)
+            val dropped = (totalFlags - validFlags.size) + (totalMap - validMap.size)
+            val total = totalFlags + totalMap
+            val unusable = (task.type == TaskType.GEOGRAPHY_FLAGS && validFlags.isEmpty()) ||
+                (task.type == TaskType.GEOGRAPHY_MAP && validMap.isEmpty())
+            if (unusable) {
                 if (dropped > 0) notes.add("${task.id}: $dropped/$total dropped, kept local task")
                 return@mapNotNull null
             }
             if (dropped > 0) notes.add("${task.id}: $dropped/$total dropped")
-            task.copy(flagQuestions = valid)
+            task.copy(flagQuestions = validFlags, mapQuestions = validMap)
         }
         if (notes.isNotEmpty()) {
-            println("LixoCurriculum: WARN invalid flag questions excluded from cloud sync: " + notes.joinToString("; "))
+            println("LixoCurriculum: WARN invalid geography questions excluded from cloud sync: " + notes.joinToString("; "))
         }
         return result
     }
@@ -1673,11 +1686,12 @@ class LixoRepository(
         }
 
         /**
-         * Builds the 190 campaign levels + tasks. Swedish (40) and English (20) are interleaved
+         * Builds the 220 campaign levels + tasks. Swedish (40) and English (20) are interleaved
          * across orders 1..100 (order%5==0 -> English, else even -> math slot, else Swedish);
          * the 100 math levels are built separately from [MathCurriculum] and sit at the even,
          * non-multiple-of-10 orders within 1..100 (n1..n40) plus orders 101..160 (n41..n100). The
-         * 30 geography levels are built from [GeographyCurriculum] and sit at orders 161..190.
+         * 30 geography flag levels are built from [GeographyCurriculum] and sit at orders 161..190;
+         * the 30 geography map levels from [GeographyMapCurriculum] sit at orders 191..220.
          */
         fun buildSeedCampaignLevelsAndTasks(
             levelRewards: List<LevelReward>
@@ -1845,6 +1859,11 @@ class LixoRepository(
             }
 
             for ((level, task) in GeographyCurriculum.buildLevelsAndTasks(levelRewardByOrder)) {
+                levels.add(level)
+                tasks[task.id] = task
+            }
+
+            for ((level, task) in GeographyMapCurriculum.buildLevelsAndTasks()) {
                 levels.add(level)
                 tasks[task.id] = task
             }
