@@ -52,17 +52,17 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.unit.toSize
 import androidx.compose.runtime.withFrameNanos
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import se.lixo.app.domain.engine.ForcedAlignmentEngine
@@ -106,45 +106,43 @@ import se.lixo.app.ui.theme.dashedBorder
 private const val HEARD_WORD_READ_DISMISS_DELAY_MS = 800L
 
 /**
- * Hyphenated syllables of the stuck word, shown in a non-focusable popup centred above the word chip.
- * It overlays, so it takes no layout space and the story text never moves.
+ * Hyphenated syllables of the stuck word, centred above [anchor] (the word chip, in this layout's
+ * coordinates), or below it when there is no room above. Drawn as an overlay over the whole screen,
+ * so it takes no layout space, the story text never moves and the story card does not clip it.
+ * Hidden while the word is scrolled out of view.
  */
 @Composable
-private fun StuckSyllableBubble(syllables: String) {
+private fun StuckSyllableBubble(syllables: String, anchor: Rect, modifier: Modifier = Modifier) {
     val gapPx = with(LocalDensity.current) { 4.dp.roundToPx() }
-    val positionProvider = remember(gapPx) {
-        object : PopupPositionProvider {
-            override fun calculatePosition(
-                anchorBounds: IntRect,
-                windowSize: IntSize,
-                layoutDirection: LayoutDirection,
-                popupContentSize: IntSize
-            ): IntOffset {
-                val x = (anchorBounds.center.x - popupContentSize.width / 2)
-                    .coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
-                val y = (anchorBounds.top - popupContentSize.height - gapPx).coerceAtLeast(0)
-                return IntOffset(x, y)
+    Layout(
+        modifier = modifier,
+        content = {
+            Box(
+                modifier = Modifier
+                    .testTag("reading_syllable_bubble")
+                    .semantics(mergeDescendants = true) {}
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(LixoColors.GoldTint)
+                    .border(1.5.dp, LixoColors.Gold, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = syllables,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = LixoColors.GoldLip
+                )
             }
         }
-    }
-    Popup(
-        popupPositionProvider = positionProvider,
-        properties = PopupProperties(focusable = false)
-    ) {
-        Box(
-            modifier = Modifier
-                .testTag("reading_syllable_bubble")
-                .clip(RoundedCornerShape(10.dp))
-                .background(LixoColors.GoldTint)
-                .border(1.5.dp, LixoColors.Gold, RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 4.dp)
-        ) {
-            Text(
-                text = syllables,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = LixoColors.GoldLip
-            )
+    ) { measurables, constraints ->
+        val bubble = measurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            if (anchor.bottom < 0f || anchor.top > constraints.maxHeight) return@layout
+            val x = (anchor.center.x.roundToInt() - bubble.width / 2)
+                .coerceIn(0, (constraints.maxWidth - bubble.width).coerceAtLeast(0))
+            val above = anchor.top.roundToInt() - bubble.height - gapPx
+            val y = if (above >= 0) above else anchor.bottom.roundToInt() + gapPx
+            bubble.place(x, y)
         }
     }
 }
@@ -183,6 +181,8 @@ fun ReadingActivityScreen(
 
     var millisSinceLastWordAdvance by remember { mutableLongStateOf(0L) }
     var helpPopupWordIndex by remember { mutableStateOf<Int?>(null) }
+    var screenOriginInRoot by remember { mutableStateOf(Offset.Zero) }
+    var stuckWordBoundsInRoot by remember { mutableStateOf<Pair<Int, Rect>?>(null) }
     var finalOutcome by remember { mutableStateOf<Pair<ReadingScoreResult, LevelCompletionOutcome>?>(null) }
     var celebrationSequenceFinished by remember { mutableStateOf(false) }
 
@@ -245,10 +245,19 @@ fun ReadingActivityScreen(
         }
     }
 
+    val stuckWord = sessionState.words.getOrNull(sessionState.currentWordIndex)?.takeIf {
+        sessionState.mode == ReadingMode.AI_LISTENING && !sessionState.isCompleted &&
+            sessionState.isWordStuckSupportVisible
+    }
+    val stuckSyllables = stuckWord?.let { word ->
+        lookupDictionary(word.normalizedText).syllables.takeIf { it != word.displayText }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(LixoColors.Background)
+            .onGloballyPositioned { screenOriginInRoot = it.positionInRoot() }
     ) {
         Column(
             modifier = Modifier
@@ -460,8 +469,7 @@ fun ReadingActivityScreen(
                             val isYellowUnread = token.needsPractice && !token.isCompleted && !isCurrent
                             val isYellowRead = token.needsPractice && token.isCompleted
 
-                            val dict = lookupDictionary(token.normalizedText)
-                            val showSyllableBubble = isCurrentStuck && dict.syllables != token.displayText
+                            val showSyllableBubble = isCurrentStuck && stuckSyllables != null
 
                             val (bg, border, fg) = when {
                                 isCurrentStuck -> Triple(LixoColors.GoldTint, LixoColors.Gold, LixoColors.GoldLip)
@@ -476,6 +484,15 @@ fun ReadingActivityScreen(
                             Box(
                                 modifier = Modifier
                                     .testTag("reading_word_$idx")
+                                    .then(
+                                        if (showSyllableBubble) {
+                                            Modifier.onGloballyPositioned {
+                                                stuckWordBoundsInRoot = idx to Rect(it.positionInRoot(), it.size.toSize())
+                                            }
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(bg)
                                     .then(
@@ -493,9 +510,6 @@ fun ReadingActivityScreen(
                                     isEmphasized = isCurrent,
                                     color = fg
                                 )
-                                if (showSyllableBubble) {
-                                    StuckSyllableBubble(syllables = dict.syllables)
-                                }
                                 if ((isYellowUnread || isYellowRead) && token.heardText != null) {
                                     Box(Modifier.matchParentSize()) {
                                         LixoIcon(
@@ -745,6 +759,15 @@ fun ReadingActivityScreen(
                     }
                 }
             }
+        }
+
+        val stuckBounds = stuckWordBoundsInRoot
+        if (stuckWord != null && stuckSyllables != null && stuckBounds?.first == sessionState.currentWordIndex) {
+            StuckSyllableBubble(
+                syllables = stuckSyllables,
+                anchor = stuckBounds.second.translate(-screenOriginInRoot),
+                modifier = Modifier.fillMaxSize()
+            )
         }
 
         // Tap-any-word help popup: works during and after the session, never touches sttEngine.

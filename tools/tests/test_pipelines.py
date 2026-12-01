@@ -1325,6 +1325,80 @@ class MapPipelineTests(unittest.TestCase):
             self.assertEqual(set(shape), {"polys"})
             self.assertTrue(shape["polys"])
 
+    def test_no_ring_ever_steps_more_than_half_a_world_sideways(self) -> None:
+        """The antimeridian regression: a ring that jumps from +179 to -179 degrees fills a band
+        right across every map it is drawn on (Ryssland and Fiji used to smear one)."""
+        half_world = self.build_map.GRID // 2
+        shapes = [(c["iso2"], c["polys"]) for c in self.world["countries"]]
+        shapes += [(f"context[{i}]", s["polys"]) for i, s in enumerate(self.world["context"])]
+        for name, polys in shapes:
+            for index, ring in enumerate(polys):
+                points = self._decode(ring)
+                widest = max(
+                    abs(points[i][0] - points[(i + 1) % len(points)][0]) for i in range(len(points))
+                )
+                self.assertLess(widest, half_world, f"{name} ring {index} jumps {widest} grid units")
+
+    def test_the_antimeridian_countries_keep_a_piece_on_each_side(self) -> None:
+        grid = self.build_map.GRID
+        # Ryssland: the bulk of the country runs up to the +180 edge, with Chukotka cut off past it.
+        russia = self.by_iso["ru"]
+        self.assertEqual(russia["bbox"][0], 0)
+        self.assertEqual(russia["bbox"][2], grid)
+        self.assertGreater(russia["core"][0], grid * 0.5, "Ryssland's core must be the Eurasian piece")
+        self.assertEqual(russia["core"][2], grid)
+        west_rings = [r for r in russia["polys"] if max(p[0] for p in self._decode(r)) < grid * 0.1]
+        self.assertTrue(west_rings, "Ryssland lost its Chukotka piece west of the antimeridian")
+        # Fiji straddles 180 degrees; Viti Levu, its biggest island, sits just east of 177.
+        fiji = self.by_iso["fj"]
+        self.assertEqual(fiji["bbox"][0], 0)
+        self.assertEqual(fiji["bbox"][2], grid)
+        self.assertGreater(fiji["core"][0], grid * 0.5)
+        self.assertGreater(fiji["label"][0], grid * 0.5)
+
+    def test_unwrap_longitudes_turns_a_crossing_ring_into_a_continuous_one(self) -> None:
+        crossing = [(179.0, 10.0), (-179.0, 10.0), (-178.0, -10.0), (179.5, -10.0)]
+        self.assertEqual(
+            self.build_map.unwrap_longitudes(crossing),
+            [(179.0, 10.0), (181.0, 10.0), (182.0, -10.0), (179.5, -10.0)],
+        )
+        plain = [(10.0, 1.0), (20.0, 1.0), (20.0, -1.0)]
+        self.assertEqual(self.build_map.unwrap_longitudes(plain), plain)
+
+    def test_split_ring_cuts_a_crossing_ring_into_one_piece_per_window(self) -> None:
+        box = [(170.0, 10.0), (-170.0, 10.0), (-170.0, -10.0), (170.0, -10.0)]
+        self.assertEqual(
+            self.build_map.split_ring_at_antimeridian(box),
+            [
+                (0, [(170.0, 10.0), (180.0, 10.0), (180.0, -10.0), (170.0, -10.0), (170.0, 10.0)]),
+                (1, [(-180.0, 10.0), (-170.0, 10.0), (-170.0, -10.0), (-180.0, -10.0), (-180.0, 10.0)]),
+            ],
+        )
+
+    def test_split_ring_leaves_an_ordinary_ring_alone(self) -> None:
+        ring = [(10.0, 10.0), (20.0, 10.0), (20.0, 0.0), (10.0, 0.0)]
+        self.assertEqual(self.build_map.split_ring_at_antimeridian(ring), [(0, ring)])
+        # A ring touching +-180 exactly belongs to the window it was drawn in, not to both.
+        edge = [(170.0, 5.0), (180.0, 5.0), (180.0, -5.0), (170.0, -5.0)]
+        self.assertEqual(self.build_map.split_ring_at_antimeridian(edge), [(0, edge)])
+
+    def test_split_ring_drops_a_ring_that_winds_around_a_pole(self) -> None:
+        # Antarctica's frame along the -89.999 degree parallel. It belongs to every 360-degree
+        # window at once, so there is no piece to cut; clamped Mercator flattens it anyway.
+        frame = [(180.0, -89.9), (60.0, -89.9), (-60.0, -89.9), (-180.0, -89.9)]
+        self.assertEqual(self.build_map.split_ring_at_antimeridian(frame), [])
+
+    def test_split_polygon_keeps_each_hole_with_the_piece_it_belongs_to(self) -> None:
+        outer = [(170.0, 20.0), (-170.0, 20.0), (-170.0, -20.0), (170.0, -20.0)]
+        west_hole = [(174.0, 5.0), (176.0, 5.0), (176.0, -5.0), (174.0, -5.0)]
+        east_hole = [(-176.0, 5.0), (-174.0, 5.0), (-174.0, -5.0), (-176.0, -5.0)]
+        parts = self.build_map.split_polygon_at_antimeridian([outer, west_hole, east_hole])
+        self.assertEqual(len(parts), 2)
+        self.assertEqual(parts[0][0][:2], [(170.0, 20.0), (180.0, 20.0)])
+        self.assertEqual(parts[0][1:], [west_hole])
+        self.assertEqual(parts[1][0][:2], [(-180.0, 20.0), (-170.0, 20.0)])
+        self.assertEqual(parts[1][1:], [east_hole])
+
 
 if __name__ == "__main__":
     unittest.main()

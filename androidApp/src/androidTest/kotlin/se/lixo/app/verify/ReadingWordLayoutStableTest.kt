@@ -269,6 +269,12 @@ class ReadingWordLayoutStableTest {
 
         compose.onNodeWithTag("reading_syllable_bubble").assertExists().assertTextEquals(syllables)
         compose.onNodeWithTag("reading_word_$stuckIdx").assertTextEquals(f.words[stuckIdx].displayText)
+        val bubble = compose.onNodeWithTag("reading_syllable_bubble").getBoundsInRoot()
+        val stuckWord = compose.onNodeWithTag("reading_word_$stuckIdx").getBoundsInRoot()
+        assertTrue("bubble $bubble must sit above the stuck word $stuckWord", bubble.bottom <= stuckWord.top)
+        val bubbleCentre = (bubble.left.value + bubble.right.value) / 2
+        val wordCentre = (stuckWord.left.value + stuckWord.right.value) / 2
+        assertTrue("bubble must be centred over the stuck word", abs(bubbleCentre - wordCentre) <= 1f)
         assertSameLayout(before, snapshot(n), "stuck syllable bubble shown")
         shot("076_stuck_syllable_bubble")
     }
