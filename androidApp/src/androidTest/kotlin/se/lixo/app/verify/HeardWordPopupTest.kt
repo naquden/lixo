@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -193,8 +194,7 @@ class HeardWordPopupTest {
         compose.mainClock.advanceTimeBy(BalanceConfig.STUCK_WORD_PROMPT_DELAY_MS + 500)
         compose.waitForIdle()
 
-        val syllables = repo.lookupDictionaryWord("Lixo").syllables
-        compose.onAllNodesWithText(syllables)[0].performClick()
+        compose.onNodeWithTag("reading_word_0").performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText(LixoStrings.READING_HEARD_NOTHING).assertExists()

@@ -52,8 +52,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -76,6 +84,7 @@ import se.lixo.app.ui.components.celebration.FlitChestMeter
 import se.lixo.app.ui.components.celebration.LevelCompleteCard
 import se.lixo.app.ui.components.celebration.chestFillAnimation
 import se.lixo.app.ui.components.celebration.chestMeterStartDelayMillis
+import se.lixo.app.ui.components.reading.StoryWordText
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -95,6 +104,50 @@ import se.lixo.app.ui.theme.dashedBorder
  * - Tap-any-word help popup (syllables, explanation, listen) that never blocks reading.
  */
 private const val HEARD_WORD_READ_DISMISS_DELAY_MS = 800L
+
+/**
+ * Hyphenated syllables of the stuck word, shown in a non-focusable popup centred above the word chip.
+ * It overlays, so it takes no layout space and the story text never moves.
+ */
+@Composable
+private fun StuckSyllableBubble(syllables: String) {
+    val gapPx = with(LocalDensity.current) { 4.dp.roundToPx() }
+    val positionProvider = remember(gapPx) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(
+                anchorBounds: IntRect,
+                windowSize: IntSize,
+                layoutDirection: LayoutDirection,
+                popupContentSize: IntSize
+            ): IntOffset {
+                val x = (anchorBounds.center.x - popupContentSize.width / 2)
+                    .coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+                val y = (anchorBounds.top - popupContentSize.height - gapPx).coerceAtLeast(0)
+                return IntOffset(x, y)
+            }
+        }
+    }
+    Popup(
+        popupPositionProvider = positionProvider,
+        properties = PopupProperties(focusable = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .testTag("reading_syllable_bubble")
+                .clip(RoundedCornerShape(10.dp))
+                .background(LixoColors.GoldTint)
+                .border(1.5.dp, LixoColors.Gold, RoundedCornerShape(10.dp))
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+            Text(
+                text = syllables,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = LixoColors.GoldLip
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -408,7 +461,7 @@ fun ReadingActivityScreen(
                             val isYellowRead = token.needsPractice && token.isCompleted
 
                             val dict = lookupDictionary(token.normalizedText)
-                            val renderedText = if (isCurrentStuck) dict.syllables else token.displayText
+                            val showSyllableBubble = isCurrentStuck && dict.syllables != token.displayText
 
                             val (bg, border, fg) = when {
                                 isCurrentStuck -> Triple(LixoColors.GoldTint, LixoColors.Gold, LixoColors.GoldLip)
@@ -419,8 +472,10 @@ fun ReadingActivityScreen(
                                 else -> Triple(Color.Transparent, Color.Transparent, LixoColors.TextPrimary)
                             }
 
+                            // Size-identical in every state: only colour, background and (draw-only) border change.
                             Box(
                                 modifier = Modifier
+                                    .testTag("reading_word_$idx")
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(bg)
                                     .then(
@@ -433,12 +488,14 @@ fun ReadingActivityScreen(
                                     .clickable { helpPopupWordIndex = idx }
                                     .padding(horizontal = 6.dp, vertical = 3.dp)
                             ) {
-                                Text(
-                                    text = renderedText,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.Medium,
+                                StoryWordText(
+                                    text = token.displayText,
+                                    isEmphasized = isCurrent,
                                     color = fg
                                 )
+                                if (showSyllableBubble) {
+                                    StuckSyllableBubble(syllables = dict.syllables)
+                                }
                                 if ((isYellowUnread || isYellowRead) && token.heardText != null) {
                                     Box(Modifier.matchParentSize()) {
                                         LixoIcon(
