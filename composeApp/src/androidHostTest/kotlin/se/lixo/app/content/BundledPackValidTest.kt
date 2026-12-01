@@ -125,7 +125,7 @@ class BundledPackValidTest {
             assertTrue(parseContentHex(item.palette.accent) != null)
         }
 
-        // Jul 2026 holiday special (025): one event, 9 items covering every slot once.
+        // Jul 2026 holiday special (025 + expanded Epic/Legendary Christmas items): 21 items covering every slot.
         val julEvent = pack.events.single { it.id == "event_jul_2026" }
         assertEquals("2026-12-01", julEvent.start)
         assertEquals("2026-12-27", julEvent.endExclusive)
@@ -137,15 +137,15 @@ class BundledPackValidTest {
         assertTrue(banner != null)
         assertEquals("God Jul!", pack.strings.getValue("sv").getValue(banner!!.titleKey))
 
-        assertEquals(9, julEvent.itemIds.size)
+        assertEquals(21, julEvent.itemIds.size)
         val julItems = julEvent.itemIds.map { pack.items.first { item -> item.id == it } }
         for (item in julItems) {
             assertEquals(ItemPool.EVENT, item.pool)
             assertEquals("event_jul_2026", item.eventId)
         }
-        val pre069Slots = EquipmentSlot.entries.filter { it != EquipmentSlot.FACE }.toSet()
-        assertEquals(pre069Slots, julItems.map { it.slot }.toSet())
-        assertEquals(pre069Slots.size, julItems.map { it.slot }.distinct().size)
+        assertEquals(EquipmentSlot.entries.toSet(), julItems.map { it.slot }.toSet())
+        assertEquals(7, julItems.count { it.rarity == Rarity.EPIC })
+        assertEquals(7, julItems.count { it.rarity == Rarity.LEGENDARY })
 
         // 059: Legendary creature relics & wings with custom shapes, in standard chest pool at LEGENDARY odds.
         val expectedLegendaryRelics = listOf(
