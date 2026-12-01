@@ -258,15 +258,26 @@ object MathCurriculum {
         listOf(5, 25), listOf(8, 45), listOf(11, 5), listOf(3, 55), listOf(6, 15)
     )
 
-    private fun poolS30(): List<List<Int>> {
-        val out = mutableListOf<List<Int>>()
-        for (a in listOf(20, 30, 40, 50)) {
-            for (b in listOf(10, 20, 30)) {
-                for (c in listOf(5, 15)) out.add(listOf(a, b, c))
-            }
-        }
-        return out
-    }
+    // Hand-curated (a, b, c) with answer a + b - c. Last digits of the answers vary on purpose (plan 077)
+    // so the correct option can't be guessed by "the one ending in 5".
+    private fun poolS30(): List<List<Int>> = listOf(
+        listOf(24, 18, 12), // 42 - 12 = 30
+        listOf(27, 25, 11), // 52 - 11 = 41
+        listOf(19, 16, 13), // 35 - 13 = 22
+        listOf(35, 20, 12), // 55 - 12 = 43
+        listOf(31, 27, 14), // 58 - 14 = 44
+        listOf(18, 16, 9), // 34 - 9 = 25
+        listOf(45, 17, 26), // 62 - 26 = 36
+        listOf(16, 28, 17), // 44 - 17 = 27
+        listOf(42, 13, 17), // 55 - 17 = 38
+        listOf(23, 14, 8), // 37 - 8 = 29
+        listOf(50, 24, 18), // 74 - 18 = 56
+        listOf(16, 19, 22), // 35 - 22 = 13
+        listOf(38, 26, 7), // 64 - 7 = 57
+        listOf(29, 34, 12), // 63 - 12 = 51
+        listOf(47, 15, 23), // 62 - 23 = 39
+        listOf(33, 21, 6) // 54 - 6 = 48
+    )
 
     // --- Stage table ---------------------------------------------------
 
