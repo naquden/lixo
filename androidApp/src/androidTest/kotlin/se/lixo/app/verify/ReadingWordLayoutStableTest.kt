@@ -2,11 +2,22 @@ package se.lixo.app.verify
 
 import android.graphics.Bitmap
 import android.os.Environment
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import se.lixo.app.ui.components.reading.StoryWordText
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
@@ -325,6 +336,102 @@ class ReadingWordLayoutStableTest {
             assertSameLayout(initial, snapshot(n), "after '${word.displayText}'")
         }
         shot("076_pause_marks")
+    }
+
+    /** Lowest and highest dark pixel rows within columns [x0, x1) of [bmp], or null when there is no ink. */
+    private fun inkRows(bmp: Bitmap, x0: Int, x1: Int): Pair<Int, Int>? {
+        var top = Int.MAX_VALUE
+        var bottom = -1
+        for (y in 0 until bmp.height) {
+            for (x in x0 until minOf(x1, bmp.width)) {
+                val p = bmp.getPixel(x, y)
+                val lum = (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p)) / 3
+                if (lum < 128) {
+                    if (y < top) top = y
+                    if (y > bottom) bottom = y
+                    break
+                }
+            }
+        }
+        return if (bottom < 0) null else top to bottom
+    }
+
+    /** Number of columns in [x0, x1) containing at least one dark pixel (a rough width of the ink). */
+    private fun inkColumns(bmp: Bitmap, x0: Int, x1: Int): Int =
+        (x0 until minOf(x1, bmp.width)).count { x ->
+            (0 until bmp.height).any { y ->
+                val p = bmp.getPixel(x, y)
+                (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p)) / 3 < 128
+            }
+        }
+
+    /**
+     * Plan 080: the letters of a word ending in "." / "," sit on the same baseline (and top) as the
+     * identical letters of a plain word, while the pause mark itself stays visibly larger.
+     * Plain "hatt" is compared with "hatt." / "hatt," in a top-aligned row, so any vertical shift of
+     * the letters shows up as a different ink top/bottom over the shared letter columns.
+     */
+    @Test
+    fun pauseMarks_shareBaselineWithNeighbours() {
+        compose.setContent {
+            LixoTheme {
+                Box(Modifier.background(Color.White).padding(16.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Top) {
+                        StoryWordText("hatt", false, Color.Black, Modifier.testTag("w_plain"))
+                        StoryWordText("hatt.", false, Color.Black, Modifier.testTag("w_period"))
+                        StoryWordText("hatt,", false, Color.Black, Modifier.testTag("w_comma"))
+                        StoryWordText("hatt.", true, Color.Black, Modifier.testTag("w_period_emph"))
+                        // Reference: a plain 18sp "." to prove the mark in StoryWordText is larger.
+                        Text(".", style = MaterialTheme.typography.titleLarge, color = Color.Black, modifier = Modifier.testTag("ref_dot"))
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+
+        fun px(tag: String) = compose.onNodeWithTag(tag).getBoundsInRoot()
+        fun bmp(tag: String) = compose.onNodeWithTag(tag).captureToImage().asAndroidBitmap()
+
+        val plainB = px("w_plain")
+        val plainBmp = bmp("w_plain")
+        val lettersW = plainBmp.width // letter columns shared by every "hatt…" variant
+        val plainInk = inkRows(plainBmp, 0, lettersW)
+        assertNotNull("plain word must draw ink", plainInk)
+        plainInk!!
+
+        for (tag in listOf("w_period", "w_comma", "w_period_emph")) {
+            val b = px(tag)
+            assertTrue(
+                "$tag chip top ${b.top} must equal plain top ${plainB.top}",
+                abs(b.top.value - plainB.top.value) <= TOLERANCE_DP
+            )
+            assertTrue(
+                "$tag chip height ${b.bottom - b.top} must equal plain height ${plainB.bottom - plainB.top}",
+                abs((b.bottom - b.top).value - (plainB.bottom - plainB.top).value) <= TOLERANCE_DP
+            )
+            val bm = bmp(tag)
+            val ink = inkRows(bm, 0, lettersW)
+            assertNotNull("$tag letters must draw ink", ink)
+            // Letter ink bottom is the baseline (hatt has no descenders); allow 1 px for anti-aliasing / bold weight.
+            assertTrue(
+                "$tag letter baseline ${ink!!.second}px must match plain ${plainInk.second}px",
+                abs(ink.second - plainInk.second) <= 1
+            )
+            assertTrue(
+                "$tag letter top ${ink.first}px must match plain ${plainInk.first}px",
+                abs(ink.first - plainInk.first) <= 1
+            )
+            // The mark lives to the right of the letters and is wider than a plain 18sp "." / ",".
+            assertTrue("$tag must draw its pause mark", inkColumns(bm, lettersW, bm.width) > 0)
+        }
+
+        val refDotCols = inkColumns(bmp("ref_dot"), 0, bmp("ref_dot").width)
+        val bigDotCols = inkColumns(bmp("w_period"), lettersW, bmp("w_period").width)
+        assertTrue(
+            "pause mark ink width ${bigDotCols}px must be larger than a plain 18sp '.' (${refDotCols}px)",
+            bigDotCols > refDotCols
+        )
+        shot("080_pause_mark_baseline")
     }
 
     @Test
