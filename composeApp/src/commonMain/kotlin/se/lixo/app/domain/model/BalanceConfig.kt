@@ -152,10 +152,19 @@ object BalanceConfig {
      * orders 101..160 (n41..n100) (see [se.lixo.app.domain.content.MathCurriculum]). Unlocking is
      * per subject, using the previous level of the same subject, so the order gap between n40
      * (order 98) and n41 (order 101) doesn't block math progression. Orders 161..190 are the 30
-     * geography levels (see [se.lixo.app.domain.content.GeographyCurriculum]), also unlocked
-     * per subject.
+     * geography levels (see [se.lixo.app.domain.content.GeographyCurriculum]) and orders 191..220
+     * the 30 map levels (see [se.lixo.app.domain.content.GeographyMapCurriculum], plan 079). The
+     * two geography courses are parallel tracks ([PARALLEL_TRACK_COURSE_IDS]), each unlocked in
+     * order on its own; every other subject unlocks per subject.
      */
-    const val CAMPAIGN_MAX_ORDER = 190
+    const val CAMPAIGN_MAX_ORDER = 220
+
+    /**
+     * Courses that unlock independently of the other courses of their subject (plan 079): the
+     * Geography flag course and map course can be played in parallel, so the first map level is
+     * open without any flag progress. See `ProgressionAndGiftEngine.trackKey`.
+     */
+    val PARALLEL_TRACK_COURSE_IDS: Set<String> = setOf("course_geo_1", "course_geo_2")
 
     // --- Privacy & Crashlytics Consent (§6) ---
     /**

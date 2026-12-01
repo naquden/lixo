@@ -138,7 +138,8 @@ enum class MathProblemType(val id: String, val swedishNameKey: String) {
     CLOCK("clock", "math_type_clock"),
     MONEY("money", "math_type_money"),
     WORD_PROBLEM("word_problem", "math_type_word_problem"),
-    FLAG("flag", "math_type_flag")
+    FLAG("flag", "math_type_flag"),
+    MAP("map", "math_type_map")
 }
 
 /**
@@ -152,6 +153,19 @@ data class FlagQuestion(
     val id: String,
     val countryIso2: String,
     val distractorIso2: List<String>
+)
+
+/**
+ * A single "click on <country> on the map" question for the geography map course (plan 079).
+ * [countryIso2] is the correct answer, a lowercase ISO-3166-1 alpha-2 code from
+ * `GeographyCountries`. [viewportId] is the part of the world the map is cropped to, matching
+ * [se.lixo.app.domain.content.MapViewport.id].
+ */
+@Serializable
+data class MapQuestion(
+    val id: String,
+    val countryIso2: String,
+    val viewportId: String
 )
 
 /**
@@ -246,15 +260,17 @@ data class Course(
  * from Swedish/English: Swedish (40 levels) and English (20 levels) are interleaved across
  * orders 1..100, while the 100 math levels sit at the even, non-multiple-of-10 orders within
  * 1..100 (n1..n40) plus orders 101..160 (n41..n100). See
- * [se.lixo.app.domain.content.MathCurriculum]. Orders 161..190 are the 30 geography levels, see
- * [se.lixo.app.domain.content.GeographyCurriculum]. Unlocking is per subject (previous level of the
- * same subject), independent of other subjects' positions.
+ * [se.lixo.app.domain.content.MathCurriculum]. Orders 161..190 are the 30 geography flag levels, see
+ * [se.lixo.app.domain.content.GeographyCurriculum], and orders 191..220 the 30 geography map levels,
+ * see [se.lixo.app.domain.content.GeographyMapCurriculum]. Unlocking is per subject (previous level
+ * of the same subject), independent of other subjects' positions; the two geography courses are
+ * parallel tracks, each unlocked on its own ([BalanceConfig.PARALLEL_TRACK_COURSE_IDS]).
  */
 @Serializable
 data class CampaignLevel(
     val id: String,
     val courseId: String,
-    val order: Int, // 1..160
+    val order: Int, // 1..220
     val title: String,
     val biomeNameSv: String,
     val subject: Subject,
@@ -280,7 +296,9 @@ data class MathProblem(
     val visualClockMinute: Int? = null,
     val visualMoneyBreakdownKr: List<Int> = emptyList(),
     /** Substring of [promptSv] shown in bold while the rest of the prompt is normal weight (plan 040, flag questions). Null = whole prompt bold. */
-    val promptEmphasisSv: String? = null
+    val promptEmphasisSv: String? = null,
+    /** [se.lixo.app.domain.content.MapViewport.id] the map is cropped to (plan 079); only set for [MathProblemType.MAP]. */
+    val mapViewportId: String? = null
 )
 
 /**
@@ -310,7 +328,9 @@ data class HomeworkTask(
     /** Assigned from content.dropRules.levelRewards; curriculum JSON/Firestore must not carry it. Used as the onboarding-track item, see doc/plans/002. */
     val rewardItemId: String? = null,
     /** Geography flag questions (plan 037); only populated when [type] is [TaskType.GEOGRAPHY_FLAGS]. */
-    val flagQuestions: List<FlagQuestion> = emptyList()
+    val flagQuestions: List<FlagQuestion> = emptyList(),
+    /** Geography map questions (plan 079); only populated when [type] is [TaskType.GEOGRAPHY_MAP]. */
+    val mapQuestions: List<MapQuestion> = emptyList()
 )
 
 @Serializable
@@ -318,7 +338,8 @@ enum class TaskType {
     READING,
     MATH,
     ENGLISH_VOCAB,
-    GEOGRAPHY_FLAGS
+    GEOGRAPHY_FLAGS,
+    GEOGRAPHY_MAP
 }
 
 /**

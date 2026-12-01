@@ -58,13 +58,16 @@ data class LevelCompletionOutcome(
  * Progression, Linear Campaign, Calendar-Day Streak, and Non-Lootbox Gift Engine
  * (`project.md` §2 "Progression & Kampanjstruktur", "Presenter / gåvor", "Streak"):
  *
- * - Campaign (orders 1..190; 40 Swedish, 100 Math, 20 English, 30 Geography). Math is independent
+ * - Campaign (orders 1..220; 40 Swedish, 100 Math, 20 English, 60 Geography). Math is independent
  *   from Swedish/English: Swedish and English are interleaved across orders 1..100, while math
  *   sits at the even, non-multiple-of-10 orders within 1..100 (n1..n40) plus orders 101..160
  *   (n41..n100, see [se.lixo.app.domain.content.MathCurriculum]). The 30 geography levels sit at
- *   orders 161..190 (see [se.lixo.app.domain.content.GeographyCurriculum]). Unlocking is per
- *   subject world: levels must be completed in order within their subject, regardless of their
- *   position among other subjects.
+ *   orders 161..190 (see [se.lixo.app.domain.content.GeographyCurriculum]), followed by the 30
+ *   map levels at orders 191..220 ([se.lixo.app.domain.content.GeographyMapCurriculum], plan 079).
+ *   Unlocking is per subject world: levels must be completed in order within their subject,
+ *   regardless of their position among other subjects. The one exception is the Geography world,
+ *   whose two courses are parallel tracks ([BalanceConfig.PARALLEL_TRACK_COURSE_IDS]): each is
+ *   unlocked in order on its own, so the map course is playable without finishing the flag course.
  * - Anti-Star-Farming: replaying an already 3-starred level awards 0 additional stars;
  *   replaying a 1- or 2-starred level only awards the positive delta (`max(0, newStars - previousBest)`).
  * - Non-Lootbox Gifts: extra repetition awards a gift with an item, rolled rarity-first using the
@@ -242,10 +245,19 @@ class ProgressionAndGiftEngine(
     }
 
     /**
+     * The unlock "track" a level belongs to. Normally the subject world (`level.subject.id`), but
+     * the courses in [BalanceConfig.PARALLEL_TRACK_COURSE_IDS] (the two Geography courses, plan 079)
+     * are each their own track so they can be played in parallel.
+     */
+    fun trackKey(level: CampaignLevel): String =
+        if (level.courseId in BalanceConfig.PARALLEL_TRACK_COURSE_IDS) level.courseId else level.subject.id
+
+    /**
      * Checks whether a campaign level is unlocked for the given profile.
      * Unlocking is per-subject "world" (plan: "Ämnesväljare med tre världar"): a level requires
-     * the previous level *in the same subject* (largest `order` < levelOrder with the same subject)
-     * to have >= 1 star. The first level of each subject is always unlocked.
+     * the previous level *in the same track* (largest `order` < levelOrder with the same
+     * [trackKey]: the subject, or the course for the parallel Geography courses, plan 079) to have
+     * >= 1 star. The first level of each track is always unlocked.
      */
     fun isLevelUnlocked(
         levelOrder: Int,
@@ -253,8 +265,9 @@ class ProgressionAndGiftEngine(
         levels: List<CampaignLevel>
     ): Boolean {
         val currentLevel = levels.find { it.order == levelOrder } ?: return levelOrder <= 1
+        val track = trackKey(currentLevel)
         val prevLevel = levels
-            .filter { it.subject == currentLevel.subject && it.order < levelOrder }
+            .filter { trackKey(it) == track && it.order < levelOrder }
             .maxByOrNull { it.order }
             ?: return true
         val prevProgress = progressByLevelId[prevLevel.id]
@@ -264,13 +277,18 @@ class ProgressionAndGiftEngine(
     /**
      * The level the child should land on when entering a subject's world: the first unlocked
      * level in that subject with 0 stars, or the last level of that subject if all are starred.
+     * With [courseId] set only that course's levels are considered (the Flaggor/Kartan switcher of
+     * the Geography world, plan 079).
      */
     fun currentLevelForSubject(
         subject: Subject,
         levels: List<CampaignLevel>,
-        progressByLevelId: Map<String, LevelProgress>
+        progressByLevelId: Map<String, LevelProgress>,
+        courseId: String? = null
     ): CampaignLevel? {
-        val subjectLevels = levels.filter { it.subject == subject }.sortedBy { it.order }
+        val subjectLevels = levels
+            .filter { it.subject == subject && (courseId == null || it.courseId == courseId) }
+            .sortedBy { it.order }
         if (subjectLevels.isEmpty()) return null
 
         for (level in subjectLevels) {

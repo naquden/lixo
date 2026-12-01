@@ -1365,6 +1365,65 @@ class LixoEnginesTest {
         assertEquals(6, afterAllStarred?.order)
     }
 
+    @Test
+    fun progressionEngine_geographyCoursesAreParallelTracks_mapLevel191UnlockedWithZeroFlagProgress() {
+        val (levels, _) = LixoRepository.buildSeedCampaignLevelsAndTasks(BundledTestContent.content.dropRules.levelRewards)
+        fun starred(vararg orders: Int) = orders.associate { order ->
+            "level_$order" to LevelProgress(
+                profileId = "p1", levelId = "level_$order", levelOrder = order, starsEarned = 1,
+                completedInAiMode = true, bestTimeSeconds = 20, bestWpm = 40
+            )
+        }
+
+        // Plan 079: the first map level needs no flag progress at all...
+        assertTrue(progressionEngine.isLevelUnlocked(191, emptyMap(), levels))
+        // ...the second needs a star on the first *map* level...
+        assertFalse(progressionEngine.isLevelUnlocked(192, emptyMap(), levels))
+        assertFalse(progressionEngine.isLevelUnlocked(192, starred(161, 162, 190), levels))
+        assertTrue(progressionEngine.isLevelUnlocked(192, starred(191), levels))
+        // ...and the flag course unlocks exactly as before, unaffected by the map course.
+        assertTrue(progressionEngine.isLevelUnlocked(161, emptyMap(), levels))
+        assertFalse(progressionEngine.isLevelUnlocked(162, emptyMap(), levels))
+        assertFalse(progressionEngine.isLevelUnlocked(162, starred(191), levels))
+        assertTrue(progressionEngine.isLevelUnlocked(162, starred(161), levels))
+        // Swedish and Math keep their per-subject rule (first Swedish level 1, first math level 2).
+        assertTrue(progressionEngine.isLevelUnlocked(1, emptyMap(), levels))
+        assertTrue(progressionEngine.isLevelUnlocked(2, emptyMap(), levels))
+        assertFalse(progressionEngine.isLevelUnlocked(3, emptyMap(), levels))
+        assertEquals("course_geo_2", progressionEngine.trackKey(levels.first { it.order == 191 }))
+        assertEquals("course_geo_1", progressionEngine.trackKey(levels.first { it.order == 161 }))
+        assertEquals("math", progressionEngine.trackKey(levels.first { it.order == 2 }))
+    }
+
+    @Test
+    fun progressionEngine_currentLevelForSubject_courseFilterPicksPerCourseLevel() {
+        val (levels, _) = LixoRepository.buildSeedCampaignLevelsAndTasks(BundledTestContent.content.dropRules.levelRewards)
+        val flagStarred = mapOf(
+            "level_161" to LevelProgress(
+                profileId = "p1", levelId = "level_161", levelOrder = 161, starsEarned = 2,
+                completedInAiMode = true, bestTimeSeconds = 20, bestWpm = 40
+            )
+        )
+
+        assertEquals(161, progressionEngine.currentLevelForSubject(Subject.GEOGRAPHY, levels, emptyMap())?.order)
+        assertEquals(
+            161,
+            progressionEngine.currentLevelForSubject(Subject.GEOGRAPHY, levels, emptyMap(), courseId = "course_geo_1")?.order
+        )
+        assertEquals(
+            191,
+            progressionEngine.currentLevelForSubject(Subject.GEOGRAPHY, levels, emptyMap(), courseId = "course_geo_2")?.order
+        )
+        assertEquals(
+            162,
+            progressionEngine.currentLevelForSubject(Subject.GEOGRAPHY, levels, flagStarred, courseId = "course_geo_1")?.order
+        )
+        assertEquals(
+            191,
+            progressionEngine.currentLevelForSubject(Subject.GEOGRAPHY, levels, flagStarred, courseId = "course_geo_2")?.order
+        )
+    }
+
     private fun level(order: Int, subject: Subject): CampaignLevel = CampaignLevel(
         id = "level_$order",
         courseId = "course_$order",
@@ -1379,12 +1438,12 @@ class LixoEnginesTest {
     )
 
     @Test
-    fun seededCampaign_has190LevelsIncl100MathAnd30Geography() {
+    fun seededCampaign_has220LevelsIncl100MathAnd60Geography() {
         val (levels, _) = LixoRepository.buildSeedCampaignLevelsAndTasks(BundledTestContent.content.dropRules.levelRewards)
 
         val orders = levels.map { it.order }
         assertEquals(orders.size, orders.distinct().size, "Level orders must be unique")
-        assertEquals((1..190).toList(), orders.sorted())
+        assertEquals((1..220).toList(), orders.sorted())
 
         val mathLevels = levels.filter { it.subject == Subject.MATH }
         val swedishLevels = levels.filter { it.subject == Subject.SWEDISH }
@@ -1393,13 +1452,16 @@ class LixoEnginesTest {
         // Subject assignment is unchanged from before this refactor: order % 5 == 0 -> ENGLISH,
         // remaining even orders -> MATH (now built separately via MathCurriculum), remaining odd -> SWEDISH.
         // Across orders 1..100 that is 20 ENGLISH, 40 SWEDISH, 40 MATH (n1..40); n41..100 add 60 more MATH
-        // levels at orders 101..160, for 100 MATH levels total. Orders 161..190 add 30 geography levels
-        // (plan 037), for 190 levels overall.
+        // levels at orders 101..160, for 100 MATH levels total. Orders 161..190 add 30 geography flag
+        // levels (plan 037) and orders 191..220 the 30 geography map levels (plan 079), for 220 levels
+        // overall.
         assertEquals(100, mathLevels.size)
         assertEquals(40, swedishLevels.size)
         assertEquals(20, englishLevels.size)
-        assertEquals(30, geographyLevels.size)
-        assertEquals((161..190).toList(), geographyLevels.map { it.order }.sorted())
+        assertEquals(60, geographyLevels.size)
+        assertEquals((161..220).toList(), geographyLevels.map { it.order }.sorted())
+        assertEquals(30, geographyLevels.count { it.courseId == "course_geo_1" })
+        assertEquals(30, geographyLevels.count { it.courseId == "course_geo_2" })
 
         val mathIndices = mathLevels.mapNotNull { MathCurriculum.mathIndexForOrder(it.order) }.sorted()
         assertEquals((1..100).toList(), mathIndices)
@@ -1707,10 +1769,10 @@ class LixoEnginesTest {
     }
 
     @Test
-    fun progressionEngine_recordLevelCompletion_order150AdvancesTo151AndOrder190StaysCapped() {
+    fun progressionEngine_recordLevelCompletion_order150AdvancesTo151AndOrder220StaysCapped() {
         val wardrobe = BundledTestContent.content.items
         val levelAt150 = level(order = 150, subject = Subject.MATH)
-        val levelAt190 = level(order = 190, subject = Subject.GEOGRAPHY)
+        val levelAt220 = level(order = 220, subject = Subject.GEOGRAPHY)
         val baseProfile = ChildProfile(
             id = "p1",
             displayName = "Test",
@@ -1737,10 +1799,10 @@ class LixoEnginesTest {
         )
         assertEquals(151, outcome150.updatedProfile.currentLevelOrder)
 
-        val profileAt190 = baseProfile.copy(currentLevelOrder = 190)
-        val outcome190 = progressionEngine.recordLevelCompletion(
-            profile = profileAt190,
-            level = levelAt190,
+        val profileAt220 = baseProfile.copy(currentLevelOrder = 220)
+        val outcome220 = progressionEngine.recordLevelCompletion(
+            profile = profileAt220,
+            level = levelAt220,
             previousProgress = null,
             earnedStarsThisRun = 2,
             completedInAiMode = true,
@@ -1754,7 +1816,7 @@ class LixoEnginesTest {
             todayActivityBeforeRun = DailyActivityRecord(profileId = "p1", calendarDateIso = "2026-01-01"),
             nowEpochMillis = 1000L
         )
-        assertEquals(190, outcome190.updatedProfile.currentLevelOrder)
+        assertEquals(220, outcome220.updatedProfile.currentLevelOrder)
     }
 
     @Test
@@ -2945,7 +3007,7 @@ class LixoEnginesTest {
         val levelsById = levels.associateBy { it.id }
 
         val ids = mutableListOf<String>()
-        // Geography (orders 161..190, plan 037) has no curated levelRewards: onboarding falls
+        // Geography (orders 161..220, plans 037 and 079) has no curated levelRewards: onboarding falls
         // back to rollOnboardingItem, so those tasks have no rewardItemId.
         for (task in tasks.values.filter { it.subject != Subject.GEOGRAPHY }) {
             val rewardItemId = task.rewardItemId

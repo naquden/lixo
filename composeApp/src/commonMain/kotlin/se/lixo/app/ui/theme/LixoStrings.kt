@@ -67,6 +67,16 @@ object LixoStrings {
     // Geography (flag) activity
     const val FLAG_CHOICE_A11Y = "Flaggalternativ"
 
+    /** Chip label of a parallel-track course on the Geography world page (plan 079). */
+    fun courseTrackLabel(courseId: String): String = when (courseId) {
+        "course_geo_1" -> "Flaggor"
+        "course_geo_2" -> "Kartan"
+        else -> courseId
+    }
+
+    /** Per-chip star sub-label, e.g. "12/90 stjärnor". */
+    fun courseTrackStars(earned: Int, total: Int): String = "$earned/$total stjärnor"
+
     // Reading Activity
     const val READING_MODE_SELECT_TITLE = "Hur vill du läsa?"
     const val READING_MODE_AI_LABEL = "AI-Läsassistent (1–3 stjärnor)"
@@ -340,6 +350,7 @@ object LixoStrings {
         MathProblemType.MONEY -> "Pengar"
         MathProblemType.WORD_PROBLEM -> "Problemlösning"
         MathProblemType.FLAG -> "Flaggor"
+        MathProblemType.MAP -> "Kartan"
     }
 
     /** Accessibility label for a challenge progress indicator, e.g. "12 av 30". */
