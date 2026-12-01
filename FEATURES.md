@@ -4,9 +4,12 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Pending
 
-- [ ] 080 — Enlarged reading pause marks ("." / ",") must not lift word letters off the shared baseline with neighbouring words (bug, after 076) → [plan](doc/plans/080-pause-mark-baseline-alignment.md) _(note: likely already fixed as a side effect of 076's fix round 1 — StoryWordText now takes height/baseline from the plain-size letters; re-check before implementing, screenshot `076_pause_marks.png` shows aligned baselines)_
+_None._
 
 ## Done
+
+- [x] 080 — Enlarged reading pause marks ("." / ",") must not lift word letters off the shared baseline with neighbouring words (bug, after 076) → [plan](doc/plans/080-pause-mark-baseline-alignment.md)  
+  _Verified 2026-12-01 on emulator-5554 (Pixel_10): already fixed as a side effect of 076's fix round 1 (`StoryWordText` pins line height/baseline to the plain-size letters, so the enlarged mark can't lift them). Added `pauseMarks_shareBaselineWithNeighbours` to `ReadingWordLayoutStableTest` (5/5) proving chip top/height and letter ink top/bottom match a plain neighbour within 0.5–1dp while the mark stays visibly wider; screenshot `080_pause_mark_baseline.png`. Regressions `ReadingLastWordFallbackTest` 4/4, `TutorialUnreadWordsTest` 2/2, `HeardWordPopupTest` 4/4, host `StoryPunctuationTest` 9/9 green. No production change needed. Commit 0cf3a59._
 
 - [x] 076 — Story text stays still while reading: highlighting never changes word size or line breaks (reserve bold width, stuck-word syllables in a bubble above the word); larger "." and "," to train pausing (bug) → [plan](doc/plans/076-reading-text-reflow-on-highlight.md)  
   _Verified 2026-12-01 on emulator-5554 (Pixel_10): `ReadingWordLayoutStableTest` 4/4 (highlight move keeps word bounds/line breaks, stuck-word syllable bubble above the word without reflow, "." and "," enlarged with identical chip height, tutorial bounds stable; screenshots `076_highlight_stable.png`, `076_stuck_syllable_bubble.png`, `076_pause_marks.png`, `076_tutorial_highlight_stable.png`), regressions `HeardWordPopupTest` 4/4, `ReadingLastWordFallbackTest`, `SttToleranceReadingTest`, `TutorialUnreadWordsTest`, `ManualReadingDelayTest` all green; host `StoryPunctuationTest` + full `:composeApp:testAndroidHostTest` green. Fix round 1: syllable bubble moved from a separate `Popup` window (broke `onRoot()` screenshot capture) into the screen's own overlay Box; `StoryWordText` line-height trimmed so an enlarged "." no longer grows the chip height. Commits ce3eb31, 6dd3130 (fix round 1 shared with 079)._
