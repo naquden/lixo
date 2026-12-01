@@ -818,7 +818,7 @@ class ContentPackPipelineTests(unittest.TestCase):
         self.assertEqual(len(pack["events"]), 1)
         event = pack["events"][0]
         self.assertEqual(event["id"], "event_jul_2026")
-        self.assertEqual(len(event["itemIds"]), 9)
+        self.assertEqual(len(event["itemIds"]), 21)
 
         items_by_id = {item["id"]: item for item in pack["items"]}
         for item_id in event["itemIds"]:

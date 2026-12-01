@@ -440,5 +440,764 @@
         "shading": "flat"
       }
     ]
+  },
+  {
+    "id": "item_hat_jul2026_luciakrona",
+    "slot": "HAT",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#2E7D32",
+      "secondary": "#FFFDE7",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M -4 -8 L 60 -8 C 62 -8 64 -6 64 -4 L 64 2 C 64 4 62 6 60 6 L -4 6 C -6 6 -8 4 -8 2 L -8 -4 C -8 -6 -6 -8 -4 -8 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 2 -28 L 8 -28 L 8 -6 L 2 -6 Z M 14 -31 L 20 -31 L 20 -6 L 14 -6 Z M 25 -34 L 31 -34 L 31 -6 L 25 -6 Z M 36 -31 L 42 -31 L 42 -6 L 36 -6 Z M 48 -28 L 54 -28 L 54 -6 L 48 -6 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 5 -40 C 8 -35 8 -29 5 -28 C 2 -29 2 -35 5 -40 Z M 17 -43 C 20 -38 20 -32 17 -31 C 14 -32 14 -38 17 -43 Z M 28 -46 C 31 -41 31 -35 28 -34 C 25 -35 25 -41 28 -46 Z M 39 -43 C 42 -38 42 -32 39 -31 C 36 -32 36 -38 39 -43 Z M 51 -40 C 54 -35 54 -29 51 -28 C 48 -29 48 -35 51 -40 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 4 -3 C 5.66 -3 7 -1.66 7 0 C 7 1.66 5.66 3 4 3 C 2.34 3 1 1.66 1 0 C 1 -1.66 2.34 -3 4 -3 Z M 28 -3 C 29.66 -3 31 -1.66 31 0 C 31 1.66 29.66 3 28 3 C 26.34 3 25 1.66 25 0 C 25 -1.66 26.34 -3 28 -3 Z M 52 -3 C 53.66 -3 55 -1.66 55 0 C 55 1.66 53.66 3 52 3 C 50.34 3 49 1.66 49 0 C 49 -1.66 50.34 -3 52 -3 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_jul2026_frostvingar",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#81D4FA",
+      "secondary": "#E1F5FE",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.1,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 36 16 L -4 -18 L -46 -10 L -32 10 L -48 26 L -22 34 L -30 54 L 4 46 L 28 54 Z M 44 16 L 84 -18 L 126 -10 L 112 10 L 128 26 L 102 34 L 110 54 L 76 46 L 52 54 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "stroke": {
+          "role": "outline",
+          "width": 1.8
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 34 20 L 2 -8 L -30 -2 L -20 14 L -32 24 L -12 30 L -16 42 L 10 38 Z M 46 20 L 78 -8 L 110 -2 L 100 14 L 112 24 L 92 30 L 96 42 L 70 38 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M -34 -16 L -32.4 -12.4 L -28.8 -10.8 L -32.4 -9.2 L -34 -5.6 L -35.6 -9.2 L -39.2 -10.8 L -35.6 -12.4 Z M 114 -16 L 115.6 -12.4 L 119.2 -10.8 L 115.6 -9.2 L 114 -5.6 L 112.4 -9.2 L 108.8 -10.8 L 112.4 -12.4 Z M -20 40 L -18.8 42.8 L -16 44 L -18.8 45.2 L -20 48 L -21.2 45.2 L -24 44 L -21.2 42.8 Z M 100 40 L 101.2 42.8 L 104 44 L 101.2 45.2 L 100 48 L 98.8 45.2 L 96 44 L 98.8 42.8 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_jul2026_tomteskagg",
+    "slot": "FACE",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#CFD8DC",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 4 34 L 52 34 C 56 46 50 62 28 70 C 6 62 0 46 4 34 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 0,
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 10 46 C 18 54 38 54 46 46 C 42 58 34 64 28 66 C 22 64 14 58 10 46 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 28 34 C 22 29 10 30 3 36 C 6 42 18 42 28 38 C 38 42 50 42 53 36 C 46 30 34 29 28 34 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        }
+      },
+      {
+        "bone": "HEAD",
+        "z": "HEAD_OVER",
+        "d": "M 28 54 L 29.4 57.6 L 33 59 L 29.4 60.4 L 28 64 L 26.6 60.4 L 23 59 L 26.6 57.6 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_armor_shirt_jul2026_tomterock",
+    "slot": "ARMOR_SHIRT",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#B71C1C",
+      "secondary": "#FFFFFF",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 0 L 80 0 L 80 82 L 0 82 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 6,
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_L",
+        "z": "ARM",
+        "d": "M 0 0 L 38 0 L 38 48 L 0 48 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x"
+      },
+      {
+        "bone": "ARM_L",
+        "z": "ARM",
+        "d": "M -1 40 L 39 40 L 39 49 L -1 49 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 34 0 L 46 0 L 46 82 L 34 82 Z M -2 72 L 82 72 L 82 83 L -2 83 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 3,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 0 48 L 80 48 L 80 58 L 0 58 Z",
+        "fill": {
+          "role": "outline"
+        },
+        "order": 4,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "TORSO_OVER",
+        "d": "M 30 45 L 50 45 L 50 61 L 30 61 Z M 34 49 L 34 57 L 46 57 L 46 49 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 5,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_right_jul2026_julstjarnestav",
+    "slot": "HAND_RIGHT",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#FFD54F",
+      "secondary": "#C0392B",
+      "accent": "#FFFDE7"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 16 -20 L 22 -20 L 22 72 C 22 74 16 74 16 72 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 10,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 -14 L 8 -20 L 10 -10 Z M 19 -14 L 30 -20 L 28 -10 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        }
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 -56 L 24 -42 L 39 -42 L 27 -33 L 31 -18 L 19 -27 L 7 -18 L 11 -33 L -1 -42 L 14 -42 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 12,
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.6
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "ARM_R",
+        "z": "HAND",
+        "d": "M 19 -46 L 22 -38 L 30 -38 L 23.5 -33 L 26 -25 L 19 -30 L 12 -25 L 14.5 -33 L 8 -38 L 16 -38 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 13,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoes_jul2026_isprins_skridskor",
+    "slot": "SHOES",
+    "rarity": "LEGENDARY",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#FFFFFF",
+      "secondary": "#FFD54F",
+      "accent": "#81D4FA"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M -3 56 L 43 56 L 43 76 L -3 76 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M -2 50 L 42 50 C 44 50 44 58 42 58 L -2 58 C -4 58 -4 50 -2 50 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "LEG_L",
+        "z": "FOOTWEAR",
+        "d": "M 8 76 L 13 76 L 13 82 L 8 82 Z M 28 76 L 33 76 L 33 82 L 28 82 Z M -5 81 L 45 81 C 48 81 49 78 48 76 L 45 78 L -5 78 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.2
+        },
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_hat_jul2026_renhorn",
+    "slot": "HAT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#795548",
+      "secondary": "#C0392B",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 8 -4 L -4 -22 L -16 -18 L -8 -28 L -18 -42 L -11 -44 L -2 -30 L 4 -44 L 10 -42 L 4 -24 L 14 -6 Z M 48 -4 L 60 -22 L 72 -18 L 64 -28 L 74 -42 L 67 -44 L 58 -30 L 52 -44 L 46 -42 L 52 -24 L 42 -6 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.5
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M -2 -6 L 58 -6 C 60 -6 61 -4.5 61 -2.5 L 61 1.5 C 61 3.5 60 5 58 5 L -2 5 C -4 5 -5 3.5 -5 1.5 L -5 -2.5 C -5 -4.5 -4 -6 -2 -6 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "block",
+        "depth": 3
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M -14 -16 C -11.79 -16 -10 -14.21 -10 -12 C -10 -9.79 -11.79 -8 -14 -8 C -16.21 -8 -18 -9.79 -18 -12 C -18 -14.21 -16.21 -16 -14 -16 Z M 70 -16 C 72.21 -16 74 -14.21 74 -12 C 74 -9.79 72.21 -8 70 -8 C 67.79 -8 66 -9.79 66 -12 C 66 -14.21 67.79 -16 70 -16 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "HAT",
+        "d": "M 28 -4 C 30.21 -4 32 -2.21 32 0 C 32 2.21 30.21 4 28 4 C 25.79 4 24 2.21 24 0 C 24 -2.21 25.79 -4 28 -4 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_face_jul2026_rudolfnasa",
+    "slot": "FACE",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#E53935",
+      "secondary": "#FF8A80",
+      "accent": "#FFFFFF"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.0,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 28 21 C 33.52 21 38 25.48 38 31 C 38 36.52 33.52 41 28 41 C 22.48 41 18 36.52 18 31 C 18 25.48 22.48 21 28 21 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 0,
+        "shading": "flat"
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 28 24 C 31.87 24 35 27.13 35 31 C 35 34.87 31.87 38 28 38 C 24.13 38 21 34.87 21 31 C 21 27.13 24.13 24 28 24 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 1,
+        "shading": "gradient",
+        "stroke": {
+          "role": "outline",
+          "width": 1.3
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HEAD",
+        "z": "FACE",
+        "d": "M 25.5 26.5 C 26.88 26.5 28 27.62 28 29 C 28 30.38 26.88 31.5 25.5 31.5 C 24.12 31.5 23 30.38 23 29 C 23 27.62 24.12 26.5 25.5 26.5 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_shoulders_back_jul2026_julklappssack",
+    "slot": "SHOULDERS_BACK",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#8D6E63",
+      "secondary": "#C0392B",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 10 -14 L 34 -14 L 34 12 L 10 12 Z M 46 -10 L 68 -10 L 68 12 L 46 12 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 0,
+        "shading": "flat",
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        }
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 20 -14 L 24 -14 L 24 12 L 20 12 Z M 55 -10 L 59 -10 L 59 12 L 55 12 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat"
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 6 10 L 74 10 C 86 24 90 66 76 84 L 4 84 C -10 66 -6 24 6 10 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 2,
+        "shading": "block",
+        "depth": 6,
+        "stroke": {
+          "role": "outline",
+          "width": 1.6
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TORSO",
+        "z": "BACK",
+        "d": "M 4 14 L 76 14 L 76 20 L 4 20 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_hand_left_jul2026_pepparkaksskold",
+    "slot": "HAND_LEFT",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#8D4E2A",
+      "secondary": "#FFFFFF",
+      "accent": "#C0392B"
+    },
+    "pattern": "NONE",
+    "ornament": "TRIM",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 42 C 2 30 -6 16 -4 6 C -2 -2 10 -4 18 6 C 26 -4 38 -2 40 6 C 42 16 34 30 18 42 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 10,
+        "shading": "block",
+        "depth": 4,
+        "stroke": {
+          "role": "outline",
+          "width": 1.6
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 18 36 C 6 26 0 15 2 8 C 3 3 11 2 18 10 C 25 2 33 3 34 8 C 36 15 30 26 18 36 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "order": 11,
+        "shading": "flat",
+        "stroke": {
+          "role": "secondary",
+          "width": 2.4
+        }
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 10 10 C 11.66 10 13 11.34 13 13 C 13 14.66 11.66 16 10 16 C 8.34 16 7 14.66 7 13 C 7 11.34 8.34 10 10 10 Z M 26 10 C 27.66 10 29 11.34 29 13 C 29 14.66 27.66 16 26 16 C 24.34 16 23 14.66 23 13 C 23 11.34 24.34 10 26 10 Z M 18 22 C 19.66 22 21 23.34 21 25 C 21 26.66 19.66 28 18 28 C 16.34 28 15 26.66 15 25 C 15 23.34 16.34 22 18 22 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 12,
+        "shading": "flat"
+      }
+    ]
+  },
+  {
+    "id": "item_arms_gloves_jul2026_snobollshandskar",
+    "slot": "ARMS_GLOVES",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#1565C0",
+      "secondary": "#E3F2FD",
+      "accent": "#81D4FA"
+    },
+    "pattern": "NONE",
+    "ornament": "SPARKLE",
+    "scale": 1.0,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 0 4 L 38 4 L 38 38 L 0 38 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 4,
+        "mirror": "x",
+        "patternClip": true
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M -2 30 L 40 30 L 40 39 L -2 39 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 1,
+        "shading": "flat",
+        "mirror": "x"
+      },
+      {
+        "bone": "HAND_L",
+        "z": "HAND",
+        "d": "M 19 10 L 21.2 15.8 L 27 18 L 21.2 20.2 L 19 26 L 16.8 20.2 L 11 18 L 16.8 15.8 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 2,
+        "shading": "flat",
+        "mirror": "x"
+      }
+    ]
+  },
+  {
+    "id": "item_tail_jul2026_julgranssvans",
+    "slot": "TAIL",
+    "rarity": "EPIC",
+    "subjectTheme": "SWEDISH",
+    "palette": {
+      "primary": "#1B5E20",
+      "secondary": "#C0392B",
+      "accent": "#FFD54F"
+    },
+    "pattern": "NONE",
+    "ornament": "GLOW",
+    "scale": 1.05,
+    "pool": "event",
+    "eventId": "event_jul_2026",
+    "layers": [
+      {
+        "bone": "TAIL",
+        "z": "TAIL",
+        "d": "M 20 0 L 36 22 L 28 22 L 42 42 L 32 42 L 44 58 L -4 58 L 8 42 L -2 42 L 12 22 L 4 22 Z",
+        "fill": {
+          "role": "primary"
+        },
+        "shading": "block",
+        "depth": 5,
+        "stroke": {
+          "role": "outline",
+          "width": 1.4
+        },
+        "patternClip": true
+      },
+      {
+        "bone": "TAIL",
+        "z": "TAIL",
+        "d": "M 10 24 L 30 28 M 6 44 L 34 48",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 1,
+        "shading": "flat",
+        "stroke": {
+          "role": "accent",
+          "width": 2.4
+        }
+      },
+      {
+        "bone": "TAIL",
+        "z": "TAIL",
+        "d": "M 14 32 C 16.21 32 18 33.79 18 36 C 18 38.21 16.21 40 14 40 C 11.79 40 10 38.21 10 36 C 10 33.79 11.79 32 14 32 Z M 28 48 C 30.21 48 32 49.79 32 52 C 32 54.21 30.21 56 28 56 C 25.79 56 24 54.21 24 52 C 24 49.79 25.79 48 28 48 Z",
+        "fill": {
+          "role": "secondary"
+        },
+        "order": 2,
+        "shading": "flat"
+      },
+      {
+        "bone": "TAIL",
+        "z": "TAIL",
+        "d": "M 20 -9 L 22.2 -3.2 L 28 -1 L 22.2 1.2 L 20 7 L 17.8 1.2 L 12 -1 L 17.8 -3.2 Z",
+        "fill": {
+          "role": "accent"
+        },
+        "order": 3,
+        "shading": "flat"
+      }
+    ]
   }
 ]
