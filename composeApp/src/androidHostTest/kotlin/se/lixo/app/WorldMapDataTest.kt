@@ -64,6 +64,43 @@ class WorldMapDataTest {
     }
 
     @Test
+    fun noRing_everStepsMoreThanHalfAWorldSideways() {
+        // `tools/map_pipeline/build_map.py` cuts every outline at +-180 degrees. A ring that still
+        // jumped straight from +179 to -179 would be filled as a band right across the map it is
+        // drawn on -- which is exactly what Ryssland and Fiji used to do on, say, the Norden crop.
+        val halfWorld = MapProjection.GRID / 2
+        val rings = map.countries.flatMap { country -> country.rings.map { country.iso2 to it } } +
+            map.context.flatMapIndexed { index, shape -> shape.rings.map { "context[$index]" to it } }
+        rings.forEach { (name, ring) ->
+            for (i in 0 until ring.size) {
+                val next = if (i == ring.size - 1) 0 else i + 1
+                val step = kotlin.math.abs(ring.xs[i] - ring.xs[next])
+                assertTrue(step < halfWorld, "$name jumps $step grid units between two points")
+            }
+        }
+    }
+
+    @Test
+    fun antimeridianCountries_areClickableOnBothSidesOfTheDateLine() {
+        // Ryssland is cut into a Eurasian piece ending at +180 and a Chukotka piece starting at -180.
+        assertEquals("ru", hit(100.00, 60.00))
+        assertEquals("ru", hit(-177.65, 67.23))
+        // Fiji straddles the date line: Viti Levu lies east of it, the Lau islands west of it. On
+        // the wrapping Oceania crop a tap west of 180 degrees arrives one world width to the east.
+        assertEquals("fj", map.hitTest(MapProjection.x(178.00), MapProjection.y(-17.83), 0.0, MapViewport.WORLD))
+        assertEquals("fj", map.hitTest(MapProjection.x(-178.95), MapProjection.y(-17.24), 0.0, MapViewport.WORLD))
+        assertEquals(
+            "fj",
+            map.hitTest(
+                MapProjection.x(-178.95) + MapProjection.GRID,
+                MapProjection.y(-17.24),
+                0.0,
+                MapViewport.OCEANIA
+            )
+        )
+    }
+
+    @Test
     fun landBorders_areSymmetricAndOnlyBetweenKnownCountries() {
         val known = map.countries.map { it.iso2 }.toSet()
         map.countries.forEach { country ->

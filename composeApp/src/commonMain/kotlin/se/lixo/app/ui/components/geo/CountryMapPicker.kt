@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,6 +97,9 @@ private const val MIN_ZOOM = 1f
 private const val MAX_ZOOM = 8f
 private val HIT_ZONE = 24.dp
 
+/** Radius of the dot a country too small to draw is replaced by. */
+private val MARKER_RADIUS = 5.dp
+
 private val SeaColor = Color(0xFFDDF4FF)
 private val LandColor = Color(0xFFEFE6CC)
 private val ContextColor = Color(0xFFD9D9D9)
@@ -159,6 +163,8 @@ fun CountryMapPicker(
     }
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    // The tap detector outlives recompositions (keyed on the question), so it must read the latest callback.
+    val currentOnCountryTapped by rememberUpdatedState(onCountryTapped)
 
     fun baseScale(size: IntSize): Double =
         min(size.width / bounds.width, size.height / bounds.height)
@@ -198,7 +204,7 @@ fun CountryMapPicker(
                         val gx = cam.cx + (tap.x - canvasSize.width / 2f) / scale
                         val gy = cam.cy + (tap.y - canvasSize.height / 2f) / scale
                         val tolerance = HIT_ZONE.toPx() / 2.0 / scale
-                        mapData.hitTest(gx, gy, tolerance, viewport)?.let(onCountryTapped)
+                        mapData.hitTest(gx, gy, tolerance, viewport)?.let { currentOnCountryTapped(it) }
                     }
                 }
                 .pointerInput(viewport, targetIso2) {
@@ -312,17 +318,24 @@ fun CountryMapPicker(
 
             // Marker circles for countries too small to see or tap at this zoom.
             val markerSize = 12.dp.toPx()
+            fun drawnAsMarker(country: MapCountry): Boolean =
+                country.isVisibleIn(viewport) &&
+                    country.core.width * scale < markerSize && country.core.height * scale < markerSize
             for (country in shapes) {
-                if (!country.isVisibleIn(viewport)) continue
-                if (country.core.width * scale >= markerSize || country.core.height * scale >= markerSize) continue
+                if (!drawnAsMarker(country)) continue
                 val state = stateOf(country.iso2)
                 val centre = screenOf(viewport.unwrapX(country.labelX.toDouble(), bounds), country.labelY.toDouble())
                 drawCircle(
                     color = if (state == CountryState.DEFAULT) MarkerColor else fillFor(state),
-                    radius = 5.dp.toPx(),
+                    radius = MARKER_RADIUS.toPx(),
                     center = centre
                 )
-                drawCircle(Color.White, radius = 5.dp.toPx(), center = centre, style = Stroke(width = 1.5.dp.toPx()))
+                drawCircle(
+                    Color.White,
+                    radius = MARKER_RADIUS.toPx(),
+                    center = centre,
+                    style = Stroke(width = 1.5.dp.toPx())
+                )
             }
 
             // Hint 2: a dashed ring around the target area.
@@ -351,7 +364,15 @@ fun CountryMapPicker(
                     val name = GeographyCountries.find(country.iso2)?.nameSv ?: return@forEach
                     val layout = textMeasurer.measure(name, style)
                     val centre = screenOf(viewport.unwrapX(country.labelX.toDouble(), bounds), country.labelY.toDouble())
-                    val topLeft = Offset(centre.x - layout.size.width / 2f, centre.y - layout.size.height / 2f)
+                    // A marker-sized country is a dot at its label point, so the name sits above
+                    // the dot instead of on top of it -- otherwise it hides the green "correct" marker.
+                    val lift = if (drawnAsMarker(country)) {
+                        MARKER_RADIUS.toPx() + layout.size.height / 2f + 3.dp.toPx()
+                    } else {
+                        0f
+                    }
+                    val topLeft =
+                        Offset(centre.x - layout.size.width / 2f, centre.y - lift - layout.size.height / 2f)
                     drawRoundRect(
                         color = Color.White.copy(alpha = 0.8f),
                         topLeft = Offset(topLeft.x - 3.dp.toPx(), topLeft.y - 1.dp.toPx()),
@@ -384,7 +405,7 @@ fun CountryMapPicker(
                         contentDescription = nameSv
                         role = Role.Button
                         onClick {
-                            onCountryTapped(country.iso2)
+                            currentOnCountryTapped(country.iso2)
                             true
                         }
                     }

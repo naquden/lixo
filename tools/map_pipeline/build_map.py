@@ -35,6 +35,11 @@ Output format (mirrored by `se.lixo.app.data.geo.WorldMapData`):
     }
 
 y grows southwards. Rings are not closed on disk; the renderer closes them.
+
+Natural Earth splits most antimeridian-crossing polygons, but not all of them, so every ring is
+also cut at +-180 degrees here (see [split_ring_at_antimeridian]). No ring on disk ever steps more
+than half a world sideways, which is what keeps Ryssland and Fiji from smearing a band across
+every map.
 """
 from __future__ import annotations
 
@@ -86,6 +91,8 @@ MIN_ISLAND_AREA = 400.0
 MIN_CONTEXT_AREA = 20_000.0
 #: Holes (Lesotho in South Africa, San Marino and Vatikanstaten in Italy) below this are dropped.
 MIN_HOLE_AREA = 100.0
+#: Longitudes within this of a +-180 degree edge are treated as being on it, not past it.
+LON_EPSILON = 1e-9
 
 
 # --------------------------------------------------------------------------------------------
@@ -219,6 +226,125 @@ def ring_points(ring: list[int], arcs: list[list[tuple[float, float]]]) -> list[
         arc = arcs[index] if index >= 0 else arcs[~index][::-1]
         points.extend(arc[1:] if points else arc)
     return points
+
+
+# --------------------------------------------------------------------------------------------
+# Antimeridian (pure, unit tested)
+# --------------------------------------------------------------------------------------------
+
+def unwrap_longitudes(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The same ring with no step longer than half a world, by shifting whole turns of longitude.
+
+    Natural Earth splits most polygons at the antimeridian, but a few rings (Russia's mainland and
+    Wrangel Island, one Fiji ring) still step straight from +179 to -179. Unwrapped, such a ring is
+    continuous but reaches past +-180 degrees, which is what [split_ring_at_antimeridian] then cuts.
+    """
+    out: list[tuple[float, float]] = []
+    previous: float | None = None
+    for lon, lat in points:
+        if previous is not None:
+            lon -= 360.0 * math.floor((lon - previous) / 360.0 + 0.5)
+        out.append((lon, lat))
+        previous = lon
+    return out
+
+
+def _clip_to_half_plane(
+    points: list[tuple[float, float]], bound: float, keep_above: bool
+) -> list[tuple[float, float]]:
+    """Sutherland-Hodgman clip of a closed ring against `lon >= bound` / `lon <= bound`."""
+    out: list[tuple[float, float]] = []
+    count = len(points)
+    for i in range(count):
+        x1, y1 = points[i]
+        x2, y2 = points[(i + 1) % count]
+        inside1 = x1 >= bound if keep_above else x1 <= bound
+        inside2 = x2 >= bound if keep_above else x2 <= bound
+        if inside1:
+            out.append((x1, y1))
+        if inside1 != inside2:
+            t = (bound - x1) / (x2 - x1)
+            out.append((bound, y1 + t * (y2 - y1)))
+    return out
+
+
+def _shift_longitudes(points: list[tuple[float, float]], turn: int) -> list[tuple[float, float]]:
+    if turn == 0:
+        return points
+    return [(lon - 360.0 * turn, lat) for lon, lat in points]
+
+
+def split_ring_at_antimeridian(
+    points: list[tuple[float, float]],
+) -> list[tuple[int, list[tuple[float, float]]]]:
+    """`[(turn, ring)]`: [points] cut into rings that each stay inside [-180, 180] degrees.
+
+    `turn` says which 360-degree window a piece was cut out of, which is how a polygon's holes are
+    matched up with the outer-ring piece they belong to. A ring that already stays inside one
+    window — everything except Russia's two rings and Fiji's one — is returned unchanged, so the
+    cut only ever touches the shapes that need it.
+    """
+    unwrapped = unwrap_longitudes(points)
+    if len(unwrapped) < 3:
+        return [(0, unwrapped)]
+    if abs(unwrapped[-1][0] - unwrapped[0][0]) > 180.0:
+        # The ring winds once around a pole, so it belongs to every window at once and cannot be
+        # cut into one. The only such rings in the atlas are Antarctica's mainland: a frame along
+        # the -89.999 degree parallel plus the coastline inside it. Clamped Web Mercator collapses
+        # that frame onto the bottom edge of the grid, so the polygon has always been dropped by
+        # the island area floor further down; dropping it here keeps that outcome without letting
+        # a ring that jumps a whole world reach the output.
+        return []
+
+    lons = [lon for lon, _lat in unwrapped]
+    first_turn = math.floor((min(lons) + 180.0 + LON_EPSILON) / 360.0)
+    last_turn = math.floor((max(lons) + 180.0 - LON_EPSILON) / 360.0)
+    if first_turn == last_turn:
+        return [(first_turn, _shift_longitudes(unwrapped, first_turn))]
+
+    # `unwrapped` keeps the duplicated closing point of a TopoJSON ring; the clipper closes rings
+    # itself, and every piece gets its closing point back so the rest of the pipeline sees the
+    # same shape of data it always has.
+    open_ring = unwrapped[:-1] if unwrapped[0] == unwrapped[-1] else unwrapped
+    pieces: list[tuple[int, list[tuple[float, float]]]] = []
+    for turn in range(first_turn, last_turn + 1):
+        clipped = _clip_to_half_plane(open_ring, -180.0 + 360.0 * turn, keep_above=True)
+        if len(clipped) >= 3:
+            clipped = _clip_to_half_plane(clipped, 180.0 + 360.0 * turn, keep_above=False)
+        if len(clipped) < 3 or ring_area(clipped) <= 0.0:
+            continue
+        shifted = _shift_longitudes(clipped, turn)
+        pieces.append((turn, shifted + [shifted[0]]))
+    return pieces
+
+
+def _align_to(points: list[tuple[float, float]], centre: float) -> list[tuple[float, float]]:
+    """The same ring shifted whole turns of longitude so that it sits next to [centre]."""
+    lons = [lon for lon, _lat in points]
+    turns = round((centre - (min(lons) + max(lons)) / 2.0) / 360.0)
+    return _shift_longitudes(points, -turns)
+
+
+def split_polygon_at_antimeridian(
+    rings: list[list[tuple[float, float]]],
+) -> list[list[list[tuple[float, float]]]]:
+    """One TopoJSON polygon (outer ring first, then holes) as one polygon per 360-degree window.
+
+    Holes are moved next to the *unwrapped* outer ring before being cut, so a hole drawn just west
+    of -180 degrees ends up in the outer piece that reaches past +180 rather than in the one that
+    starts at +170.
+    """
+    outer_lons = [lon for lon, _lat in unwrap_longitudes(rings[0])]
+    centre = (min(outer_lons) + max(outer_lons)) / 2.0 if outer_lons else 0.0
+    hole_pieces = [
+        piece
+        for hole in rings[1:]
+        for piece in split_ring_at_antimeridian(_align_to(unwrap_longitudes(hole), centre))
+    ]
+    return [
+        [outer] + [hole for hole_turn, hole in hole_pieces if hole_turn == turn]
+        for turn, outer in split_ring_at_antimeridian(rings[0])
+    ]
 
 
 # --------------------------------------------------------------------------------------------
@@ -430,11 +556,17 @@ def _rings_for_geometry(
     min_island_area_fraction: float,
     min_island_area: float,
 ) -> tuple[list[list[tuple[int, int]]], list[list[tuple[int, int]]]]:
-    """`(all kept rings, rings of the biggest landmass)`, projected, simplified and quantized."""
+    """`(all kept rings, rings of the biggest landmass)`, projected, simplified and quantized.
+
+    Each polygon is cut at the antimeridian first, so the two sides of a crossing landmass compete
+    for "biggest" (and for the island area floor) on their own, like any other pair of islands.
+    """
     polygons: list[tuple[float, list[list[tuple[float, float]]]]] = []
     for polygon in geometry_polygons(geometry):
-        projected = [[project(lon, lat) for lon, lat in ring_points(ring, arcs)] for ring in polygon]
-        polygons.append((ring_area(projected[0]), projected))
+        lon_lat_rings = [ring_points(ring, arcs) for ring in polygon]
+        for part in split_polygon_at_antimeridian(lon_lat_rings):
+            projected = [[project(lon, lat) for lon, lat in ring] for ring in part]
+            polygons.append((ring_area(projected[0]), projected))
     polygons.sort(key=lambda entry: entry[0], reverse=True)
 
     kept: list[list[tuple[int, int]]] = []
