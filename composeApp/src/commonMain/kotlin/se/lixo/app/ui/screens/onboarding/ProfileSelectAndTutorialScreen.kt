@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,6 +51,7 @@ import se.lixo.app.platform.RecognizedSpeechToken
 import se.lixo.app.platform.SpeechRecognitionEngine
 import se.lixo.app.platform.TextToSpeechEngine
 import se.lixo.app.ui.components.avatar.AvatarViewport
+import se.lixo.app.ui.components.reading.StoryWordText
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -480,6 +482,7 @@ fun ProfileSelectAndTutorialScreen(
                             }
                             Box(
                                 modifier = Modifier
+                                    .testTag("reading_word_$idx")
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(bg)
                                     .then(
@@ -491,10 +494,9 @@ fun ProfileSelectAndTutorialScreen(
                                     )
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
-                                Text(
+                                StoryWordText(
                                     text = token.displayText,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.Medium,
+                                    isEmphasized = isCurrent,
                                     color = fg
                                 )
                             }
