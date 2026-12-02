@@ -34,10 +34,18 @@ import se.lixo.app.domain.content.ActiveContent
 import se.lixo.app.domain.content.ContentItem
 import se.lixo.app.domain.model.Rarity
 import se.lixo.app.ui.components.avatar.ItemPreview
+import se.lixo.app.ui.components.mythicAnimatedBorder
+import se.lixo.app.ui.components.mythicGoldBackground
+import se.lixo.app.ui.components.rememberMythicBorderAngle
 import se.lixo.app.ui.theme.LixoColors
 import se.lixo.app.ui.theme.LixoStrings
 
-/** Rarity-tinted tile with a live preview of the item's shape, used both in the reveal and the unlock dialog. */
+/**
+ * Rarity-tinted tile with a live preview of the item's shape, used both in the reveal and the
+ * unlock dialog. `Rarity.MYTHIC` (plan 078 "Mythic golden chrome") gets its own locked chrome:
+ * a saturated gold background and a continuously rotating vibrant sweep-gradient border instead
+ * of the plain rarity-tint/white-border every other rarity uses.
+ */
 @Composable
 fun RarityItemTile(
     content: ActiveContent,
@@ -45,17 +53,21 @@ fun RarityItemTile(
     modifier: Modifier = Modifier,
     tileSize: Dp = 132.dp
 ) {
+    val isMythic = item.rarity == Rarity.MYTHIC
+    val mythicAngle = if (isMythic) rememberMythicBorderAngle() else 0f
+
     Box(
         modifier = modifier
             .size(tileSize)
             .then(
                 if (item.rarity >= Rarity.LEGENDARY) {
-                    // LEGENDARY keeps its gold halo; MYTHIC (plan 078) glows in its own rarity colour.
-                    val haloColor = if (item.rarity == Rarity.MYTHIC) LixoColors.rarityColor(item.rarity) else LixoColors.Gold
+                    // Both LEGENDARY and MYTHIC glow gold; MYTHIC's halo is louder so it still
+                    // reads as the top tier above LEGENDARY.
+                    val haloAlpha = if (isMythic) 0.85f else 0.6f
                     Modifier.drawBehind {
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(haloColor.copy(alpha = 0.6f), Color.Transparent)
+                                colors = listOf(LixoColors.Gold.copy(alpha = haloAlpha), Color.Transparent)
                             ),
                             radius = size.minDimension * 0.75f
                         )
@@ -65,8 +77,14 @@ fun RarityItemTile(
                 }
             )
             .clip(RoundedCornerShape(24.dp))
-            .background(LixoColors.rarityBrush(item.rarity))
-            .border(3.dp, Color.White, RoundedCornerShape(24.dp)),
+            .background(if (isMythic) mythicGoldBackground else LixoColors.rarityBrush(item.rarity))
+            .then(
+                if (isMythic) {
+                    Modifier.mythicAnimatedBorder(mythicAngle, cornerRadius = 24.dp, strokeWidth = 3.dp)
+                } else {
+                    Modifier.border(3.dp, Color.White, RoundedCornerShape(24.dp))
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         ItemPreview(content, item, Modifier.size(tileSize * 0.72f))

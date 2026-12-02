@@ -57,6 +57,7 @@ import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.Rarity
 import se.lixo.app.domain.model.accepts
 import se.lixo.app.platform.TextToSpeechEngine
+import se.lixo.app.ui.components.MythicItemChrome
 import se.lixo.app.ui.components.avatar.AvatarViewport
 import se.lixo.app.ui.components.avatar.ItemPreview
 import se.lixo.app.ui.theme.LixoCard
@@ -744,18 +745,12 @@ private fun WardrobeItemCard(
     onClick: () -> Unit
 ) {
     val rarityColor = LixoColors.rarityColor(item.rarity)
+    // Plan 078 ("Mythic golden chrome" follow-up): MYTHIC items get their own locked chrome
+    // (golden background + animated vibrant border) instead of LixoCard's static rarity border,
+    // so the top tier always stands out in the grid, equipped or not.
+    val isMythic = item.rarity == Rarity.MYTHIC
 
-    LixoCard(
-        modifier = Modifier.width(cardWidth)
-            .height(cardHeight)
-            .semantics { selected = isEquipped },
-        selected = isEquipped,
-        borderColor = if (isEquipped) LixoColors.Blue else rarityColor,
-        backgroundColor = if (isEquipped) LixoColors.BlueTint else rarityColor.copy(alpha = 0.10f),
-        cornerRadius = 16.dp,
-        contentPadding = PaddingValues(10.dp),
-        onClick = onClick
-    ) {
+    val cardContent: @Composable () -> Unit = {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -810,5 +805,30 @@ private fun WardrobeItemCard(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+
+    if (isMythic) {
+        MythicItemChrome(
+            modifier = Modifier.width(cardWidth)
+                .height(cardHeight)
+                .semantics { selected = isEquipped },
+            cornerRadius = 16.dp,
+            contentPadding = PaddingValues(10.dp),
+            onClick = onClick,
+            content = { cardContent() }
+        )
+    } else {
+        LixoCard(
+            modifier = Modifier.width(cardWidth)
+                .height(cardHeight)
+                .semantics { selected = isEquipped },
+            selected = isEquipped,
+            borderColor = if (isEquipped) LixoColors.Blue else rarityColor,
+            backgroundColor = if (isEquipped) LixoColors.BlueTint else rarityColor.copy(alpha = 0.10f),
+            cornerRadius = 16.dp,
+            contentPadding = PaddingValues(10.dp),
+            onClick = onClick,
+            content = { cardContent() }
+        )
     }
 }

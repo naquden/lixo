@@ -63,9 +63,12 @@ enum class Rarity(
     RARE("rare", "rarity_rare", 0xFF3498DB, 0xFF2980B9),
     EPIC("epic", "rarity_epic", 0xFF9B59B6, 0xFF8E44AD),
     LEGENDARY("legendary", "rarity_legendary", 0xFFF39C12, 0xFFE67E22),
-    // Plan 078: top tier, only ever handed out by the map-mastery sets (ItemPool.MASTERY_SET),
-    // never rolled from a chest. Appended last so ordinal order (COMMON < ... < MYTHIC) holds.
-    MYTHIC("mythic", "rarity_mythic", 0xFF00E5FF, 0xFFE0F7FF)
+    // Plan 078 ("Mythic golden chrome" follow-up): top tier, only ever handed out by the
+    // map-mastery sets (ItemPool.MASTERY_SET), never rolled from a chest. Appended last so
+    // ordinal order (COMMON < ... < MYTHIC) holds. True gold, distinct from LEGENDARY's orange;
+    // the item chrome (see se.lixo.app.ui.components.MythicChrome) adds its own animated
+    // vibrant border on top of this gold fill so MYTHIC still reads as a separate top tier.
+    MYTHIC("mythic", "rarity_mythic", 0xFFFFC800, 0xFFE5B400)
 }
 
 /**
