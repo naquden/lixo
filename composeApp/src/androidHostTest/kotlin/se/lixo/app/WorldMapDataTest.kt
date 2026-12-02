@@ -183,9 +183,13 @@ class WorldMapDataTest {
     @Test
     fun shapesIn_coversTheViewportAndNothingFarOutsideIt() {
         val nordic = map.shapesIn(MapViewport.NORDEN).map { it.iso2 }
-        assertTrue(nordic.containsAll(listOf("se", "no", "dk", "fi", "is", "ee", "lv", "lt")))
+        assertTrue(nordic.containsAll(listOf("se", "no", "dk", "fi", "ee", "lv", "lt")))
+        assertTrue("is" !in nordic)
         assertTrue("au" !in nordic)
         assertTrue("br" !in nordic)
+
+        val nordicWide = map.shapesIn(MapViewport.NORDEN_WIDE).map { it.iso2 }
+        assertTrue(nordicWide.containsAll(listOf("is", "gb", "de", "se", "fi")))
 
         // The wrapping Oceania crop has to reach Fiji, Tonga, Samoa and Kiribati across 180 degrees.
         val oceania = map.shapesIn(MapViewport.OCEANIA).map { it.iso2 }

@@ -2,8 +2,9 @@ package se.lixo.app.domain.content
 
 /**
  * The part of the world one map question is cropped to (plan 079). Each level of
- * [GeographyMapCurriculum] picks exactly one viewport, so a child is never asked to find Vanuatu
- * on a world map.
+ * [GeographyMapCurriculum] has one main viewport; a new country that does not fit it can get its
+ * own through `MapLevel.viewportOverrides` (Island on [NORDEN_WIDE]), so a child is never asked to
+ * find Vanuatu on a world map.
  *
  * Bounds are in degrees, west/east as longitudes and south/north as latitudes, chosen so that
  * every country introduced or reviewed in that viewport has its
@@ -25,8 +26,14 @@ enum class MapViewport(
     val north: Double,
     val wrap: Boolean = false
 ) {
-    /** Nordic countries plus the Baltic states; wide enough for Island in the west. */
-    NORDEN("norden", "Norden och Baltikum", -26.0, 53.0, 33.0, 72.0),
+    /**
+     * Scandinavia and the Baltic states cropped to land: Norway's west coast to Finland's east border,
+     * the North Cape at the top and a strip of northern Germany and Poland below Denmark. Island is
+     * asked on [NORDEN_WIDE] instead.
+     */
+    NORDEN("norden", "Norden och Baltikum", 3.0, 51.5, 35.0, 71.5),
+    /** Used for Island, so the island is shown in context instead of on a mostly empty sea crop. */
+    NORDEN_WIDE("norden_wide", "Norden och Nordeuropa", -26.0, 47.0, 35.0, 72.0),
     WORLD("world", "Hela världen", -180.0, -58.0, 180.0, 84.0),
     EUROPE("europe", "Europa", -12.0, 34.0, 42.0, 71.0),
     EUROPE_WEST("europe_west", "Västeuropa", -12.0, 35.0, 12.0, 59.0),

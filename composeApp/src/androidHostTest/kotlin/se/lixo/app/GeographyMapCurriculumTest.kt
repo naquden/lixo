@@ -8,6 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 import se.lixo.app.data.geo.WorldMapData
+import se.lixo.app.data.geo.gridBounds
 import se.lixo.app.data.geo.isVisibleIn
 import se.lixo.app.domain.content.GeographyCountries
 import se.lixo.app.domain.content.GeographyMapCurriculum
@@ -80,10 +81,13 @@ class GeographyMapCurriculumTest {
                 questions.distinctBy { it.countryIso2 }.size,
                 "${level.id} asks for the same country twice"
             )
-            val viewport = GeographyMapCurriculum.viewport(index + 1)
             questions.forEachIndexed { position, question ->
                 assertEquals("geomap_${level.order}_$position", question.id)
-                assertEquals(viewport.id, question.viewportId)
+                assertEquals(
+                    GeographyMapCurriculum.viewportFor(index + 1, question.countryIso2).id,
+                    question.viewportId,
+                    "${level.id} ${question.countryIso2}"
+                )
                 assertNotNull(GeographyCountries.find(question.countryIso2), question.countryIso2)
             }
             // Every newly introduced country of the level is actually asked for.
@@ -110,6 +114,35 @@ class GeographyMapCurriculumTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun nordenLevel_icelandUsesWideCrop_restUseTightCrop() {
+        val questions = levelsAndTasks.first().second.mapQuestions
+        assertEquals(MapViewport.NORDEN, GeographyMapCurriculum.viewport(1))
+        assertEquals("norden_wide", questions.single { it.countryIso2 == "is" }.viewportId)
+        val rest = questions.filter { it.countryIso2 != "is" }
+        assertEquals(7, rest.size)
+        assertTrue(rest.all { it.viewportId == "norden" }, rest.toString())
+    }
+
+    @Test
+    fun nordenLevel_countriesFitWithMargin() {
+        val bounds = MapViewport.NORDEN.gridBounds()
+        listOf("dk", "no", "se", "fi", "ee", "lv", "lt").forEach { iso2 ->
+            val core = assertNotNull(map.country(iso2), iso2).core
+            assertTrue(
+                bounds.contains(core.minX, core.minY) && bounds.contains(core.maxX, core.maxY),
+                "$iso2 core $core is outside norden $bounds"
+            )
+        }
+        val denmark = assertNotNull(map.country("dk")).core
+        // y grows southwards, so maxY is Denmark's southern edge.
+        assertTrue(bounds.maxY - denmark.maxY >= 0.10 * bounds.height, "Danmark sits on the bottom edge of norden")
+        assertTrue(denmark.width >= 0.07 * bounds.width, "Danmark is tiny on norden: the crop is mostly sea")
+        val iceland = assertNotNull(map.country("is"))
+        assertTrue(!iceland.isVisibleIn(MapViewport.NORDEN), "Island belongs on norden_wide")
+        assertTrue(iceland.isVisibleIn(MapViewport.NORDEN_WIDE))
     }
 
     @Test
