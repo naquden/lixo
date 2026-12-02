@@ -10,6 +10,7 @@ import kotlin.test.fail
 import se.lixo.app.data.geo.WorldMapData
 import se.lixo.app.data.geo.gridBounds
 import se.lixo.app.data.geo.isVisibleIn
+import se.lixo.app.domain.content.FlagRegion
 import se.lixo.app.domain.content.GeographyCountries
 import se.lixo.app.domain.content.GeographyMapCurriculum
 import se.lixo.app.domain.content.MapViewport
@@ -18,8 +19,10 @@ import se.lixo.app.domain.model.TaskType
 
 /**
  * Verifies the static 30-level table of [GeographyMapCurriculum] (plan 079): orders 191..220, all
- * 194 countries introduced exactly once, 8 questions per level, every question's country actually
- * visible in its level's viewport according to the bundled map, and a byte-identical rebuild.
+ * 194 countries introduced exactly once, 5 questions on level 1 and 8 on every other level, the
+ * region order (Norden, Europe, Middle East, North America, Asia, South America, Africa, Oceania),
+ * every question's country actually visible in its level's viewport according to the bundled map,
+ * and a byte-identical rebuild.
  */
 class GeographyMapCurriculumTest {
 
@@ -51,7 +54,7 @@ class GeographyMapCurriculumTest {
             assertEquals("Kartan", level.biomeNameSv)
             assertEquals("Bana $idx: Kartan – ${GeographyMapCurriculum.viewport(idx).nameSv}", level.title)
             assertEquals((idx - 1) / 5 + 1, level.difficulty)
-            assertEquals(8 * (7 + level.difficulty), level.timeRequirementSeconds)
+            assertEquals(GeographyMapCurriculum.questionCount(idx) * (7 + level.difficulty), level.timeRequirementSeconds)
             assertEquals(level.taskId, task.id)
             assertEquals(level.id, task.levelId)
             assertEquals(TaskType.GEOGRAPHY_MAP, task.type)
@@ -71,10 +74,10 @@ class GeographyMapCurriculumTest {
     }
 
     @Test
-    fun everyLevel_has8QuestionsWithUniqueIdsAndKnownCountries() {
+    fun everyLevel_hasItsQuestionCountWithUniqueIdsAndKnownCountries() {
         levelsAndTasks.forEachIndexed { index, (level, task) ->
             val questions = task.mapQuestions
-            assertEquals(8, questions.size, "${level.id} has ${questions.size} questions")
+            assertEquals(GeographyMapCurriculum.questionCount(index + 1), questions.size, "${level.id} has ${questions.size} questions")
             assertEquals(questions.size, questions.distinctBy { it.id }.size, "${level.id} duplicate ids")
             assertEquals(
                 questions.size,
@@ -96,7 +99,8 @@ class GeographyMapCurriculumTest {
                 "${level.id} skips one of its new countries"
             )
         }
-        assertEquals(240, levelsAndTasks.sumOf { it.second.mapQuestions.size })
+        assertEquals(listOf(5) + List(29) { 8 }, (1..30).map { GeographyMapCurriculum.questionCount(it) })
+        assertEquals(237, levelsAndTasks.sumOf { it.second.mapQuestions.size })
     }
 
     @Test
@@ -119,10 +123,11 @@ class GeographyMapCurriculumTest {
     @Test
     fun nordenLevel_icelandUsesWideCrop_restUseTightCrop() {
         val questions = levelsAndTasks.first().second.mapQuestions
+        assertEquals(5, questions.size)
         assertEquals(MapViewport.NORDEN, GeographyMapCurriculum.viewport(1))
         assertEquals("norden_wide", questions.single { it.countryIso2 == "is" }.viewportId)
         val rest = questions.filter { it.countryIso2 != "is" }
-        assertEquals(7, rest.size)
+        assertEquals(4, rest.size)
         assertTrue(rest.all { it.viewportId == "norden" }, rest.toString())
     }
 
@@ -146,6 +151,68 @@ class GeographyMapCurriculumTest {
     }
 
     @Test
+    fun level1_isNordicOnly() {
+        val questions = levelsAndTasks.first().second.mapQuestions
+        assertEquals(5, GeographyMapCurriculum.questionCount(1))
+        assertEquals(5, questions.size)
+        assertEquals(GeographyMapCurriculum.NORDIC.toSet(), questions.map { it.countryIso2 }.toSet())
+        assertTrue(questions.all { GeographyCountries.byIso(it.countryIso2).isNordic })
+    }
+
+    @Test
+    fun earlyLevels_reviewNordicFirst() {
+        fun nordicAsked(idx: Int) = levelsAndTasks[idx - 1].second.mapQuestions
+            .map { it.countryIso2 }
+            .filter { GeographyCountries.byIso(it).isNordic }
+        assertEquals(GeographyMapCurriculum.NORDIC.toSet(), nordicAsked(2).toSet())
+        assertEquals(4, nordicAsked(3).size)
+        assertEquals(4, nordicAsked(4).size)
+        assertTrue(nordicAsked(5).size >= 3, "level 5 asks ${nordicAsked(5)}")
+    }
+
+    @Test
+    fun europeIsIntroducedSlowly() {
+        (2..10).forEach { idx ->
+            val news = GeographyMapCurriculum.newCountries(idx)
+            assertTrue(news.size <= 6, "level $idx introduces ${news.size} countries: $news")
+        }
+    }
+
+    @Test
+    fun stagesFollowRegionOrder() {
+        val middleEast = setOf("il", "lb", "sy", "jo", "iq", "ir", "sa", "ae", "qa", "bh", "kw", "om", "ye")
+        // Norden, Europe, Middle East, North America, Asia, South America, Africa, Oceania.
+        fun stage(iso2: String): Int {
+            val country = GeographyCountries.byIso(iso2)
+            return when {
+                country.isNordic -> 0
+                iso2 in middleEast -> 2
+                iso2 == "ru" -> 4
+                else -> when (country.region) {
+                    FlagRegion.NORDEN -> 0
+                    FlagRegion.EUROPA -> 1
+                    FlagRegion.NORDAMERIKA -> 3
+                    FlagRegion.ASIEN -> 4
+                    FlagRegion.SYDAMERIKA -> 5
+                    FlagRegion.AFRIKA -> 6
+                    FlagRegion.OCEANIEN -> 7
+                }
+            }
+        }
+        val introduced = GeographyMapCurriculum.LEVELS.flatMapIndexed { index, level ->
+            level.newCountries.map { Triple(index + 1, it, stage(it)) }
+        }
+        introduced.zipWithNext().forEach { (previous, next) ->
+            assertTrue(
+                next.third >= previous.third,
+                "level ${next.first} introduces ${next.second} (stage ${next.third}) after " +
+                    "${previous.second} (stage ${previous.third}) of level ${previous.first}"
+            )
+        }
+        assertEquals((0..7).toList(), introduced.map { it.third }.distinct())
+    }
+
+    @Test
     fun reviewQuestions_comeFromEarlierLevelsOnly() {
         levelsAndTasks.forEachIndexed { index, (level, task) ->
             val idx = index + 1
@@ -157,9 +224,6 @@ class GeographyMapCurriculumTest {
                 )
             }
         }
-        // The finale is pure review of countries from the whole course.
-        assertTrue(GeographyMapCurriculum.newCountries(30).isEmpty())
-        assertEquals(MapViewport.WORLD, GeographyMapCurriculum.viewport(30))
     }
 
     @Test

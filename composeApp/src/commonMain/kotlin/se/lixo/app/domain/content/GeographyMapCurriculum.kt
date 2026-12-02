@@ -17,15 +17,17 @@ import se.lixo.app.domain.model.TaskType
  * Every question is "Klicka på <land> på kartan!" on a map cropped to one [MapViewport]. The level
  * table below is hand-written, not derived: each level gets one main viewport (a new country that does
  * not fit it, like Island on level 1, gets its own crop through [MapLevel.viewportOverrides]) plus
- * a hand-picked list of newly introduced countries, so the course walks region by region (Norden, världens jättar,
- * Europa, Amerika, Asien, Afrika, Oceanien) and keeps the micro-states for the zoomed-in
- * viewports. All 194 countries of [GeographyCountries] are introduced exactly once, and every
- * country's map label point is inside its question's viewport (verified by `GeographyMapCurriculumTest`
- * against the bundled `world_map.json`).
+ * a hand-picked list of newly introduced countries. The course starts at home with the five Nordic
+ * countries, then introduces Europe slowly (3-6 new countries per level) while the crop widens from
+ * Norden outwards, and the Nordic countries come back as preferred review ([MapLevel.reviewFirst]) on
+ * levels 2-5. After Europe come the Middle East, North America, Asia, South America, Africa and
+ * Oceania; there is no review finale. All 194 countries of [GeographyCountries] are introduced exactly
+ * once, and every country's map label point is inside its question's viewport (verified by
+ * `GeographyMapCurriculumTest` against the bundled `world_map.json`).
  *
  * The remaining slots of a level are filled with review countries drawn from earlier levels that
- * are also visible in this level's viewport, shuffled with a [Random] seeded off the level `order`,
- * so rebuilding the curriculum always yields byte-identical results.
+ * are also visible in this level's viewport, [MapLevel.reviewFirst] first, shuffled with a [Random]
+ * seeded off the level `order`, so rebuilding the curriculum always yields byte-identical results.
  */
 object GeographyMapCurriculum {
     const val LEVEL_COUNT = 30
@@ -38,81 +40,71 @@ object GeographyMapCurriculum {
      * One level of the static table: the map crop and the countries it teaches for the first time.
      * [viewportOverrides] is a per-country crop for a new country that does not fit the level's main
      * [viewport]; it only applies to new countries, review questions always use [viewport].
+     * [reviewFirst] are review countries taken before any other review country when they are known and
+     * visible in [viewport]. [questionCount] is the number of questions of the level.
      */
     data class MapLevel(
         val viewport: MapViewport,
         val newCountries: List<String>,
-        val viewportOverrides: Map<String, MapViewport> = emptyMap()
+        val viewportOverrides: Map<String, MapViewport> = emptyMap(),
+        val reviewFirst: List<String> = emptyList(),
+        val questionCount: Int = QUESTIONS_PER_LEVEL
     )
+
+    /** The five Nordic countries: all of level 1, and the preferred review of levels 2-5. */
+    val NORDIC: List<String> = listOf("se", "no", "dk", "fi", "is")
 
     /**
-     * The 30 levels. The `newCountries` lists partition all 194 countries: 8 Nordic/Baltic, the 7
-     * giants, 40 European, 21 North American, 11 South American, 40 Asian, 54 African and 13
-     * Oceanian, with a pure review finale on the world map.
+     * The 30 levels. The `newCountries` lists partition all 194 countries: 5 Nordic, 43 European
+     * (the Baltics out to the Caucasus), 13 Middle Eastern, 23 North American, 30 Asian (Russia
+     * included, its label point is in Siberia), 12 South American, 54 African and 14 Oceanian.
      */
     val LEVELS: List<MapLevel> = listOf(
-        // 1-2: home first, then the giants you can find on a world map.
+        // 1: home, the five Nordic countries only; Island is asked on the zoomed-out crop.
         MapLevel(
             MapViewport.NORDEN,
-            listOf("se", "no", "dk", "fi", "is", "ee", "lv", "lt"),
-            viewportOverrides = mapOf("is" to MapViewport.NORDEN_WIDE)
+            NORDIC,
+            viewportOverrides = mapOf("is" to MapViewport.NORDEN_WIDE),
+            questionCount = 5
         ),
-        MapLevel(MapViewport.WORLD, listOf("ru", "cn", "us", "ca", "br", "au", "in")),
-        // 3-8: Europe, big and famous first, the micro-states last on the zoomed-in Alps crop.
-        MapLevel(MapViewport.EUROPE, listOf("de", "fr", "gb", "es", "it", "pl", "ua")),
-        MapLevel(MapViewport.EUROPE_WEST, listOf("pt", "ie", "nl", "be", "lu", "ch", "ad")),
-        MapLevel(MapViewport.EUROPE_CENTRAL, listOf("cz", "sk", "hu", "hr", "by", "md")),
-        MapLevel(MapViewport.BALKANS, listOf("ba", "rs", "me", "al", "mk", "bg", "gr", "mt")),
-        MapLevel(MapViewport.EUROPE_EAST, listOf("ro", "tr", "cy", "ge", "am", "az")),
-        MapLevel(MapViewport.EUROPE_MICRO, listOf("at", "si", "li", "mc", "sm", "va")),
-        // 9-11: North America, from Mexico down the isthmus and out into the Antilles.
-        MapLevel(MapViewport.NORTH_AMERICA, listOf("mx", "gt", "bz", "sv", "hn", "ni", "cr")),
-        MapLevel(MapViewport.CENTRAL_AMERICA, listOf("pa", "cu", "jm", "ht", "do", "bs", "tt")),
-        MapLevel(MapViewport.CARIBBEAN, listOf("bb", "gd", "lc", "vc", "kn", "ag", "dm")),
-        // 12-13: South America.
-        MapLevel(MapViewport.SOUTH_AMERICA, listOf("ar", "cl", "co", "pe", "ve", "ec")),
-        MapLevel(MapViewport.SOUTH_AMERICA, listOf("bo", "py", "uy", "gy", "sr")),
-        // 14-19: Asia, west to east.
+        // 2-5: Europe slowly, the crop widening from Norden outwards, with the Nordic countries as review.
+        MapLevel(MapViewport.NORDEN_WIDE, listOf("ee", "lv", "lt"), reviewFirst = NORDIC),
+        MapLevel(MapViewport.NORDEN_WIDE, listOf("de", "pl", "gb", "ie"), reviewFirst = NORDIC),
+        MapLevel(MapViewport.NORDEN_WIDE, listOf("nl", "be", "lu", "by"), reviewFirst = NORDIC),
+        MapLevel(MapViewport.EUROPE, listOf("fr", "es", "it", "pt", "ad"), reviewFirst = NORDIC),
+        // 6-10: the rest of Europe, the micro-states on the zoomed-in Alps crop, then out to the Caucasus.
+        MapLevel(MapViewport.EUROPE_CENTRAL, listOf("ch", "at", "cz", "sk", "hu", "ua")),
+        MapLevel(MapViewport.BALKANS, listOf("si", "hr", "ba", "rs", "me", "al")),
+        MapLevel(MapViewport.BALKANS, listOf("mk", "gr", "bg", "ro", "mt")),
+        MapLevel(MapViewport.EUROPE_MICRO, listOf("li", "mc", "sm", "va")),
+        MapLevel(MapViewport.EUROPE_EAST, listOf("md", "tr", "cy", "ge", "am", "az")),
+        // 11-12: the Middle East.
         MapLevel(MapViewport.MIDDLE_EAST, listOf("il", "lb", "sy", "jo", "iq", "ir", "sa")),
         MapLevel(MapViewport.MIDDLE_EAST, listOf("ae", "qa", "bh", "kw", "om", "ye")),
-        MapLevel(MapViewport.SOUTH_CENTRAL_ASIA, listOf("pk", "af", "kz", "uz", "tm", "kg", "tj")),
+        // 13-15: North America, from the overview down the isthmus and out into the Antilles.
+        MapLevel(MapViewport.NORTH_AMERICA, listOf("us", "ca", "mx", "gt", "bz", "sv", "hn", "ni")),
+        MapLevel(MapViewport.CENTRAL_AMERICA, listOf("cr", "pa", "cu", "jm", "ht", "do", "bs", "tt")),
+        MapLevel(MapViewport.CARIBBEAN, listOf("bb", "gd", "lc", "vc", "kn", "ag", "dm")),
+        // 16-19: Asia, the overview with Russia first, then south/central and south-east Asia.
+        MapLevel(MapViewport.ASIA, listOf("ru", "cn", "jp", "kr", "kp", "mn", "id", "ph")),
+        MapLevel(MapViewport.SOUTH_CENTRAL_ASIA, listOf("in", "kz", "pk", "af", "uz", "tm", "kg", "tj")),
         MapLevel(MapViewport.SOUTH_CENTRAL_ASIA, listOf("np", "bt", "bd", "lk", "mv", "mm")),
-        MapLevel(MapViewport.SOUTHEAST_ASIA, listOf("th", "la", "kh", "vn", "my", "sg", "bn", "id")),
-        MapLevel(MapViewport.EAST_ASIA, listOf("jp", "kr", "kp", "mn", "ph", "tl")),
-        // 20-27: Africa, overview first, then north, west, centre, east and south.
-        MapLevel(MapViewport.AFRICA, listOf("eg", "ma", "dz", "za", "ng", "et", "ke")),
-        MapLevel(MapViewport.AFRICA_NORTH, listOf("tn", "ly", "sd", "td", "ne", "ml", "mr")),
-        MapLevel(MapViewport.AFRICA_WEST, listOf("sn", "gm", "gw", "gn", "sl", "lr", "ci")),
-        MapLevel(MapViewport.AFRICA_WEST, listOf("gh", "tg", "bj", "bf", "cv")),
-        MapLevel(MapViewport.AFRICA_CENTRAL, listOf("cm", "cf", "gq", "ga", "cg", "cd", "st")),
-        MapLevel(MapViewport.AFRICA_EAST, listOf("ss", "er", "dj", "so", "ug", "rw", "bi")),
-        MapLevel(MapViewport.AFRICA_EAST, listOf("tz", "mw", "mg", "km", "mu", "sc", "mz")),
-        MapLevel(MapViewport.AFRICA_SOUTH, listOf("ao", "zm", "zw", "na", "bw", "ls", "sz")),
-        // 28-29: Oceania, the one crop that wraps across the antimeridian.
-        MapLevel(MapViewport.OCEANIA, listOf("nz", "pg", "fj", "sb", "vu", "nr", "pw")),
-        MapLevel(MapViewport.OCEANIA, listOf("ws", "to", "ki", "tv", "mh", "fm")),
-        // 30: the finale is pure review on the world map.
-        MapLevel(MapViewport.WORLD, emptyList())
+        MapLevel(MapViewport.SOUTHEAST_ASIA, listOf("th", "la", "kh", "vn", "my", "sg", "bn", "tl")),
+        // 20-21: South America.
+        MapLevel(MapViewport.SOUTH_AMERICA, listOf("br", "ar", "cl", "co", "pe", "ve", "ec", "bo")),
+        MapLevel(MapViewport.SOUTH_AMERICA, listOf("py", "uy", "gy", "sr")),
+        // 22-28: Africa, overview first, then north, west, centre, east and south.
+        MapLevel(MapViewport.AFRICA, listOf("eg", "ma", "dz", "za", "ng", "et", "ke", "mg")),
+        MapLevel(MapViewport.AFRICA_NORTH, listOf("tn", "ly", "sd", "td", "er", "dj", "ne", "mr")),
+        MapLevel(MapViewport.AFRICA_WEST, listOf("ml", "sn", "gm", "gw", "gn", "sl", "lr", "cv")),
+        MapLevel(MapViewport.AFRICA_WEST, listOf("ci", "gh", "tg", "bj", "bf", "cm")),
+        MapLevel(MapViewport.AFRICA_CENTRAL, listOf("cf", "gq", "ga", "cg", "st", "ss", "ao", "cd")),
+        MapLevel(MapViewport.AFRICA_EAST, listOf("so", "ug", "rw", "bi", "tz", "km", "mu", "sc")),
+        MapLevel(MapViewport.AFRICA_SOUTH, listOf("mw", "mz", "zw", "zm", "na", "bw", "ls", "sz")),
+        // 29-30: Oceania, the one crop that wraps across the antimeridian.
+        MapLevel(MapViewport.OCEANIA, listOf("au", "nz", "pg", "fj", "sb", "vu", "nr", "pw")),
+        MapLevel(MapViewport.OCEANIA, listOf("ws", "to", "ki", "tv", "mh", "fm"))
     )
-
-    init {
-        val introduced = LEVELS.flatMap { it.newCountries }
-        require(introduced.size == GeographyCountries.RANKED.size) {
-            "the level table introduces ${introduced.size} countries, expected ${GeographyCountries.RANKED.size}"
-        }
-        require(introduced.toSet() == GeographyCountries.RANKED.map { it.iso2 }.toSet()) {
-            "the level table must introduce every country in GeographyCountries exactly once"
-        }
-        require(LEVELS.size == LEVEL_COUNT) { "expected $LEVEL_COUNT levels, got ${LEVELS.size}" }
-        LEVELS.forEach { level ->
-            require(level.newCountries.size <= QUESTIONS_PER_LEVEL) {
-                "level with viewport ${level.viewport.id} introduces more than $QUESTIONS_PER_LEVEL countries"
-            }
-            require(level.newCountries.containsAll(level.viewportOverrides.keys)) {
-                "level with viewport ${level.viewport.id} overrides the viewport of a country it does not introduce"
-            }
-        }
-    }
 
     fun orderForIndex(idx: Int): Int = FIRST_ORDER - 1 + idx
 
@@ -120,6 +112,9 @@ object GeographyMapCurriculum {
 
     /** The countries newly introduced at level [idx] (1-based). */
     fun newCountries(idx: Int): List<String> = LEVELS[idx - 1].newCountries
+
+    /** The number of questions of level [idx] (1-based). */
+    fun questionCount(idx: Int): Int = LEVELS[idx - 1].questionCount
 
     /** The main map crop of level [idx] (1-based): its title, and the crop its review countries must be visible in. */
     fun viewport(idx: Int): MapViewport = LEVELS[idx - 1].viewport
@@ -132,30 +127,30 @@ object GeographyMapCurriculum {
     fun knownPool(idx: Int): List<String> = LEVELS.take(idx - 1).flatMap { it.newCountries }
 
     /**
-     * The [QUESTIONS_PER_LEVEL] deterministic [MapQuestion]s for level [idx] (1-based): every new
-     * country of the level, filled up with review countries from earlier levels that are visible in
-     * the same viewport, then shuffled. Review candidates are taken from the most recent levels
-     * first, so the finale still samples the whole world. Each question is played on [viewportFor]
-     * its country; reviews are filtered on the level's main viewport.
+     * The [questionCount] deterministic [MapQuestion]s for level [idx] (1-based): every new country of
+     * the level, filled up with review countries from earlier levels that are visible in the level's
+     * main viewport — its [MapLevel.reviewFirst] countries first, then the others — then shuffled.
+     * Each question is played on [viewportFor] its country.
      */
     fun buildQuestions(idx: Int): List<MapQuestion> {
         val order = orderForIndex(idx)
-        val viewport = viewport(idx)
-        val news = newCountries(idx)
+        val level = LEVELS[idx - 1]
+        val news = level.newCountries
 
-        val reviewCount = QUESTIONS_PER_LEVEL - news.size
-        val reviews = if (reviewCount <= 0) {
-            emptyList()
-        } else {
-            knownPool(idx)
-                .asReversed()
-                .filter { it !in news && isVisible(it, viewport) }
-                .distinct()
-                .shuffled(Random(order))
-                .take(reviewCount)
-        }
+        val reviewCount = level.questionCount - news.size
+        val candidates = knownPool(idx)
+            .asReversed()
+            .filter { it !in news && isVisible(it, level.viewport) }
+            .distinct()
+        val preferred = candidates
+            .filter { it in level.reviewFirst }
+            .shuffled(Random(order))
+            .take(reviewCount)
+        val others = (candidates - preferred.toSet())
+            .shuffled(Random(order))
+            .take(reviewCount - preferred.size)
 
-        val shuffled = (news + reviews).shuffled(Random(order + 7_900_000))
+        val shuffled = (news + preferred + others).shuffled(Random(order + 7_900_000))
         return shuffled.mapIndexed { position, iso2 ->
             MapQuestion(
                 id = "geomap_${order}_$position",
@@ -176,7 +171,7 @@ object GeographyMapCurriculum {
             biomeNameSv = BIOME_SV,
             subject = Subject.GEOGRAPHY,
             difficulty = d,
-            timeRequirementSeconds = QUESTIONS_PER_LEVEL * (7 + d),
+            timeRequirementSeconds = questionCount(idx) * (7 + d),
             referenceWpm = BalanceConfig.referenceWpmForDifficulty(d),
             taskId = "task_$order"
         )
@@ -206,7 +201,7 @@ object GeographyMapCurriculum {
      * [MapViewport] bounds and the country's label longitude/latitude. Mirrors
      * `se.lixo.app.data.geo.MapCountry.isVisibleIn`, but without loading the map: the curriculum is
      * built synchronously at seed time, long before the 580 kB `world_map.json` is parsed.
-     * `GeographyMapCurriculumTest` checks the two agree for all 240 questions.
+     * `GeographyMapCurriculumTest` checks the two agree for every question.
      */
     private fun isVisible(iso2: String, viewport: MapViewport): Boolean {
         val point = LABEL_DEGREES[iso2] ?: return false
@@ -289,4 +284,32 @@ object GeographyMapCurriculum {
         "ws" to (-172.4 to -13.63), "ye" to (45.05 to 15.31), "za" to (23.11 to -30.6),
         "zm" to (26.12 to -14.78), "zw" to (29.93 to -18.98)
     )
+
+    // Must stay below LABEL_DEGREES: buildQuestions reads it, and object members initialise in source order.
+    init {
+        val introduced = LEVELS.flatMap { it.newCountries }
+        require(introduced.size == GeographyCountries.RANKED.size) {
+            "the level table introduces ${introduced.size} countries, expected ${GeographyCountries.RANKED.size}"
+        }
+        require(introduced.toSet() == GeographyCountries.RANKED.map { it.iso2 }.toSet()) {
+            "the level table must introduce every country in GeographyCountries exactly once"
+        }
+        require(LEVELS.size == LEVEL_COUNT) { "expected $LEVEL_COUNT levels, got ${LEVELS.size}" }
+        LEVELS.forEachIndexed { index, level ->
+            val idx = index + 1
+            require(level.newCountries.size <= level.questionCount && level.questionCount <= QUESTIONS_PER_LEVEL) {
+                "level $idx introduces ${level.newCountries.size} countries in ${level.questionCount} questions " +
+                    "(at most $QUESTIONS_PER_LEVEL)"
+            }
+            require(level.newCountries.containsAll(level.viewportOverrides.keys)) {
+                "level $idx overrides the viewport of a country it does not introduce"
+            }
+            require(knownPool(idx).containsAll(level.reviewFirst)) {
+                "level $idx prefers reviewing a country that is not introduced before it"
+            }
+            require(buildQuestions(idx).size == level.questionCount) {
+                "level $idx has too few known countries visible in ${level.viewport.id} to fill ${level.questionCount} questions"
+            }
+        }
+    }
 }
