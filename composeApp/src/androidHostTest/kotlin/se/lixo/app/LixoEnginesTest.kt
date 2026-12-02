@@ -561,7 +561,7 @@ class LixoEnginesTest {
     }
 
     @Test
-    fun mathSession_starsAreCompletionPlusSpeedPlusNoErrors() {
+    fun mathSession_starsRequireFirstTryAccuracy_speedOnlyAddsThirdStar() {
         val problem = MathProblem(
             id = "mp_clock_1",
             type = MathProblemType.CLOCK,
@@ -575,8 +575,9 @@ class LixoEnginesTest {
         val fastElapsedSeconds = 30
         val slowElapsedSeconds = 90
 
-        val cleanState = MathProblemAttemptState(problem)
-        val (wrongState, _) = mathEngine.checkAnswer(MathProblemAttemptState(problem), "03:00")
+        val (cleanState, _) = mathEngine.checkAnswer(MathProblemAttemptState(problem), "03:30")
+        val (wrongOnce, _) = mathEngine.checkAnswer(MathProblemAttemptState(problem), "03:00")
+        val (wrongState, _) = mathEngine.checkAnswer(wrongOnce, "03:30")
 
         val fastNoErrors = mathEngine.evaluateMathSession(
             states = listOf(cleanState),
@@ -585,6 +586,7 @@ class LixoEnginesTest {
             isTimedChallenge = false
         )
         assertEquals(3, fastNoErrors.starsEarned)
+        assertEquals(1, fastNoErrors.firstTryCorrectCount)
 
         val fastWithErrors = mathEngine.evaluateMathSession(
             states = listOf(wrongState),
@@ -592,7 +594,8 @@ class LixoEnginesTest {
             timeRequirementSeconds = timeRequirementSeconds,
             isTimedChallenge = false
         )
-        assertEquals(2, fastWithErrors.starsEarned)
+        assertEquals(1, fastWithErrors.starsEarned)
+        assertEquals(0, fastWithErrors.firstTryCorrectCount)
 
         val slowNoErrors = mathEngine.evaluateMathSession(
             states = listOf(cleanState),

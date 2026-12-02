@@ -404,14 +404,12 @@ fun LixoApp(
                                 profile = activeProfile,
                                 level = playingLevel,
                                 previousProgress = prevProgress,
-                                earnedStarsThisRun = if (CourseBonusCurriculum.isBonusLevelId(playingLevel.id)) {
-                                    CourseBonusCurriculum.effectiveStarsForBonusRun(
-                                        starsEarnedFromEngine = scoreResult.starsEarned,
-                                        totalWrongAttempts = scoreResult.totalWrongAttempts
-                                    )
-                                } else {
-                                    scoreResult.starsEarned
-                                },
+                                earnedStarsThisRun = CourseBonusCurriculum.starsForMathRun(
+                                    levelId = playingLevel.id,
+                                    starsEarnedFromEngine = scoreResult.starsEarned,
+                                    firstTryCorrectCount = scoreResult.firstTryCorrectCount,
+                                    totalProblems = scoreResult.totalProblems
+                                ),
                                 completedInAiMode = true,
                                 elapsedSeconds = elapsedSeconds,
                                 achievedWpm = 0,

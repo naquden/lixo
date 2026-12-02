@@ -17,9 +17,10 @@ import se.lixo.app.domain.model.TaskType
  * randomized review level from that course's pool across all four subjects (Geography, English,
  * Math, and Swedish).
  *
- * Reward tiering by result:
- * - 0 mistakes (3 stars) -> [Rarity.EPIC]
- * - 2 stars -> [Rarity.RARE]
+ * Reward tiering by result (plan 082, first-try accuracy):
+ * - Every question right on the first try (3 stars, no time requirement) -> [Rarity.EPIC]
+ * - At least [se.lixo.app.domain.model.BalanceConfig.COURSE_TWO_STAR_FIRST_TRY_RATIO] of the
+ *   questions right on the first try (2 stars) -> [Rarity.RARE]
  * - Otherwise (1 star) -> [Rarity.UNCOMMON]
  */
 object CourseBonusCurriculum {
@@ -82,8 +83,17 @@ object CourseBonusCurriculum {
         else -> Rarity.UNCOMMON
     }
 
-    fun effectiveStarsForBonusRun(starsEarnedFromEngine: Int, totalWrongAttempts: Int): Int =
-        if (totalWrongAttempts == 0) 3 else starsEarnedFromEngine.coerceIn(1, 2)
+    /** Plan 082: all [totalProblems] right on the first try gives 3 stars (no time requirement); otherwise the engine's stars, capped at 2. */
+    fun effectiveStarsForBonusRun(starsEarnedFromEngine: Int, firstTryCorrectCount: Int, totalProblems: Int): Int =
+        if (totalProblems > 0 && firstTryCorrectCount >= totalProblems) 3 else starsEarnedFromEngine.coerceIn(1, 2)
+
+    /** Stars a math-screen run awards and shows: [effectiveStarsForBonusRun] on "?" bonus levels, else the engine's stars. */
+    fun starsForMathRun(levelId: String, starsEarnedFromEngine: Int, firstTryCorrectCount: Int, totalProblems: Int): Int =
+        if (isBonusLevelId(levelId)) {
+            effectiveStarsForBonusRun(starsEarnedFromEngine, firstTryCorrectCount, totalProblems)
+        } else {
+            starsEarnedFromEngine
+        }
 
     fun buildBonusLevelAndTask(
         course: Course,

@@ -532,13 +532,13 @@ fun CampaignMapScreen(
                 Spacer(Modifier.height(12.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "⭐⭐⭐ Inga fel → Episkt föremål",
+                        text = "⭐⭐⭐ Allt rätt på första försöket → Episkt föremål",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = LixoColors.PurpleLip
                     )
                     Text(
-                        text = "⭐⭐ Två stjärnor → Sällsynt föremål",
+                        text = "⭐⭐ Minst ${BalanceConfig.courseTwoStarMinFirstTry(CourseBonusCurriculum.QUESTION_COUNT)} av ${CourseBonusCurriculum.QUESTION_COUNT} rätt på första försöket → Sällsynt föremål",
                         style = MaterialTheme.typography.bodyMedium,
                         color = LixoColors.BlueLip
                     )

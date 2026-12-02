@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.PI
@@ -62,6 +63,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.delay
+import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.content.EnglishChoices
 import se.lixo.app.domain.content.GeographyChoices
 import se.lixo.app.data.geo.WorldMapData
@@ -111,6 +113,7 @@ import se.lixo.app.ui.theme.TtsIconButton
 const val MATH_CHOICE_TAG_PREFIX = "choice_"
 const val MATH_TIMER_TAG = "math_timer"
 const val MATH_PROMPT_TAG = "math_prompt"
+const val MATH_FIRST_TRY_SUMMARY_TAG = "math_first_try_summary"
 
 /** Spinner shown while the geography map course loads `world_map.json` (plan 079). */
 const val MATH_MAP_LOADING_TAG = "math_map_loading"
@@ -572,9 +575,15 @@ fun MathActivityScreen(
 
             // End of Session Celebration
             completedResult?.let { (score, completion) ->
+                val shownStars = CourseBonusCurriculum.starsForMathRun(
+                    level.id,
+                    score.starsEarned,
+                    score.firstTryCorrectCount,
+                    score.totalProblems
+                )
                 Spacer(Modifier.height(24.dp))
                 LevelCompleteCard(
-                    starsEarned = score.starsEarned,
+                    starsEarned = shownStars,
                     netNewStars = completion.netNewStarsAwarded,
                     statsSuffix = null,
                     showDuplicateGiftNote = completion.newlyUnlockedItems.isEmpty() &&
@@ -594,10 +603,27 @@ fun MathActivityScreen(
                                 completion.chestOutcome != null,
                                 content.dropRules.chestCostHalfPoints
                             ),
-                            startDelayMillis = chestMeterStartDelayMillis(score.starsEarned)
+                            startDelayMillis = chestMeterStartDelayMillis(shownStars)
                         )
                     }
                 ) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = LixoStrings.mathFirstTrySummary(score.firstTryCorrectCount, score.totalProblems),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = LixoColors.TextPrimary,
+                        modifier = Modifier.testTag(MATH_FIRST_TRY_SUMMARY_TAG)
+                    )
+                    if (shownStars < 3) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = LixoStrings.MATH_ACCURACY_TIP,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LixoColors.TextSecondary,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                     if (completion.chestOutcome?.newlyUnlockedItem != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -687,7 +713,12 @@ fun MathActivityScreen(
             CelebrationSequenceHost(
                 content = content,
                 outcome = completion,
-                starsEarned = score.starsEarned,
+                starsEarned = CourseBonusCurriculum.starsForMathRun(
+                    level.id,
+                    score.starsEarned,
+                    score.firstTryCorrectCount,
+                    score.totalProblems
+                ),
                 onEquipItem = onEquipItem,
                 onSelectAvatar = onSelectAvatar,
                 onFinished = { celebrationSequenceFinished = true },

@@ -113,6 +113,8 @@ object LixoStrings {
     const val MATH_HINT_BTN = "Visa ledtråd"
     const val MATH_GROWTH_MINDSET_BANNER = "Bra försök! Här är en ledtråd som hjälper dig."
     const val MATH_NEXT_PROBLEM_BTN = "Nästa uppgift"
+    const val MATH_ACCURACY_TIP = "Tänk efter innan du svarar – fler rätt på första försöket ger fler stjärnor."
+    fun mathFirstTrySummary(correct: Int, total: Int): String = "$correct av $total rätt på första försöket"
     const val ENGLISH_SECTION_TITLE = "Engelska glosor"
     const val ACTIVITY_FINISH_CELEBRATION_TITLE = "Bana klar!"
     const val ACTIVITY_BACK_TO_MAP_BTN = "Fortsätt"

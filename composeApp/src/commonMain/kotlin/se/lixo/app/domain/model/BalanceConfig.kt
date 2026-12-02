@@ -1,5 +1,7 @@
 package se.lixo.app.domain.model
 
+import kotlin.math.ceil
+
 /**
  * Centralized tunable production & balancing parameters corresponding to
  * project.md §2 and §8 ("Öppna detaljer (produktion / balans — ej kravblockerare)").
@@ -32,6 +34,23 @@ object BalanceConfig {
     const val READING_THREE_STAR_WPM_RATIO = 1.0f
     const val READING_TWO_STAR_WPM_RATIO = 0.5f
     const val MANUAL_MODE_MAX_STARS = 1
+
+    // --- Course Star Thresholds (math, English, flags, map, "?" bonus; plan 082) ---
+    /**
+     * Multiple-choice course stars reward first-try accuracy, never speed alone:
+     * - 3 stars: every question right on the first try AND finished within the level's
+     *   `timeRequirementSeconds` (the "?" bonus drops the time requirement, see CourseBonusCurriculum).
+     * - 2 stars: at least this share of the questions right on the first try, rounded up
+     *   ([courseTwoStarMinFirstTry]: 6 of 8, 8 of 10).
+     * - 1 star: completed.
+     * "First try" = solved with no wrong attempt and at most the step-1 hint; the step-2 hint gives
+     * the answer away, so it doesn't count.
+     */
+    const val COURSE_TWO_STAR_FIRST_TRY_RATIO = 0.75f
+
+    /** First-try correct answers needed for 2 stars out of [totalProblems] ([COURSE_TWO_STAR_FIRST_TRY_RATIO], rounded up). */
+    fun courseTwoStarMinFirstTry(totalProblems: Int): Int =
+        ceil(totalProblems * COURSE_TWO_STAR_FIRST_TRY_RATIO).toInt()
 
     /**
      * AI-Listening yellow-word penalty (`project.md` §2 "Poängsättning läsning"): read yellow
