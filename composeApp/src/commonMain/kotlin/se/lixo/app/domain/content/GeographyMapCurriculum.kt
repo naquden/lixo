@@ -15,11 +15,12 @@ import se.lixo.app.domain.model.TaskType
  * child can play this one without having finished the flag course.
  *
  * Every question is "Klicka på <land> på kartan!" on a map cropped to one [MapViewport]. The level
- * table below is hand-written, not derived: each level gets one viewport plus a hand-picked list
- * of newly introduced countries, so the course walks region by region (Norden, världens jättar,
+ * table below is hand-written, not derived: each level gets one main viewport (a new country that does
+ * not fit it, like Island on level 1, gets its own crop through [MapLevel.viewportOverrides]) plus
+ * a hand-picked list of newly introduced countries, so the course walks region by region (Norden, världens jättar,
  * Europa, Amerika, Asien, Afrika, Oceanien) and keeps the micro-states for the zoomed-in
  * viewports. All 194 countries of [GeographyCountries] are introduced exactly once, and every
- * country's map label point is inside its level's viewport (verified by `GeographyMapCurriculumTest`
+ * country's map label point is inside its question's viewport (verified by `GeographyMapCurriculumTest`
  * against the bundled `world_map.json`).
  *
  * The remaining slots of a level are filled with review countries drawn from earlier levels that
@@ -33,8 +34,16 @@ object GeographyMapCurriculum {
     const val COURSE_ID = "course_geo_2"
     const val BIOME_SV = "Kartan"
 
-    /** One level of the static table: the map crop and the countries it teaches for the first time. */
-    data class MapLevel(val viewport: MapViewport, val newCountries: List<String>)
+    /**
+     * One level of the static table: the map crop and the countries it teaches for the first time.
+     * [viewportOverrides] is a per-country crop for a new country that does not fit the level's main
+     * [viewport]; it only applies to new countries, review questions always use [viewport].
+     */
+    data class MapLevel(
+        val viewport: MapViewport,
+        val newCountries: List<String>,
+        val viewportOverrides: Map<String, MapViewport> = emptyMap()
+    )
 
     /**
      * The 30 levels. The `newCountries` lists partition all 194 countries: 8 Nordic/Baltic, the 7
@@ -43,7 +52,11 @@ object GeographyMapCurriculum {
      */
     val LEVELS: List<MapLevel> = listOf(
         // 1-2: home first, then the giants you can find on a world map.
-        MapLevel(MapViewport.NORDEN, listOf("se", "no", "dk", "fi", "is", "ee", "lv", "lt")),
+        MapLevel(
+            MapViewport.NORDEN,
+            listOf("se", "no", "dk", "fi", "is", "ee", "lv", "lt"),
+            viewportOverrides = mapOf("is" to MapViewport.NORDEN_WIDE)
+        ),
         MapLevel(MapViewport.WORLD, listOf("ru", "cn", "us", "ca", "br", "au", "in")),
         // 3-8: Europe, big and famous first, the micro-states last on the zoomed-in Alps crop.
         MapLevel(MapViewport.EUROPE, listOf("de", "fr", "gb", "es", "it", "pl", "ua")),
@@ -95,6 +108,9 @@ object GeographyMapCurriculum {
             require(level.newCountries.size <= QUESTIONS_PER_LEVEL) {
                 "level with viewport ${level.viewport.id} introduces more than $QUESTIONS_PER_LEVEL countries"
             }
+            require(level.newCountries.containsAll(level.viewportOverrides.keys)) {
+                "level with viewport ${level.viewport.id} overrides the viewport of a country it does not introduce"
+            }
         }
     }
 
@@ -105,8 +121,12 @@ object GeographyMapCurriculum {
     /** The countries newly introduced at level [idx] (1-based). */
     fun newCountries(idx: Int): List<String> = LEVELS[idx - 1].newCountries
 
-    /** The map crop level [idx] (1-based) is played on. */
+    /** The main map crop of level [idx] (1-based): its title, and the crop its review countries must be visible in. */
     fun viewport(idx: Int): MapViewport = LEVELS[idx - 1].viewport
+
+    /** The crop the question about [iso2] in level [idx] (1-based) is played on: its override, else [viewport]. */
+    fun viewportFor(idx: Int, iso2: String): MapViewport =
+        LEVELS[idx - 1].let { it.viewportOverrides[iso2] ?: it.viewport }
 
     /** Every country introduced before level [idx] (1-based), in introduction order. */
     fun knownPool(idx: Int): List<String> = LEVELS.take(idx - 1).flatMap { it.newCountries }
@@ -115,7 +135,8 @@ object GeographyMapCurriculum {
      * The [QUESTIONS_PER_LEVEL] deterministic [MapQuestion]s for level [idx] (1-based): every new
      * country of the level, filled up with review countries from earlier levels that are visible in
      * the same viewport, then shuffled. Review candidates are taken from the most recent levels
-     * first, so the finale still samples the whole world.
+     * first, so the finale still samples the whole world. Each question is played on [viewportFor]
+     * its country; reviews are filtered on the level's main viewport.
      */
     fun buildQuestions(idx: Int): List<MapQuestion> {
         val order = orderForIndex(idx)
@@ -139,7 +160,7 @@ object GeographyMapCurriculum {
             MapQuestion(
                 id = "geomap_${order}_$position",
                 countryIso2 = iso2,
-                viewportId = viewport.id
+                viewportId = viewportFor(idx, iso2).id
             )
         }
     }

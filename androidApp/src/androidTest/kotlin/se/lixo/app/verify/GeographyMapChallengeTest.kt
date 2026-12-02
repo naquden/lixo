@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -34,6 +37,7 @@ import se.lixo.app.platform.createPlatformTextToSpeechEngine
 import se.lixo.app.screenshots.DummyData
 import se.lixo.app.ui.components.geo.MAP_COUNTRY_TAG_PREFIX
 import se.lixo.app.ui.components.geo.MAP_NEIGHBOURS_CARD_TAG
+import se.lixo.app.ui.components.geo.MAP_PICKER_TAG
 import se.lixo.app.ui.components.geo.MAP_WRONG_CAPTION_TAG
 import se.lixo.app.ui.screens.math.MATH_MAP_LOADING_TAG
 import se.lixo.app.ui.screens.math.MathActivityScreen
@@ -118,6 +122,7 @@ class GeographyMapChallengeTest {
     @Test
     fun nordenLevel_wrongTapShowsCaption_correctTapShowsNeighbours() {
         val (level, task) = levelAndTask("level_191", firstIso2 = "se")
+        assertEquals("norden", task.mapQuestions.first().viewportId)
         setScreen(level, task)
         compose.awaitMapLoaded("se")
 
@@ -134,8 +139,8 @@ class GeographyMapChallengeTest {
         shot("079_map_wrong")
 
         // Second wrong tap reveals hint 2 ("Titta inom ringen!").
-        compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + "is").performScrollTo().performClick()
-        compose.onNodeWithText("Det där är Island.").assertExists()
+        compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + "ee").performScrollTo().performClick()
+        compose.onNodeWithText("Det där är Estland.").assertExists()
         compose.onNodeWithText("Titta inom ringen!", substring = true).assertExists()
 
         // Correct tap: neighbours are named in the feedback card, and the level moves on.
@@ -175,11 +180,37 @@ class GeographyMapChallengeTest {
     @Test
     fun islandCountry_feedbackExplainsNoLandNeighbours() {
         val (level, task) = levelAndTask("level_191", firstIso2 = "is")
+        assertEquals("norden_wide", task.mapQuestions.first().viewportId)
         setScreen(level, task)
         compose.awaitMapLoaded("is")
+
+        // Island is asked on the zoomed-out crop, so the British Isles and Scandinavia are in view too.
+        compose.onNodeWithText("Klicka på Island på kartan!").assertExists()
+        listOf("gb", "de", "se").forEach { compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + it).assertExists() }
+        shot("081_norden_wide_island")
 
         compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + "is").performScrollTo().performClick()
         compose.onNodeWithText("Snyggt jobbat!").assertExists()
         compose.onNodeWithText("Island har inga grannländer på land – landet omges av hav.").assertExists()
+    }
+
+    @Test
+    fun nordenLevel_danmarkFullyVisibleOnLandFocusedMap() {
+        val (level, task) = levelAndTask("level_191", firstIso2 = "dk")
+        assertEquals("norden", task.mapQuestions.first().viewportId)
+        setScreen(level, task)
+        compose.awaitMapLoaded("dk")
+        compose.onNodeWithText("Klicka på Danmark på kartan!").assertExists()
+        listOf("dk", "lt", "no").forEach { compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + it).assertExists() }
+        compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + "is").assertDoesNotExist()
+        val picker = compose.onNodeWithTag(MAP_PICKER_TAG).getUnclippedBoundsInRoot()
+        val denmark = compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + "dk").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Danmark $denmark is outside the map $picker",
+            denmark.left >= picker.left && denmark.right <= picker.right && denmark.top >= picker.top
+        )
+        assertTrue("Danmark $denmark is on the bottom edge of the map $picker", denmark.bottom <= picker.bottom - 16.dp)
+        shot("081_norden_danmark")
+        compose.onNodeWithText(LixoStrings.MATH_HINT_BTN).performScrollTo().assertIsDisplayed()
     }
 }
