@@ -615,7 +615,7 @@ fun MathActivityScreen(
                         color = LixoColors.TextPrimary,
                         modifier = Modifier.testTag(MATH_FIRST_TRY_SUMMARY_TAG)
                     )
-                    if (shownStars < 3) {
+                    if (shownStars < 3 && score.firstTryCorrectCount < score.totalProblems) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = LixoStrings.MATH_ACCURACY_TIP,

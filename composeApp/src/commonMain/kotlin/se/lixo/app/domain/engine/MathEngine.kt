@@ -16,9 +16,9 @@ data class MathProblemAttemptState(
             if (hintsRevealed >= 2) add(problem.hintStep2Sv)
         }
 
-    /** Plan 082: solved with no wrong attempt and at most the step-1 hint (step 2 reveals the answer). */
+    /** Plan 082: solved with no wrong attempt and no hint (hints can give the answer away). */
     val solvedOnFirstTry: Boolean
-        get() = isSolved && wrongAttempts == 0 && hintsRevealed < 2
+        get() = isSolved && wrongAttempts == 0 && hintsRevealed == 0
 }
 
 data class MathSessionScoreResult(
@@ -88,7 +88,7 @@ class MathEngine {
         }
 
         val firstTryCorrectByType = states
-            .filter { it.isSolved && it.wrongAttempts == 0 && it.hintsRevealed == 0 }
+            .filter { it.solvedOnFirstTry }
             .groupingBy { it.problem.type }
             .eachCount()
 

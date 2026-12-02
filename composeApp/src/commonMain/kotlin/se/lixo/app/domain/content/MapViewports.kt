@@ -31,7 +31,7 @@ enum class MapViewport(
      * the North Cape at the top and a strip of northern Germany and Poland below Denmark. Island is
      * asked on [NORDEN_WIDE] instead.
      */
-    NORDEN("norden", "Norden och Baltikum", 3.0, 51.5, 35.0, 71.5),
+    NORDEN("norden", "Norden", 3.0, 51.5, 35.0, 71.5),
     /** Used for Island, so the island is shown in context instead of on a mostly empty sea crop. */
     NORDEN_WIDE("norden_wide", "Norden och Nordeuropa", -26.0, 47.0, 35.0, 72.0),
     WORLD("world", "Hela världen", -180.0, -58.0, 180.0, 84.0),

@@ -43,8 +43,7 @@ object BalanceConfig {
      * - 2 stars: at least this share of the questions right on the first try, rounded up
      *   ([courseTwoStarMinFirstTry]: 6 of 8, 8 of 10).
      * - 1 star: completed.
-     * "First try" = solved with no wrong attempt and at most the step-1 hint; the step-2 hint gives
-     * the answer away, so it doesn't count.
+     * "First try" = solved with no wrong attempt and without using a hint.
      */
     const val COURSE_TWO_STAR_FIRST_TRY_RATIO = 0.75f
 
