@@ -9,7 +9,7 @@ package se.lixo.app.domain.content
  * Bounds are in degrees, west/east as longitudes and south/north as latitudes, chosen so that
  * every country introduced or reviewed in that viewport has its
  * [se.lixo.app.data.geo.WorldMapData] label point comfortably inside the box
- * (`GeographyMapCurriculumTest` asserts this for all 240 questions). They are deliberately a bit
+ * (`GeographyMapCurriculumTest` asserts this for every question). They are deliberately a bit
  * wider than the country set needs, so there is sea and context around the edges.
  *
  * [wrap] marks the one viewport that crosses the antimeridian: [OCEANIA] runs from 110 degrees
@@ -48,6 +48,8 @@ enum class MapViewport(
     CARIBBEAN("caribbean", "Östra Karibien", -64.5, 10.0, -58.0, 18.5),
     SOUTH_AMERICA("south_america", "Sydamerika", -84.0, -57.0, -33.0, 14.0),
     MIDDLE_EAST("middle_east", "Mellanöstern", 24.0, 11.0, 64.0, 45.0),
+    /** The Asia overview: tall enough for Russia's label point in Siberia, wide enough for Japan and Indonesia. */
+    ASIA("asia", "Asien", 25.0, -12.0, 150.0, 76.0),
     SOUTH_CENTRAL_ASIA("south_central_asia", "Syd- och Centralasien", 55.0, 2.0, 98.0, 52.0),
     EAST_ASIA("east_asia", "Östasien och Filippinerna", 98.0, -12.0, 152.0, 54.0),
     SOUTHEAST_ASIA("southeast_asia", "Sydostasien", 92.0, -11.0, 142.0, 29.0),

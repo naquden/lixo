@@ -28,6 +28,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import se.lixo.app.domain.content.GeographyCountries
+import se.lixo.app.domain.content.GeographyMapCurriculum
 import se.lixo.app.domain.engine.MathEngine
 import se.lixo.app.domain.model.CampaignLevel
 import se.lixo.app.domain.model.HomeworkTask
@@ -82,7 +83,10 @@ class GeographyMapChallengeTest {
         val level = repo.levels.value.first { it.id == orderId }
         val task = repo.tasksById.value.getValue(level.taskId)
         assertEquals(TaskType.GEOGRAPHY_MAP, task.type)
-        assertEquals(8, task.mapQuestions.size)
+        assertEquals(
+            GeographyMapCurriculum.questionCount(level.order - GeographyMapCurriculum.FIRST_ORDER + 1),
+            task.mapQuestions.size
+        )
         return level to task.copy(
             mapQuestions = task.mapQuestions.sortedBy { if (it.countryIso2 == firstIso2) 0 else 1 }
         )
@@ -159,8 +163,9 @@ class GeographyMapChallengeTest {
 
     @Test
     fun microStateLevel_vatikanstatenMarkerIsTappable() {
-        // Level 8 of the map course is the zoomed-in Alps/Italy crop (EUROPE_MICRO) that teaches the micro-states.
-        val (level, task) = levelAndTask("level_198", firstIso2 = "va")
+        // The level that teaches the micro-states on the zoomed-in Alps/Italy crop (EUROPE_MICRO).
+        val vaIdx = GeographyMapCurriculum.LEVELS.indexOfFirst { "va" in it.newCountries } + 1
+        val (level, task) = levelAndTask("level_${GeographyMapCurriculum.orderForIndex(vaIdx)}", firstIso2 = "va")
         assertTrue(task.mapQuestions.all { it.viewportId == "europe_micro" })
         setScreen(level, task)
         compose.awaitMapLoaded("va")
@@ -212,5 +217,37 @@ class GeographyMapChallengeTest {
         assertTrue("Danmark $denmark is on the bottom edge of the map $picker", denmark.bottom <= picker.bottom - 16.dp)
         shot("081_norden_danmark")
         compose.onNodeWithText(LixoStrings.MATH_HINT_BTN).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun nordenLevel2_reviewsNordicOnWideMap() {
+        val (level, task) = levelAndTask("level_192", firstIso2 = "ee")
+        assertEquals("norden_wide", task.mapQuestions.first().viewportId)
+        assertTrue(task.mapQuestions.all { it.viewportId == "norden_wide" })
+        assertEquals(
+            setOf("se", "no", "dk", "fi", "is", "ee", "lv", "lt"),
+            task.mapQuestions.map { it.countryIso2 }.toSet()
+        )
+        setScreen(level, task)
+        compose.awaitMapLoaded("ee")
+
+        compose.onNodeWithText("Klicka på Estland på kartan!").assertExists()
+        listOf("is", "se").forEach { compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + it).assertExists() }
+        shot("082_level2_norden_wide")
+    }
+
+    @Test
+    fun asiaLevel_russiaOnAsiaMap() {
+        val (level, task) = levelAndTask("level_206", firstIso2 = "ru")
+        assertEquals("asia", task.mapQuestions.first().viewportId)
+        setScreen(level, task)
+        compose.awaitMapLoaded("ru")
+
+        compose.onNodeWithText("Klicka på Ryssland på kartan!").assertExists()
+        listOf("cn", "jp", "mn").forEach { compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + it).assertExists() }
+        shot("082_asia_russia")
+
+        compose.onNodeWithTag(MAP_COUNTRY_TAG_PREFIX + "ru").performScrollTo().performClick()
+        compose.onNodeWithText("Snyggt jobbat!").assertExists()
     }
 }

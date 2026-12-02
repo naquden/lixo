@@ -191,6 +191,10 @@ class WorldMapDataTest {
         val nordicWide = map.shapesIn(MapViewport.NORDEN_WIDE).map { it.iso2 }
         assertTrue(nordicWide.containsAll(listOf("is", "gb", "de", "se", "fi")))
 
+        // The Asia overview reaches Russia's Siberian label point as well as Japan and Indonesia.
+        val asia = map.shapesIn(MapViewport.ASIA).map { it.iso2 }
+        assertTrue(asia.containsAll(listOf("ru", "cn", "jp", "mn", "id")))
+
         // The wrapping Oceania crop has to reach Fiji, Tonga, Samoa and Kiribati across 180 degrees.
         val oceania = map.shapesIn(MapViewport.OCEANIA).map { it.iso2 }
         assertTrue(oceania.containsAll(listOf("fj", "to", "ws", "ki", "nz", "pg", "au")))
