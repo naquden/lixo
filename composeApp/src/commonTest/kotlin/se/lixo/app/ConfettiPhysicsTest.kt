@@ -110,12 +110,15 @@ class ConfettiPhysicsTest {
         assertTrue(legendary.rayCount > common.rayCount)
         assertTrue(legendary.goldGlow)
         for (r in Rarity.entries) {
-            if (r != Rarity.LEGENDARY) {
+            if (r != Rarity.LEGENDARY && r != Rarity.MYTHIC) {
                 assertTrue(!lightBurstSpecFor(r).goldGlow)
             }
         }
-        // MYTHIC (plan 078) is strictly louder than LEGENDARY but keeps LEGENDARY's gold look to itself.
+        // MYTHIC (plan 078 "Mythic golden chrome" follow-up) shares LEGENDARY's gold glow (the
+        // locked mythic chrome is golden + an animated vibrant border, not its own hue) but is
+        // strictly louder.
         val mythic = lightBurstSpecFor(Rarity.MYTHIC)
+        assertTrue(mythic.goldGlow)
         assertTrue(mythic.rayCount > legendary.rayCount)
         assertTrue(mythic.glowAlpha > legendary.glowAlpha)
         assertTrue(mythic.rayLengthFraction >= legendary.rayLengthFraction)
@@ -174,8 +177,9 @@ class ConfettiPhysicsTest {
                     "expected LEGENDARY openDurationScale in 1.25..1.35, got ${spec.openDurationScale}"
                 )
             } else if (r == Rarity.MYTHIC) {
-                // Own cyan look (no gold), but shakes harder and opens slower than LEGENDARY.
-                assertTrue(!spec.goldGlow)
+                // Plan 078 ("Mythic golden chrome" follow-up): shares LEGENDARY's gold glow, but
+                // shakes harder and opens slower than LEGENDARY.
+                assertTrue(spec.goldGlow)
                 assertTrue(spec.shakeAmplitudeDp > legendary.shakeAmplitudeDp)
                 assertTrue(spec.openDurationScale > legendary.openDurationScale)
                 assertTrue(spec.sparkleCount > legendary.sparkleCount)

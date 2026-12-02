@@ -150,8 +150,10 @@ fun chestTeaserSpecFor(rarity: Rarity): ChestTeaserSpec = when (rarity) {
         shakeAmplitudeDp = 2.5f,
         openDurationScale = 1.3f
     )
-    // Plan 078: the new top tier. Louder than LEGENDARY in every dimension, tinted by its own
-    // cyan rarity colour (goldGlow stays LEGENDARY's alone) so it reads as a different tier.
+    // Plan 078 ("Mythic golden chrome" follow-up): the new top tier. Louder than LEGENDARY in
+    // every dimension and shares LEGENDARY's gold glow (the locked design: MYTHIC = golden
+    // background + animated vibrant border, not its own hue) so it reads as gold turned up, not
+    // a different color family.
     Rarity.MYTHIC -> ChestTeaserSpec(
         glowAlpha = 0.90f,
         pulseAmplitude = 0.60f,
@@ -159,7 +161,7 @@ fun chestTeaserSpecFor(rarity: Rarity): ChestTeaserSpec = when (rarity) {
         ringAlpha = 1.0f,
         ringWidthDp = 7f,
         sparkleCount = 12,
-        goldGlow = false,
+        goldGlow = true,
         shakeAmplitudeDp = 3.5f,
         openDurationScale = 1.5f
     )

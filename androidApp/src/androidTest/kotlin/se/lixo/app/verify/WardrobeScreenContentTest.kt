@@ -439,8 +439,10 @@ class WardrobeScreenContentTest {
     }
 
     /**
-     * Plan 078: the rarity row has a Mythic ("Mytiska") count chip, and an owned mythic item's
-     * "MYTISK" badge stays on one line like the other rarities' badges.
+     * Plan 078 ("Mythic golden chrome" follow-up): the rarity row has a Mythic ("Mytiska") count
+     * chip, an owned mythic item's "MYTISK" badge stays on one line like the other rarities'
+     * badges, and the card itself renders the locked mythic chrome (golden background + animated
+     * vibrant sweep border), captured as screenshot evidence.
      */
     @Test
     fun mythicItemOwned_showsMythicCountChipAndOneLineBadge() {
@@ -467,6 +469,7 @@ class WardrobeScreenContentTest {
         val layouts = mutableListOf<TextLayoutResult>()
         badge.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         assertEquals("MYTISK badge must not wrap", 1, layouts.first().lineCount)
+        shot("078_wardrobe_mythic_golden_chrome")
         assertTrue(!layouts.first().didOverflowWidth)
 
         shot("078_wardrobe_mythic_chip")

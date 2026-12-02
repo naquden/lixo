@@ -135,7 +135,16 @@ fun confettiPaletteFor(rarity: Rarity?): List<Color> {
     )
     return when (rarity) {
         Rarity.LEGENDARY -> base + listOf(LixoColors.Gold, LixoColors.Gold)
-        Rarity.MYTHIC -> base + listOf(LixoColors.Purple, Color.White, LixoColors.rarityColor(rarity))
+        // Plan 078 ("Mythic golden chrome" follow-up): extra gold plus the mythic chrome's own
+        // vibrant sweep hues (magenta/cyan/lime), so the burst echoes the item tile's animated
+        // border instead of introducing an unrelated color.
+        Rarity.MYTHIC -> base + listOf(
+            LixoColors.Gold,
+            LixoColors.Gold,
+            Color(0xFFFF2D95),
+            Color(0xFF00E5FF),
+            Color(0xFFADFF2F)
+        )
         else -> base
     }
 }
