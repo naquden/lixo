@@ -15,7 +15,7 @@ import se.lixo.app.domain.model.BalanceConfig
  * Course stars (plan 082) via `MathEngine.evaluateMathSession`, shared by math, English, flags, the
  * map course and the "?" bonus: 3 stars = every question right on the first try and within
  * `timeRequirementSeconds`; 2 stars = at least 75 % right on the first try (6 of 8); otherwise 1
- * star. A step-1 hint still counts as first try; the answer-revealing step-2 hint does not.
+ * star. Using a hint means the question is not a first try.
  */
 class GeographyStarsTest {
 
@@ -93,16 +93,17 @@ class GeographyStarsTest {
     }
 
     @Test
-    fun stepOneHintOnly_stillCountsAsFirstTry() {
+    fun stepOneHintOnly_isNotFirstTry() {
         val states = problems.map { MathProblemAttemptState(it, hintsRevealed = 1, isSolved = true) }
         val result = evaluate(states, fast)
-        assertEquals(3, result.starsEarned)
+        assertEquals(0, result.firstTryCorrectCount)
+        assertEquals(1, result.starsEarned)
     }
 
     @Test
-    fun stepTwoHintOnThreeQuestions_notFirstTry_givesOneStar() {
+    fun hintOnThreeQuestions_notFirstTry_givesOneStar() {
         val states = problems.mapIndexed { idx, p ->
-            if (idx < 3) MathProblemAttemptState(p, hintsRevealed = 2, isSolved = true)
+            if (idx < 3) MathProblemAttemptState(p, hintsRevealed = 1, isSolved = true)
             else MathProblemAttemptState(p, isSolved = true)
         }
         val result = evaluate(states, fast)
