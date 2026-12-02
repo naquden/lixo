@@ -15,6 +15,10 @@ data class MathProblemAttemptState(
             if (hintsRevealed >= 1) add(problem.hintStep1Sv)
             if (hintsRevealed >= 2) add(problem.hintStep2Sv)
         }
+
+    /** Plan 082: solved with no wrong attempt and at most the step-1 hint (step 2 reveals the answer). */
+    val solvedOnFirstTry: Boolean
+        get() = isSolved && wrongAttempts == 0 && hintsRevealed < 2
 }
 
 data class MathSessionScoreResult(
@@ -22,6 +26,8 @@ data class MathSessionScoreResult(
     val totalProblems: Int,
     val totalWrongAttempts: Int,
     val totalHintsUsed: Int,
+    /** Problems with [MathProblemAttemptState.solvedOnFirstTry]; decides the stars (plan 082). */
+    val firstTryCorrectCount: Int,
     val completedTimedChallenge: Boolean,
     /** Problems solved first-try (no wrong attempts, no hints), grouped by type (doc/plans/004). */
     val firstTryCorrectByType: Map<MathProblemType, Int> = emptyMap()
@@ -71,9 +77,15 @@ class MathEngine {
         val totalHints = states.sumOf { it.hintsRevealed }
         val totalWrong = states.sumOf { it.wrongAttempts }
 
-        val stars = 1 +
-            (if (elapsedSeconds <= timeRequirementSeconds) 1 else 0) +
-            (if (totalWrong == 0) 1 else 0)
+        val total = states.size
+        val firstTry = states.count { it.solvedOnFirstTry }
+        val fast = elapsedSeconds <= timeRequirementSeconds
+        val mostlyRight = total > 0 && firstTry >= BalanceConfig.courseTwoStarMinFirstTry(total)
+        val stars = when {
+            total > 0 && firstTry == total && fast -> 3
+            mostlyRight -> 2
+            else -> 1
+        }
 
         val firstTryCorrectByType = states
             .filter { it.isSolved && it.wrongAttempts == 0 && it.hintsRevealed == 0 }
@@ -82,10 +94,11 @@ class MathEngine {
 
         return MathSessionScoreResult(
             starsEarned = stars,
-            totalProblems = states.size,
+            totalProblems = total,
             totalWrongAttempts = totalWrong,
             totalHintsUsed = totalHints,
-            completedTimedChallenge = isTimedChallenge && elapsedSeconds <= timeRequirementSeconds,
+            firstTryCorrectCount = firstTry,
+            completedTimedChallenge = isTimedChallenge && fast && mostlyRight,
             firstTryCorrectByType = firstTryCorrectByType
         )
     }

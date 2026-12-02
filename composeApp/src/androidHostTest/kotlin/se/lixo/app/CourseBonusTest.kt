@@ -8,10 +8,14 @@ import kotlin.test.assertTrue
 import se.lixo.app.data.repository.LixoRepository
 import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.content.GeographyMapCurriculum
+import se.lixo.app.domain.engine.MathEngine
+import se.lixo.app.domain.engine.MathProblemAttemptState
 import se.lixo.app.domain.engine.ProgressionAndGiftEngine
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.LevelProgress
+import se.lixo.app.domain.model.MathProblem
+import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.Rarity
 import se.lixo.app.domain.model.RewardSource
 import se.lixo.app.domain.model.Subject
@@ -157,6 +161,44 @@ class CourseBonusTest {
             assertTrue(bonusReward != null, "Expected COURSE_BONUS reward for $stars stars")
             assertEquals(expectedRarity, bonusReward.item.rarity, "Wrong rarity for $stars stars")
         }
+    }
+
+    @Test
+    fun bonusStars_followFirstTryAccuracy_allEpic_eightRare_sevenUncommon() {
+        val total = CourseBonusCurriculum.QUESTION_COUNT
+        fun states(firstTry: Int) = List(total) { i ->
+            val p = MathProblem(
+                id = "q$i",
+                type = MathProblemType.ADDITION,
+                promptSv = "1 + $i = ?",
+                correctAnswer = "${1 + i}",
+                choices = listOf("${1 + i}", "0"),
+                hintStep1Sv = "h1",
+                hintStep2Sv = "h2"
+            )
+            MathProblemAttemptState(p, wrongAttempts = if (i < firstTry) 0 else 1, isSolved = true)
+        }
+        fun bonusStars(firstTry: Int, elapsed: Int): Int {
+            val s = MathEngine().evaluateMathSession(
+                states(firstTry),
+                elapsed,
+                CourseBonusCurriculum.BONUS_TIME_SECONDS,
+                isTimedChallenge = true
+            )
+            return CourseBonusCurriculum.starsForMathRun("bonus_course_math_1", s.starsEarned, s.firstTryCorrectCount, s.totalProblems)
+        }
+
+        val slow = CourseBonusCurriculum.BONUS_TIME_SECONDS + 1
+        assertEquals(3, bonusStars(10, slow))
+        assertEquals(2, bonusStars(8, 10))
+        assertEquals(1, bonusStars(7, 10))
+        assertEquals(Rarity.EPIC, CourseBonusCurriculum.rewardRarityForStars(bonusStars(10, slow)))
+        assertEquals(Rarity.RARE, CourseBonusCurriculum.rewardRarityForStars(bonusStars(8, 10)))
+        assertEquals(Rarity.UNCOMMON, CourseBonusCurriculum.rewardRarityForStars(bonusStars(7, 10)))
+
+        // A regular (non-bonus) level keeps the engine's stars: all first try but slow is 2, not 3.
+        val s = MathEngine().evaluateMathSession(states(10), slow, CourseBonusCurriculum.BONUS_TIME_SECONDS, true)
+        assertEquals(2, CourseBonusCurriculum.starsForMathRun("level_2", s.starsEarned, s.firstTryCorrectCount, s.totalProblems))
     }
 
     @Test
