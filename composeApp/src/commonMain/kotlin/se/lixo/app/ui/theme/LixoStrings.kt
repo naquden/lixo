@@ -271,6 +271,8 @@ object LixoStrings {
     const val PARENT_GDPR_TITLE = "Integritet & data (GDPR)"
     const val PARENT_GDPR_PRIVACY_NOTE =
         "Inga röstinspelningar sparas. All data lagras tryggt och lokalt på enheten."
+    const val PRIVACY_POLICY_URL = "https://lixo-fd45d.web.app/privacy"
+    const val PARENT_PRIVACY_POLICY_BTN = "Läs integritetspolicy"
     const val PARENT_LOCAL_ONLY_ACTIVE = "Lokal lagring (100 % offline på enheten)"
     const val PARENT_CLOUD_ACCOUNT_ACTIVE = "Molnkonto för kompisavatar:"
     const val PARENT_EMAIL_INPUT_LABEL = "E-postadress"

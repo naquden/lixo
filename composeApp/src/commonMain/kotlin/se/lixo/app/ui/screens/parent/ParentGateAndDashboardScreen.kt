@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -118,6 +119,7 @@ fun ParentGateAndDashboardScreen(
     }
     var gateInput by remember { mutableStateOf("") }
     var gateError by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     var emailInput by remember(privacySettings.optionalAccountEmail, privacySettings.pendingSignInEmail) {
         mutableStateOf(
@@ -1055,6 +1057,23 @@ fun ParentGateAndDashboardScreen(
                                 checkedThumbColor = Color.White,
                                 checkedTrackColor = LixoColors.Green
                             )
+                        )
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    LixoButton(
+                        onClick = { runCatching { uriHandler.openUri(LixoStrings.PRIVACY_POLICY_URL) } },
+                        variant = LixoButtonVariant.OUTLINE,
+                        height = 48.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("parent_privacy_policy_button")
+                    ) {
+                        Text(
+                            text = LixoStrings.PARENT_PRIVACY_POLICY_BTN,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LixoColors.TextPrimary
                         )
                     }
                 }
