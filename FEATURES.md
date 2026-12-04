@@ -4,9 +4,10 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Pending
 
-- [ ] 084 — Play Store screenshots on the Saga mock profile (feature) → [plan](doc/plans/084-play-store-screenshots.md)
-
 ## Done
+
+- [x] 084 — Play Store screenshots on the Saga mock profile (feature)  
+  _Verified 2026-12-04 on emulator-5554 (Pixel_10): `PlayStoreScreenshotTest` 6/6 (8 PNGs in `temp/verify/084/play_store/` + `screenshots/play-store/`); regressions `ScreenshotTest` 5/5, `MapCourseSelectionPersistsTest` 2/2 (`geographyLevelsDone = 0`), `GeographyCourseSwitcherTest` 3/3, `GeographyFlagChallengeTest` 2/2, `GeographyMapChallengeTest` 6/6, `BottomNavLabelsTest` 2/2 (26/26); host `:composeApp:testAndroidHostTest` 577/577 green. Review HIGH addressed in c0c129a: `LixoApp(showDebugUi, nowMillis)` so friends shot has no "Debug: innehållspaket" and campaign map has no date-dependent "God Jul!" banner (clock pinned to 2026-06-15). Commits bb63c99, c0c129a. LOW (not fixed): weak math frame (`1+1` on level_2), system-bar letterboxing / empty bottom on question shots, frozen reading timers under paused test clock, mythic 0/40 in wardrobe, `capture_screenshots.sh` still lacks leaveApksInstalled + device pin._
 
 - [x] 083 — Geography map keeps the selected Flaggor/Kartan course after finishing or leaving a level, and after switching tabs (bug)  
   _Verified 2026-12-04 on emulator-5554 (Pixel_10): `MapCourseSelectionPersistsTest` 2/2 (`kartanSelection_survivesPlayingALevel`, `kartanSelection_survivesTabSwitch`; screenshots `083_kartan_after_level.png`, `083_kartan_after_tab_switch.png`), regressions `GeographyCourseSwitcherTest` 3/3, `GeographyMapChallengeTest` 6/6; host `:composeApp:testAndroidHostTest` 577/577 + `:composeApp:compileKotlinIosSimulatorArm64` green. Evidence temp/verify/083/. Commit e3f014a. Pre-existing failure fixed in 332d390: `BundledPackValidTest` counted the 2 Jul 2026 event FACE items (62 ≠ 60), now counts only the standard pool. Review LOW (not fixed): the local fallback state in `CampaignMapScreen` only exists for `GeographyCourseSwitcherTest`; the writes in `onSelectLevel`/`onSelectBonusCourse` don't change anything because only the selected course's nodes are tappable; the course choice now carries over between child profiles (the same as `selectedWorld`)._
