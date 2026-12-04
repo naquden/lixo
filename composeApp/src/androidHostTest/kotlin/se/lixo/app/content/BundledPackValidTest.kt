@@ -352,7 +352,7 @@ class BundledPackValidTest {
         }
         // MYTHIC (plan 078) is never in the standard pool, so the 60 standard FACE items cover the 5 chest rarities.
         assertEquals(Rarity.entries.toSet() - Rarity.MYTHIC, faceRarities, "FACE slot must cover all 5 chest rarities")
-        assertEquals(60, pack.items.count { it.slot == EquipmentSlot.FACE && it.pool != ItemPool.MASTERY_SET })
+        assertEquals(60, pack.items.count { it.slot == EquipmentSlot.FACE && it.pool == ItemPool.STANDARD })
     }
 
     @Test
