@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 085 — In-app privacy policy link (`https://lixo-fd45d.web.app/privacy`) in Parent Dashboard GDPR card (feature)  
+  _Verified 2026-12-04 on emulator-5554 (Pixel_10): `ParentPrivacyLinkTest` 1/1 (asserts `"Läs integritetspolicy"` visible in GDPR card and opens `https://lixo-fd45d.web.app/privacy` via `LocalUriHandler`; screenshot `temp/verify/085/085_parent_privacy_link.png`), regression `ParentRenameProfileTest` green; host `:composeApp:testAndroidHostTest` (incl. `PrivacyPolicyLinkTest`) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commits fbefdf9, a680deb._
+
 - [x] 084 — Play Store screenshots on the Saga mock profile (feature)  
   _Verified 2026-12-04 on emulator-5554 (Pixel_10): `PlayStoreScreenshotTest` 6/6 (8 PNGs in `temp/verify/084/play_store/` + `screenshots/play-store/`); regressions `ScreenshotTest` 5/5, `MapCourseSelectionPersistsTest` 2/2 (`geographyLevelsDone = 0`), `GeographyCourseSwitcherTest` 3/3, `GeographyFlagChallengeTest` 2/2, `GeographyMapChallengeTest` 6/6, `BottomNavLabelsTest` 2/2 (26/26); host `:composeApp:testAndroidHostTest` 577/577 green. Review HIGH addressed in c0c129a: `LixoApp(showDebugUi, nowMillis)` so friends shot has no "Debug: innehållspaket" and campaign map has no date-dependent "God Jul!" banner (clock pinned to 2026-06-15). Commits bb63c99, c0c129a. LOW (not fixed): weak math frame (`1+1` on level_2), system-bar letterboxing / empty bottom on question shots, frozen reading timers under paused test clock, mythic 0/40 in wardrobe, `capture_screenshots.sh` still lacks leaveApksInstalled + device pin._
 
