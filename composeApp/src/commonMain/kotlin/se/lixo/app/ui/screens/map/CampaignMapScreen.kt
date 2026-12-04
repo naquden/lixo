@@ -147,12 +147,18 @@ fun CampaignMapScreen(
     activeEvents: List<ContentEvent> = emptyList(),
     unlockedItemIds: Set<String> = emptySet(),
     courses: List<Course> = emptyList(),
-    onSelectBonusCourse: (Course) -> Unit = {}
+    onSelectBonusCourse: (Course) -> Unit = {},
+    selectedTrackCourseId: String? = null,
+    onSelectTrackCourse: ((String) -> Unit)? = null
 ) {
     var selectedLevelForSheet by remember { mutableStateOf<CampaignLevel?>(null) }
     var selectedBonusCourseForSheet by remember { mutableStateOf<Course?>(null) }
     var showChestInfo by remember { mutableStateOf(false) }
     var showEventSheet by remember { mutableStateOf(false) }
+    // Hoisted by LixoApp; screens rendered on their own (tests) fall back to local state.
+    var localTrackCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    val trackCourseId = if (onSelectTrackCourse != null) selectedTrackCourseId else localTrackCourseId
+    val selectTrackCourse: (String) -> Unit = onSelectTrackCourse ?: { localTrackCourseId = it }
     val bannerEvent = activeEvents.firstOrNull { it.banner != null }
 
     val worlds = SubjectWorlds
@@ -336,6 +342,8 @@ fun CampaignMapScreen(
                     world = world,
                     levels = levels.filter { it.subject == world.subject }.sortedBy { it.order },
                     courses = courses.filter { it.subject == world.subject },
+                    selectedTrackCourseId = trackCourseId,
+                    onSelectTrackCourse = selectTrackCourse,
                     progressByLevelId = progressByLevelId,
                     progressionEngine = progressionEngine,
                     profile = profile,
@@ -787,6 +795,8 @@ private fun WorldPage(
     world: SubjectWorld,
     levels: List<CampaignLevel>,
     courses: List<Course>,
+    selectedTrackCourseId: String?,
+    onSelectTrackCourse: (String) -> Unit,
     progressByLevelId: Map<String, LevelProgress>,
     progressionEngine: ProgressionAndGiftEngine,
     profile: ChildProfile,
@@ -799,13 +809,13 @@ private fun WorldPage(
 ) {
     // Plan 079: worlds with parallel-track courses (Geography: Flaggor / Kartan) show a chip row;
     // the path, current level, auto-scroll target and "?" node all come from the selected course.
+    // The selection is hoisted (plan 083) so it outlives this page leaving composition.
     val trackCourseIds = remember(levels) {
         levels.map { it.courseId }.distinct().filter { it in BalanceConfig.PARALLEL_TRACK_COURSE_IDS }
     }
     val hasSwitcher = trackCourseIds.size >= 2
-    var selectedCourseId by rememberSaveable(world.subject.id) { mutableStateOf(trackCourseIds.firstOrNull()) }
     val activeCourseId = if (hasSwitcher) {
-        selectedCourseId?.takeIf { it in trackCourseIds } ?: trackCourseIds.first()
+        selectedTrackCourseId?.takeIf { it in trackCourseIds } ?: trackCourseIds.first()
     } else {
         null
     }
@@ -882,7 +892,7 @@ private fun WorldPage(
                 selectedCourseId = activeCourseId,
                 levels = levels,
                 progressByLevelId = progressByLevelId,
-                onSelect = { selectedCourseId = it },
+                onSelect = onSelectTrackCourse,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }

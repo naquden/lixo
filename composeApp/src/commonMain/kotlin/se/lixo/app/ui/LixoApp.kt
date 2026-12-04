@@ -260,6 +260,9 @@ fun LixoApp(
     // Survives tab switches/rotation; after finishing a level the child returns to the same world.
     val subjectSaver = remember { Saver<Subject, String>(save = { it.name }, restore = { Subject.valueOf(it) }) }
     var selectedWorld by rememberSaveable(stateSaver = subjectSaver) { mutableStateOf(Subject.SWEDISH) }
+    // Chosen Flaggor/Kartan course on the Geography world; like selectedWorld it survives playing
+    // a level and switching tabs (CampaignMapScreen leaves composition for both).
+    var selectedTrackCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     // System back: close level -> back to map -> back to profile selection -> (system exits).
     PlatformBackHandler(
@@ -533,7 +536,12 @@ fun LixoApp(
                                     showSwedishTtsButtons = showSwedishTts,
                                     selectedSubject = selectedWorld,
                                     onSelectSubject = { selectedWorld = it },
-                                    onSelectLevel = { activeGameplayLevel = it },
+                                    onSelectLevel = { level ->
+                                        if (level.courseId in BalanceConfig.PARALLEL_TRACK_COURSE_IDS) {
+                                            selectedTrackCourseId = level.courseId
+                                        }
+                                        activeGameplayLevel = level
+                                    },
                                     onSwitchProfileClick = {
                                         currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
                                     },
@@ -541,12 +549,17 @@ fun LixoApp(
                                     unlockedItemIds = unlockedItemIds,
                                     courses = courses,
                                     onSelectBonusCourse = { course ->
+                                        if (course.id in BalanceConfig.PARALLEL_TRACK_COURSE_IDS) {
+                                            selectedTrackCourseId = course.id
+                                        }
                                         activeBonusSession = CourseBonusCurriculum.buildBonusLevelAndTask(
                                             course = course,
                                             levels = levels,
                                             tasksById = tasksById
                                         )
-                                    }
+                                    },
+                                    selectedTrackCourseId = selectedTrackCourseId,
+                                    onSelectTrackCourse = { selectedTrackCourseId = it }
                                 )
                             }
                             LixoMainDestination.AVATAR_MAP -> {
