@@ -48,8 +48,8 @@ ehthumbs.db
 Thumbs.db
 Desktop.ini
 
-# Generated screenshots
-screenshots/
+# Generated screenshots (repo-root output only; keep androidTest .../screenshots/ source package tracked)
+/screenshots/
 
 # Python bytecode
 __pycache__/

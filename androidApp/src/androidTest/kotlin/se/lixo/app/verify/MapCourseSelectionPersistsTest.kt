@@ -65,7 +65,7 @@ class MapCourseSelectionPersistsTest {
     }
 
     private fun enterGeographyMap() {
-        compose.setContent { LixoApp(repository = DummyData.populatedRepository()) }
+        compose.setContent { LixoApp(repository = DummyData.populatedRepository(geographyLevelsDone = 0)) }
         compose.waitForIdle()
         compose.onAllNodesWithText(LixoStrings.MAP_PLAY_LEVEL_BTN, ignoreCase = true).onFirst().performClick()
         compose.waitForIdle()
