@@ -22,7 +22,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -89,10 +88,9 @@ class ParentPrivacyLinkTest {
             profileStore = createAndroidProfileStore(ctx, TEST_DB),
             content = TestContent.repository
         )
-        runBlocking {
-            repo.bootstrap()
-            repo.createProfile("Saga", "cat")
-        }
+        compose.waitUntil(5_000) { repo.profilesLoaded.value }
+        compose.runOnUiThread { repo.createProfile("Saga", 8) }
+        compose.waitForIdle()
 
         val openedUris = mutableListOf<String>()
         val recordingUriHandler = object : UriHandler {
