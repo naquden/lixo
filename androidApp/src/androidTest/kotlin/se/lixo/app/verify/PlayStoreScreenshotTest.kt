@@ -69,6 +69,11 @@ class PlayStoreScreenshotTest {
 
     private lateinit var outDir: File
 
+    private companion object {
+        /** 2026-06-15T12:00:00Z: a date outside any holiday event, so no "God Jul!" banner. */
+        const val PLAY_STORE_NOW_MILLIS = 1_781_524_800_000L
+    }
+
     @Before
     fun setUp() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -131,7 +136,13 @@ class PlayStoreScreenshotTest {
 
     @Test
     fun mapWardrobeAndFriends() {
-        compose.setContent { LixoApp(repository = DummyData.populatedRepository()) }
+        compose.setContent {
+            LixoApp(
+                repository = DummyData.populatedRepository(),
+                showDebugUi = false,
+                nowMillis = { PLAY_STORE_NOW_MILLIS },
+            )
+        }
 
         click(LixoStrings.MAP_PLAY_LEVEL_BTN) // tutorial already completed -> map
         compose.onNodeWithText(LixoStrings.NAV_AVATAR).assertExists()

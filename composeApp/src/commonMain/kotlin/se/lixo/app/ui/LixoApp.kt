@@ -141,9 +141,14 @@ fun LixoApp() {
  */
 @Composable
 fun LixoApp(
-    repository: LixoRepository
+    repository: LixoRepository,
+    /** Overrides the debug-only UI gate; null → [PlatformFeatureFlags.isDebugBuild]. Used by Play Store screenshots. */
+    showDebugUi: Boolean? = null,
+    /** Overrides the clock used for holiday events; null → the repository's trusted clock. */
+    nowMillis: (() -> Long)? = null,
 ) {
     val featureFlags = remember { PlatformFeatureFlags() }
+    val isDebugUi = showDebugUi ?: featureFlags.isDebugBuild
     val sttEngine = remember { createPlatformSpeechRecognitionEngine() }
     val ttsEngine = remember { createPlatformTextToSpeechEngine() }
     val alignmentEngine = remember { ForcedAlignmentEngine() }
@@ -169,6 +174,7 @@ fun LixoApp(
 
     val contentSyncScope = rememberCoroutineScope()
     val trustedClock = repository.content.trustedClock
+    val currentNowMillis: () -> Long = { nowMillis?.invoke() ?: trustedClock.now() }
 
     // Holiday-special events (025): recomputed on startup sync, on resume, and at local midnight
     // so a running event appears/disappears without an app restart.
@@ -190,12 +196,12 @@ fun LixoApp(
     }
 
     LaunchedEffect(eventClockTick) {
-        delay(EventEngine.millisUntilNextLocalMidnight(trustedClock.now(), TimeZone.currentSystemDefault()))
+        delay(EventEngine.millisUntilNextLocalMidnight(currentNowMillis(), TimeZone.currentSystemDefault()))
         eventClockTick++
     }
 
     val activeEvents = remember(content, eventClockTick) {
-        EventEngine.activeEvents(content, trustedClock.now(), TimeZone.currentSystemDefault())
+        EventEngine.activeEvents(content, currentNowMillis(), TimeZone.currentSystemDefault())
     }
 
     // doc/plans/030 review L2: completing an email-link sign-in replaces the Firebase Anonymous
@@ -365,7 +371,7 @@ fun LixoApp(
                                     referenceWpm = scoreResult.referenceWpm,
                                     pronunciationEligible = scoreResult.eligibleForPronunciationAchievement
                                 ),
-                                events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault()),
+                                events = EventEngine.snapshot(runContent, currentNowMillis(), TimeZone.currentSystemDefault()),
                                 levels = levels,
                                 progressByLevelId = levelProgressByProfile[activeProfile.id].orEmpty()
                             )
@@ -435,7 +441,7 @@ fun LixoApp(
                                         levels = levels
                                     )
                                 ),
-                                events = EventEngine.snapshot(runContent, trustedClock.now(), TimeZone.currentSystemDefault()),
+                                events = EventEngine.snapshot(runContent, currentNowMillis(), TimeZone.currentSystemDefault()),
                                 levels = levels,
                                 progressByLevelId = levelProgressByProfile[activeProfile.id].orEmpty()
                             )
@@ -600,7 +606,7 @@ fun LixoApp(
                                     unrevealedFriends = unrevealedFriendsFlow,
                                     onMarkRevealed = { repository.markRevealed(activeProfile.id, it) },
                                     observeFriendCards = observeFriendCardsForProfile,
-                                    onOpenContentPreview = if (featureFlags.isDebugBuild) {
+                                    onOpenContentPreview = if (isDebugUi) {
                                         { currentDestination = LixoMainDestination.CONTENT_PREVIEW }
                                     } else {
                                         null
