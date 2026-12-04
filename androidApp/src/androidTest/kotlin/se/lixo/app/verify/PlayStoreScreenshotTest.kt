@@ -216,10 +216,32 @@ class PlayStoreScreenshotTest {
         }
     }
 
-    // --- 03/04/05/06: live math / English / flag / world-map questions ---
+    // --- 03/04/05/06/09: live math / English / flag / world-map / clock-math questions ---
+    // Math campaign ids: math index n → order via MathCurriculum.orderForMathIndex
+    // (n=10 → level_24; first clock stage n=31 → level_76).
 
     @Test
-    fun mathQuestion() = renderQuestion("level_2", "03_math_question")
+    fun mathQuestion() = renderQuestion("level_24", "03_math_question")
+
+    @Test
+    fun mathClockQuestion() {
+        // First clock stage is math n=31 → level_76, but the first 2 items are a subtraction
+        // review (repStageId). Put a real clock problem first so the analog face is on screen.
+        val repo = DummyData.populatedRepository()
+        val level = repo.levels.value.first { it.id == "level_76" }
+        val base = repo.tasksById.value.getValue(level.taskId)
+        val clockFirst = base.mathProblems.filter { it.visualClockHour != null } +
+            base.mathProblems.filter { it.visualClockHour == null }
+        require(clockFirst.any { it.visualClockHour != null }) {
+            "level_76 should include clock problems"
+        }
+        setQuestionContent(repo, level, base.copy(mathProblems = clockFirst))
+
+        compose.onNodeWithTag(MATH_PROMPT_TAG).assertExists()
+        compose.onNodeWithTag(MATH_CHOICE_TAG_PREFIX + "0").assertExists()
+        compose.onNodeWithText("Vad är klockan?", substring = true).assertExists()
+        shot("09_math_clock")
+    }
 
     @Test
     fun englishQuestion() = renderQuestion("level_5", "04_english_question")
@@ -256,7 +278,11 @@ class PlayStoreScreenshotTest {
         shot("06_world_map")
     }
 
-    private fun renderQuestion(levelId: String, shotName: String) {
+    private fun renderQuestion(
+        levelId: String,
+        shotName: String,
+        extraAssert: (() -> Unit)? = null
+    ) {
         val repo = DummyData.populatedRepository()
         val level = repo.levels.value.first { it.id == levelId }
         val task = repo.tasksById.value.getValue(level.taskId)
@@ -264,6 +290,7 @@ class PlayStoreScreenshotTest {
 
         compose.onNodeWithTag(MATH_PROMPT_TAG).assertExists()
         compose.onNodeWithTag(MATH_CHOICE_TAG_PREFIX + "0").assertExists()
+        extraAssert?.invoke()
         shot(shotName)
     }
 

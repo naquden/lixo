@@ -1,0 +1,115 @@
+Lixo — Google Play store listing translations
+Package: se.lixo.app
+
+==================================================
+Language: Swedish (sv-SE)
+==================================================
+
+App name:
+Lixo – Läxor som ett äventyr
+
+Short description:
+Läs högt och se orden lysa upp, räkna, lär dig engelska och klä upp din avatar!
+
+Full description:
+Lixo gör läxorna till ett äventyr! Barnet läser sagor högt, löser mattetal, lär sig engelska ord och reser jorden runt med flaggor och kartor. Varje klarad bana ger stjärnor, kistor och nya föremål till den egna avataren.
+
+LÄS HÖGT – ORDEN LYSER UPP
+När barnet läser högt lyssnar Lixos läsassistent och markerar varje ord i realtid. Fastnar man på ett ord finns hjälp direkt: lyssna på ordet, se det delat i stavelser eller läs en ordförklaring. Ingen blir underkänd – man kan alltid gå vidare. Vill man hellre läsa på egen hand finns ett manuellt läsläge.
+
+40 SAGOR I ETT STORT ÄVENTYR
+Följ katten Lixo, hunden Billy och apan Koko på en expedition genom djungeln, ner i djuphavet, till en mystisk vulkanö och hela vägen till jordens kärna. Texterna blir gradvis längre och svårare, och barnet lär sig mycket om naturen och vår planet på vägen.
+
+MATTE, ENGELSKA OCH GEOGRAFI
+• Matte: 100 banor med plus, minus, tiokompisar, tiotalsövergångar, hundratal, klockan, pengar och kluriga problemlösningar.
+• Engelska: 20 banor med vardagsord som blir svårare ju längre man kommer.
+• Geografi: 30 banor där man väljer rätt flagga och 30 banor där man hittar länderna på kartan – från Norden ut i hela världen.
+• Bonusbanor med blandade frågor när en kurs är klar.
+
+Totalt 220 banor med mjuk feedback och ledtrådar. Stjärnorna belönar noggrannhet och läsflyt, inte snabba gissningar.
+
+BELÖNINGAR SOM MOTIVERAR
+• 1–3 stjärnor per bana.
+• Kistor med föremål i allt högre sällsynthet – från vanliga till legendariska och mytiska.
+• Hundratals föremål: hattar, ansikten, mantlar, rustningar, svärd, sköldar, skor, svansar och mycket mer.
+• 15 figurer att låsa upp med stjärnor: katt, hund, räv, riddare, uggla, prinsessa, björn, trollkarl, robot, häxa, enhörning, utomjording, drake, Sirenhuvud och astronaut.
+• Troféer, prestationer och dagar i rad.
+• Högtidsevent med specialföremål.
+
+KOMPISBYN
+Lägg till kompisar när ni ses, med en kort kod eller QR-kod, och se deras avatarer och utrustning. Det finns ingen chatt, inga sökbara användarnamn och inga topplistor. Namnet du ger en kompis syns bara för dig. Kompisfunktionen kräver internet.
+
+FÖR FÖRÄLDRAR
+• Föräldravy skyddad av ett mattetal, med statistik över läsning och matte, dagar i rad, ord som kan behöva övas och vanliga mattemisstag.
+• Flera syskonprofiler på samma telefon.
+• Justerbara dagliga mål.
+• Säkerhetskopiera en profil till en fil som du själv väljer var den sparas, och återställ den när du vill.
+• Lättläst, dyslexivänligt typsnitt och uppläsning med svensk röst.
+
+TRYGGT OCH UTAN REKLAM
+• Inga annonser och inga köp i appen.
+• Inget konto eller inloggning behövs.
+• Barnets framsteg och statistik sparas på telefonen och laddas inte upp till Lixos servrar.
+• Ljudet sparas aldrig. Taligenkänningen sker i första hand direkt på enheten.
+• Inga pushnotiser.
+• Anonyma kraschrapporter skickas bara om en förälder godkänner det.
+
+Lixo är på svenska och passar barn i ungefär 6–12 års ålder.
+
+
+==================================================
+Language: English (en-US)
+==================================================
+
+App name:
+Lixo: Swedish Reading & Math
+
+Short description:
+Read aloud in Swedish and watch words light up, do math, dress up your avatar!
+
+Full description:
+Lixo turns homework into an adventure! Kids read stories aloud, solve math problems, learn English words and travel the world with flags and maps. Every level completed earns stars, chests and new items for their own avatar.
+
+Please note: Lixo is in Swedish. It is made for children who read Swedish, for example at school or as a home language.
+
+READ ALOUD – WATCH THE WORDS LIGHT UP
+While your child reads aloud, Lixo's reading assistant listens and highlights each word in real time. Stuck on a word? Help is right there: hear the word, see it split into syllables or read an explanation. Nobody fails – you can always move on. Prefer to read on your own? There is a manual reading mode too.
+
+40 STORIES IN ONE BIG ADVENTURE
+Join Lixo the cat, Billy the dog and Koko the monkey on an expedition through the jungle, down into the deep sea, to a mysterious volcanic island and all the way to the center of the Earth. The texts gradually get longer and harder, and kids learn a lot about nature and our planet along the way.
+
+MATH, ENGLISH AND GEOGRAPHY
+• Math: 100 levels of addition, subtraction, number bonds to ten, carrying over tens, hundreds, telling time, money and tricky word problems.
+• English: 20 levels of everyday English words that get harder as you go (taught from Swedish).
+• Geography: 30 levels of picking the right flag and 30 levels of finding countries on the map – from the Nordic countries out to the whole world.
+• Bonus levels with mixed questions once a course is finished.
+
+220 levels in total, with gentle feedback and hints. Stars reward accuracy and reading fluency, not fast guessing.
+
+REWARDS THAT MOTIVATE
+• 1–3 stars per level.
+• Chests with items of rising rarity – from common to legendary and mythic.
+• Hundreds of items: hats, faces, capes, armor, swords, shields, shoes, tails and much more.
+• 15 characters to unlock with stars: cat, dog, fox, knight, owl, princess, bear, wizard, robot, witch, unicorn, alien, dragon, Siren Head and astronaut.
+• Trophies, achievements and daily streaks.
+• Holiday events with special items.
+
+FRIENDS VILLAGE
+Add friends when you meet, using a short code or QR code, and see their avatars and gear. There is no chat, no searchable usernames and no leaderboards. The name you give a friend is visible only to you. Friends require an internet connection.
+
+FOR PARENTS
+• A parent view protected by a math problem, with reading and math statistics, streaks, words that may need practice and common math mistakes.
+• Multiple sibling profiles on the same phone.
+• Adjustable daily goals.
+• Back up a profile to a file saved wherever you choose, and restore it whenever you like.
+• An easy-to-read, dyslexia-friendly font and read-aloud with a Swedish voice.
+
+SAFE AND AD-FREE
+• No ads and no in-app purchases.
+• No account or sign-in needed.
+• Your child's progress and statistics are stored on the phone and are not uploaded to Lixo's servers.
+• Audio is never stored. Speech recognition runs on the device whenever possible.
+• No push notifications.
+• Anonymous crash reports are sent only if a parent agrees.
+
+Lixo is in Swedish and suits children aged about 6–12.

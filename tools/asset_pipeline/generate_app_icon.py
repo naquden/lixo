@@ -758,12 +758,20 @@ def write_ios_appiconset(master_1024: Image.Image) -> None:
     )
 
 
+def write_play_store_icon(master_1024: Image.Image) -> None:
+    store_dir = ROOT / "doc" / "store"
+    store_dir.mkdir(parents=True, exist_ok=True)
+    rgb_512 = master_1024.resize((512, 512), Image.Resampling.LANCZOS).convert("RGB")
+    rgb_512.save(store_dir / "app-icon-512.png", format="PNG", optimize=True)
+
+
 def main() -> None:
     master_1024 = compose_framed_icon(1024)
     write_android_vector_drawables()
     write_android_mipmaps(master_1024)
     write_ios_appiconset(master_1024)
-    print("Generated Android adaptive vectors, mipmap PNGs, and iOS AppIcon.appiconset.")
+    write_play_store_icon(master_1024)
+    print("Generated Android adaptive vectors, mipmap PNGs, iOS AppIcon.appiconset, and Play Store 512x512 icon.")
 
 
 if __name__ == "__main__":

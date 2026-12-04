@@ -87,8 +87,11 @@ object DummyData {
         // Wardrobe: unlock a curated, visually distinctive set (prefer EPIC/LEGENDARY, 2 per
         // slot, falling back to lower rarities for slots that have none) and equip one per slot,
         // so the avatar looks flashy in screenshots instead of all-COMMON (plan 084).
-        val allItems = repo.content.active.value.items
+        // Skip blades (sword/knife/dagger) — Google Play listing must not show them.
+        val content = repo.content.active.value
+        val allItems = content.items
             .filter { it.pool == ItemPool.STANDARD && it.eventId == null && !it.retired }
+            .filterNot { isBladedWeaponForStoreListing(it.id, content.itemName(it)) }
         val curated = EquipmentSlot.entries.flatMap { slot ->
             val bySlot = allItems.filter { it.slot == slot }
             fun ofRarity(rarity: Rarity) = bySlot.filter { it.rarity == rarity }
@@ -101,7 +104,44 @@ object DummyData {
             }
         }
         curated.forEach { repo.unlockWardrobeItem(it.id) }
-        curated.distinctBy { it.slot }.forEach { repo.equipItemOnActiveProfile(it.slot, it.id) }
+        curated.distinctBy { it.slot }.forEach { item ->
+            when (item.slot) {
+                // Hands on the Play listing: no blades / flame-daggers. Right = cute prop,
+                // left = an obvious shield (fenixfjader reads as a flaming dagger at thumbnail size).
+                EquipmentSlot.HAND_RIGHT -> {
+                    val safeRight = listOf(
+                        "item_hand_right_lila_milkshake",
+                        "item_hand_right_ljusa_ogon_mikrofon",
+                        "item_hand_right_trollstav_rostbrun",
+                        "item_hand_right_trollstav_solgyllene",
+                        "item_hand_right_trollstav_kungabla",
+                    ).firstOrNull { id -> content.itemsById[id] != null }
+                    if (safeRight != null) repo.unlockWardrobeItem(safeRight)
+                    repo.equipItemOnActiveProfile(EquipmentSlot.HAND_RIGHT, safeRight)
+                }
+                EquipmentSlot.HAND_LEFT -> {
+                    // Leave empty: even "shield" props (kraken/phoenix) silhouette as blades
+                    // at Play Store thumbnail size.
+                    repo.equipItemOnActiveProfile(EquipmentSlot.HAND_LEFT, null)
+                }
+                EquipmentSlot.SHOULDERS_BACK -> {
+                    // Wings/capes can silhouette as a sheathed blade behind the avatar at
+                    // map/friends thumbnail size — leave the back empty for listing shots.
+                    repo.equipItemOnActiveProfile(EquipmentSlot.SHOULDERS_BACK, null)
+                }
+                EquipmentSlot.TAIL -> {
+                    // Comet/galaxy tails read as a purple dagger sticking out behind the avatar.
+                    val safeTail = listOf(
+                        "item_tail_kattsvans_vintervit",
+                        "item_tail_kattsvans_lavendellila",
+                        "item_tail_hundsvans_regnbags",
+                    ).firstOrNull { id -> content.itemsById[id] != null }
+                    if (safeTail != null) repo.unlockWardrobeItem(safeTail)
+                    repo.equipItemOnActiveProfile(EquipmentSlot.TAIL, safeTail)
+                }
+                else -> repo.equipItemOnActiveProfile(item.slot, item.id)
+            }
+        }
 
         // Campaign progress: levels 1..12 completed with varying stars.
         var totalStars = 0
@@ -189,7 +229,9 @@ object DummyData {
         // each is a separate fake "device" on the same FakeFriendCloud store, whose invite the
         // repo under test redeems (doc/plans/030 §4/§8).
         runBlocking {
-            listOf("friend_device_1" to "avatar_knight", "friend_device_2" to "avatar_wizard").forEach { (uid, avatarId) ->
+            // Dog + princess (not knight/wizard): knight's default silhouette includes a
+            // sheathed blade that shows up in Play Store friends shots.
+            listOf("friend_device_1" to "avatar_dog", "friend_device_2" to "avatar_princess").forEach { (uid, avatarId) ->
                 val friendDevice = FakeFriendCloud(uid, friendCloudStore)
                 val cardId = friendDevice.upsertMyCard(
                     cardId = null,
@@ -202,5 +244,18 @@ object DummyData {
         }
 
         return repo
+    }
+
+    /**
+     * Weapons / blade-like props must not appear in Google Play listing screenshots.
+     * Matches item id and localized name (ASCII-folded) so both `…_svard` ids and "Svärd" names hit.
+     */
+    private fun isBladedWeaponForStoreListing(itemId: String, itemName: String): Boolean {
+        val blob = "$itemId $itemName".lowercase()
+            .replace('ä', 'a').replace('ö', 'o').replace('å', 'a')
+        return listOf(
+            "svard", "sword", "kniv", "knife", "dolk", "dagger",
+            "yxa", "axe", "klinga", "sabel", "katana",
+        ).any { it in blob }
     }
 }
