@@ -6,15 +6,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Verifies the installed app version: versionName is "1.0.0" and versionCode (build number) is 1.
+ * Verifies the installed app version: versionName is "1.0.1" and versionCode (build number) is 2.
  */
 class AppVersionTest {
 
     @Test
-    fun installedApp_hasVersionName100_andVersionCode1() {
+    fun installedApp_hasVersionName101_andVersionCode2() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-        assertEquals("1.0.0", info.versionName)
-        assertEquals(1L, PackageInfoCompat.getLongVersionCode(info))
+        assertEquals("1.0.1", info.versionName)
+        assertEquals(2L, PackageInfoCompat.getLongVersionCode(info))
     }
 }
