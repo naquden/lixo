@@ -44,6 +44,14 @@ android {
             isMinifyEnabled = false
         }
     }
+
+    lint {
+        // MainActivity extends ComponentActivity (single-activity Compose, no Fragments).
+        // Google Play Services (play-services-basement/base) transitively pulls in
+        // androidx.fragment:1.1.0, which triggers this check whenever registerForActivityResult
+        // is used — even though FragmentActivity is never subclassed.
+        disable += "InvalidFragmentVersionForActivityResult"
+    }
 }
 
 dependencies {
