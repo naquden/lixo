@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 092 — Parent view: place name change at top, Dagliga mål at bottom, and delete always furthest down (feature) → [plan](doc/plans/092-parent-view-card-order.md)  
+  _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 7/7 (new `settings_cardOrder_nameAtTop_dailyGoalsAtBottom_deleteFurthestDown` asserts `parent_name_card < parent_open_progress_card < PARENT_GDPR_TITLE < parent_daily_goals_card < parent_delete_profile_card`; screenshots `temp/verify/092/092_parent_top.png`, `temp/verify/092/092_parent_bottom.png`), regressions `ParentRenameProfileTest`, `ParentDeleteProfileTest`, `ParentPrivacyLinkTest`, `ProfileBackupTest` all green; host `:composeApp:testAndroidHostTest` + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit b063dd9._
+
 - [x] 091 — Parent dashboard: open child progress ("Se utveckling") on its own dedicated screen instead of inline inside settings (feature) → [plan](doc/plans/091-parent-progress-dedicated-screen.md)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 6/6 (clean settings entry card without inline progress, dedicated `Ellas utveckling` progress screen, back returns unlocked; screenshots `temp/verify/091/091_settings_clean.png`, `temp/verify/091/091_progress_screen.png`), `ProfileBackupTest` 5/5, regressions `ParentRenameProfileTest` 5/5, `ParentDeleteProfileTest` 3/3, `ParentPrivacyLinkTest` 1/1; host `:composeApp:testAndroidHostTest` (incl. `parentProgressScreenTitle_usesSwedishGenitive`) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit 856b19e._
 
