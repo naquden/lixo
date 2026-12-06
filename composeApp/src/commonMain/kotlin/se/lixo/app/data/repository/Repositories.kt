@@ -675,7 +675,13 @@ class LixoRepository(
                 if (p.id != profileId || p.tutorialCompleted) p
                 else p.copy(
                     tutorialCompleted = true,
-                    appearance = p.appearance.copy(equipped = p.appearance.equipped + (EquipmentSlot.HAT to rewardId)),
+                    // Reading intro now runs the first time a reading level starts, so the child may
+                    // already have equipped another hat: unlock the starter hat, never overwrite.
+                    appearance = if (EquipmentSlot.HAT in p.appearance.equipped) {
+                        p.appearance
+                    } else {
+                        p.appearance.copy(equipped = p.appearance.equipped + (EquipmentSlot.HAT to rewardId))
+                    },
                     updatedAtEpochMillis = now
                 )
             }

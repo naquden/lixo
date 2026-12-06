@@ -85,6 +85,7 @@ import se.lixo.app.ui.screens.onboarding.FirstProfileSetupScreen
 import se.lixo.app.ui.screens.onboarding.ProfileSelectAndTutorialScreen
 import se.lixo.app.ui.screens.parent.ParentGateAndDashboardScreen
 import se.lixo.app.ui.screens.reading.ReadingActivityScreen
+import se.lixo.app.ui.screens.reading.ReadingIntroductionScreen
 import se.lixo.app.ui.screens.social.AvatarMapScreen
 import se.lixo.app.ui.screens.social.TrophiesScreen
 import se.lixo.app.ui.screens.wardrobe.WardrobeScreen
@@ -228,7 +229,6 @@ fun LixoApp(
     }
     var activeGameplayLevel by remember { mutableStateOf<CampaignLevel?>(null) }
     var activeBonusSession by remember { mutableStateOf<Pair<CampaignLevel, se.lixo.app.domain.model.HomeworkTask>?>(null) }
-    var autoStartTutorialForProfileId by remember { mutableStateOf<String?>(null) }
 
     // doc/plans/030 §7: the Google code scanner, injected into AvatarMapScreen as a plain
     // constructor parameter (not resolved from a singleton inside the screen) so instrumented
@@ -318,10 +318,11 @@ fun LixoApp(
                     ttsEngine = ttsEngine,
                     showSwedishTtsButtons = showSwedishTts,
                     onCreateProfile = { name, age ->
-                        val created = repository.createProfile(name, age)
-                        autoStartTutorialForProfileId = created.id
+                        repository.createProfile(name, age)
                         activeGameplayLevel = null
-                        currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
+                        activeBonusSession = null
+                        // The reading introduction now runs the first time a reading level starts.
+                        currentDestination = LixoMainDestination.MAP_HOME
                     }
                 )
             } else if (playingLevel != null && playingTask != null) {
@@ -329,7 +330,18 @@ fun LixoApp(
                 // Freeze the content pack for this run (doc/plans/023): a mid-run hot swap (024)
                 // must not change this run's outcome or celebration.
                 val runContent = remember(playingLevel.id, playingTask.id) { repository.content.active.value }
-                if (playingTask.type == TaskType.READING) {
+                if (playingTask.type == TaskType.READING && !activeProfile.tutorialCompleted) {
+                    // doc/plans/088: first time this profile starts a reading level.
+                    ReadingIntroductionScreen(
+                        profile = activeProfile,
+                        alignmentEngine = alignmentEngine,
+                        sttEngine = sttEngine,
+                        ttsEngine = ttsEngine,
+                        showSwedishTtsButtons = showSwedishTts,
+                        onTutorialCompleted = { profile -> repository.completeTutorial(profile.id) },
+                        onCloseToMap = { activeGameplayLevel = null; activeBonusSession = null }
+                    )
+                } else if (playingTask.type == TaskType.READING) {
                     ReadingActivityScreen(
                         level = playingLevel,
                         task = playingTask,
@@ -476,21 +488,11 @@ fun LixoApp(
                     profiles = profiles,
                     activeProfile = activeProfile,
                     content = content,
-                    sttEngine = sttEngine,
                     ttsEngine = ttsEngine,
                     showSwedishTtsButtons = showSwedishTts,
-                    onSelectProfile = { autoStartTutorialForProfileId = null; repository.selectProfile(it.id) },
+                    onSelectProfile = { repository.selectProfile(it.id) },
                     onCreateSiblingProfile = { name -> repository.createProfile(name, BalanceConfig.PROFILE_DEFAULT_AGE_YEARS) },
-                    startTutorialImmediately = autoStartTutorialForProfileId == activeProfile.id,
-                    onEnterMap = {
-                        autoStartTutorialForProfileId = null
-                        currentDestination = LixoMainDestination.MAP_HOME
-                    },
-                    onTutorialCompleted = { profile ->
-                        autoStartTutorialForProfileId = null
-                        repository.completeTutorial(profile.id)
-                        currentDestination = LixoMainDestination.MAP_HOME
-                    }
+                    onEnterMap = { currentDestination = LixoMainDestination.MAP_HOME }
                 )
             } else {
                 // Main Scaffold with Bouncy Tactile Bottom Navigation (`project.md` §4 "Bottom nav")
@@ -680,7 +682,6 @@ fun LixoApp(
                                             // No profile left: the FirstProfileSetupScreen branch takes over.
                                             activeGameplayLevel = null
                                             activeBonusSession = null
-                                            autoStartTutorialForProfileId = null
                                             currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
                                         }
                                         deleted

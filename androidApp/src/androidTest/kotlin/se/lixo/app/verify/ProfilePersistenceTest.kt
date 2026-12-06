@@ -108,7 +108,8 @@ class ProfilePersistenceTest {
         compose.onNodeWithText(LixoStrings.PROFILE_CREATE_BTN).performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText(LixoStrings.TUTORIAL_WELCOME_TITLE).assertExists()
+        // doc/plans/088: first profile lands on the map, not the reading introduction.
+        compose.onNodeWithText(LixoStrings.NAV_LEARN).assertExists()
 
         compose.waitUntil(5_000) { runBlocking { store.loadProfiles() }.any { it.displayName == "Testa" } }
 

@@ -37,14 +37,14 @@ import se.lixo.app.platform.SttEngineState
 import se.lixo.app.platform.SttProviderRank
 import se.lixo.app.platform.createPlatformTextToSpeechEngine
 import se.lixo.app.screenshots.DummyData
-import se.lixo.app.ui.screens.onboarding.ProfileSelectAndTutorialScreen
+import se.lixo.app.ui.screens.reading.ReadingIntroductionScreen
 import se.lixo.app.ui.screens.reading.ReadingActivityScreen
 import se.lixo.app.ui.theme.LixoStrings
 import se.lixo.app.ui.theme.LixoTheme
 
 /**
  * Verifies doc/plans/036-stt-false-struggled-words.md end-to-end on the real
- * [ReadingActivityScreen] / [ProfileSelectAndTutorialScreen], using an injectable fake STT engine
+ * [ReadingActivityScreen] / [ReadingIntroductionScreen], using an injectable fake STT engine
  * (modeled on [HeardWordPopupTest.SilentSttEngine]) that also records what was passed as
  * expected/upcoming words.
  */
@@ -240,18 +240,14 @@ class SttToleranceReadingTest {
         compose.setContent {
             LixoTheme {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    ProfileSelectAndTutorialScreen(
-                        profiles = listOf(profile),
-                        activeProfile = profile,
-                        content = TestContent.active,
+                    ReadingIntroductionScreen(
+                        profile = profile,
+                        alignmentEngine = remember { ForcedAlignmentEngine() },
                         sttEngine = stt,
                         ttsEngine = remember { createPlatformTextToSpeechEngine() },
                         showSwedishTtsButtons = false,
-                        onSelectProfile = {},
-                        onCreateSiblingProfile = {},
-                        startTutorialImmediately = true,
-                        onEnterMap = {},
-                        onTutorialCompleted = {}
+                        onTutorialCompleted = {},
+                        onCloseToMap = {}
                     )
                 }
             }
@@ -277,7 +273,7 @@ class SttToleranceReadingTest {
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
 
-        compose.onNodeWithText(LixoStrings.TUTORIAL_CONTINUE_TO_MAP_BTN.uppercase()).assertExists()
+        compose.onNodeWithText(LixoStrings.TUTORIAL_CONTINUE_TO_READING_BTN.uppercase()).assertExists()
         compose.onNodeWithText(LixoStrings.READING_CONTINUE_WITH_YELLOW_BTN.uppercase()).assertDoesNotExist()
 
         shot("036_tutorial_no_yellow")

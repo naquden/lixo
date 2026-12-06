@@ -31,7 +31,7 @@ class IosSmokeUiTest {
     }
 
     @Test
-    fun createProfile_startsTutorial() = runComposeUiTest {
+    fun createProfile_landsOnMap() = runComposeUiTest {
         val repo = iosRepo()
         setContent { LixoApp(repository = repo) }
         waitForIdle()
@@ -41,6 +41,9 @@ class IosSmokeUiTest {
         onNodeWithText(LixoStrings.PROFILE_CREATE_BTN).assertIsEnabled().performClick()
         waitForIdle()
 
-        onNodeWithText(LixoStrings.TUTORIAL_WELCOME_TITLE).assertExists()
+        // doc/plans/088: the reading introduction runs on the first reading level, not on first open.
+        onNodeWithText(LixoStrings.NAV_LEARN).assertExists()
+        onNodeWithText(LixoStrings.WORLD_SWEDISH_TITLE).assertExists()
+        onNodeWithText(LixoStrings.TUTORIAL_WELCOME_TITLE).assertDoesNotExist()
     }
 }

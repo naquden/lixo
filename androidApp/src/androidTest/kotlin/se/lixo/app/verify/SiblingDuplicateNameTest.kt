@@ -128,13 +128,11 @@ class SiblingDuplicateNameTest {
                         profiles = profiles,
                         activeProfile = activeProfile,
                         content = content,
-                        sttEngine = remember { SilentSttEngine() },
                         ttsEngine = remember { createPlatformTextToSpeechEngine() },
                         showSwedishTtsButtons = false,
                         onSelectProfile = { repo.selectProfile(it.id) },
                         onCreateSiblingProfile = { repo.createProfile(it, BalanceConfig.PROFILE_DEFAULT_AGE_YEARS) },
-                        onEnterMap = {},
-                        onTutorialCompleted = {}
+                        onEnterMap = {}
                     )
                 }
             }

@@ -59,7 +59,7 @@ import se.lixo.app.platform.SttEngineState
 import se.lixo.app.platform.SttProviderRank
 import se.lixo.app.platform.createPlatformTextToSpeechEngine
 import se.lixo.app.screenshots.DummyData
-import se.lixo.app.ui.screens.onboarding.ProfileSelectAndTutorialScreen
+import se.lixo.app.ui.screens.reading.ReadingIntroductionScreen
 import se.lixo.app.ui.screens.reading.ReadingActivityScreen
 import se.lixo.app.ui.theme.LixoStrings
 import se.lixo.app.ui.theme.LixoTheme
@@ -441,18 +441,14 @@ class ReadingWordLayoutStableTest {
         compose.setContent {
             LixoTheme {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    ProfileSelectAndTutorialScreen(
-                        profiles = listOf(profile),
-                        activeProfile = profile,
-                        content = TestContent.active,
+                    ReadingIntroductionScreen(
+                        profile = profile,
+                        alignmentEngine = remember { ForcedAlignmentEngine() },
                         sttEngine = stt,
                         ttsEngine = remember { createPlatformTextToSpeechEngine() },
                         showSwedishTtsButtons = false,
-                        onSelectProfile = {},
-                        onCreateSiblingProfile = {},
-                        startTutorialImmediately = true,
-                        onEnterMap = {},
-                        onTutorialCompleted = {}
+                        onTutorialCompleted = {},
+                        onCloseToMap = {}
                     )
                 }
             }

@@ -827,6 +827,31 @@ class ProfileStoreTest {
         assertEquals(otherHatId, repoB.profiles.value.single { it.id == ella.id }.appearance.equipped[EquipmentSlot.HAT])
     }
 
+    // --- doc/plans/088: reading intro runs on first reading level, so a hat may already be equipped ---
+
+    @Test
+    fun completeTutorial_keepsAlreadyEquippedHat_whenChildEarnedHatBeforeReading() = runTest {
+        val store = FakeProfileStore()
+        val repo = newRepo(store, isDebugBuild = false)
+        repo.profilesLoaded.first { it }
+        val ella = repo.createProfile("Ella", 7)
+        val rewardId = repo.content.active.value.dropRules.tutorialRewardItemId
+        val otherHatId = repo.content.active.value.itemsById.values
+            .first { it.slot == EquipmentSlot.HAT && it.id != rewardId }.id
+
+        // The child earned and equipped another hat (e.g. from Math/Geography) before reading.
+        repo.unlockWardrobeItem(otherHatId)
+        repo.equipItemOnActiveProfile(EquipmentSlot.HAT, otherHatId)
+        assertEquals(otherHatId, repo.profiles.value.single { it.id == ella.id }.appearance.equipped[EquipmentSlot.HAT])
+
+        repo.completeTutorial(ella.id)
+
+        val updated = repo.profiles.value.single { it.id == ella.id }
+        assertTrue(updated.tutorialCompleted)
+        assertEquals(otherHatId, updated.appearance.equipped[EquipmentSlot.HAT], "equipped hat must be preserved")
+        assertTrue(rewardId in repo.unlockedItemIds.value, "starter hat is still unlocked")
+    }
+
     // --- doc/plans/072: daily activity, struggled words, and math errors persist across restarts ---
 
     @Test

@@ -37,14 +37,14 @@ object LixoStrings {
     const val FIRST_PROFILE_AGE_LABEL = "Hur gammal är du?"
 
     // Tutorial
-    const val TUTORIAL_WELCOME_TITLE = "Välkommen till Lixo"
+    const val TUTORIAL_WELCOME_TITLE = "Prova att läsa högt"
     const val TUTORIAL_MIC_PROMPT =
         "När du läser sagan högt lyssnar läsassistenten och följer med bland orden i realtid."
     const val TUTORIAL_ALLOW_MIC_BTN = "Starta med röst"
     const val TUTORIAL_MANUAL_FALLBACK_BTN = "Läs själv"
     const val TUTORIAL_SKIP_BTN = "Hoppa över"
     const val TUTORIAL_REWARD_BANNER = "Bra jobbat! Du låste upp din första hatt."
-    const val TUTORIAL_CONTINUE_TO_MAP_BTN = "Börja lära dig"
+    const val TUTORIAL_CONTINUE_TO_READING_BTN = "Fortsätt till sagan"
 
     // Campaign Map
     const val MAP_STARS_LABEL = "stjärnor"

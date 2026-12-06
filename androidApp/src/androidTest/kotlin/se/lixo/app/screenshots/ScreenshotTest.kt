@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.captureToImage
@@ -30,6 +31,7 @@ import se.lixo.app.platform.AndroidPlatformContext
 import se.lixo.app.platform.createPlatformSpeechRecognitionEngine
 import se.lixo.app.platform.createPlatformTextToSpeechEngine
 import se.lixo.app.ui.LixoApp
+import se.lixo.app.ui.screens.map.MAP_LEVEL_NODE_TAG_PREFIX
 import se.lixo.app.ui.screens.math.MathActivityScreen
 import se.lixo.app.ui.screens.reading.ReadingActivityScreen
 import se.lixo.app.ui.theme.LixoColors
@@ -127,6 +129,11 @@ class ScreenshotTest {
         shot("10_first_profile_setup")
         compose.onNode(hasSetTextAction()).performTextInput("Ella")
         click(LixoStrings.PROFILE_CREATE_BTN)
+        shot("10b_map_after_first_profile")
+        // doc/plans/088: the reading introduction shows the first time a reading level starts.
+        compose.onNodeWithTag(MAP_LEVEL_NODE_TAG_PREFIX + "level_1").performScrollTo().performClick()
+        compose.waitForIdle()
+        click("STARTA BANA")
         shot("11_tutorial_intro")
         click(LixoStrings.TUTORIAL_MANUAL_FALLBACK_BTN)
         shot("12_tutorial_reading")

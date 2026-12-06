@@ -338,6 +338,14 @@ class AndroidSpeechRecognitionEngine(
     }
 
     override suspend fun startListening(languageIso: String, expectedWords: List<String>) {
+        // Reset a stale/overlapping recognizer first (matches IosSpeechRecognitionEngine). The
+        // caller's updateExpectedPosition() precedes startListening(), and cancelListening()
+        // clears upcomingWords, so keep it across the reset.
+        if (speechRecognizer != null || shouldKeepListening) {
+            val keepUpcoming = upcomingWords
+            cancelListening()
+            upcomingWords = keepUpcoming
+        }
         val ctx = context
         if (ctx == null) {
             _state.value = SttEngineState.LISTENING
