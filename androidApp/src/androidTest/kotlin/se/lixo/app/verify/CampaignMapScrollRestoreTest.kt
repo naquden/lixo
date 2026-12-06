@@ -115,7 +115,7 @@ class CampaignMapScrollRestoreTest {
         compose.onNodeWithTag(MAP_LEVEL_NODE_TAG_PREFIX + earlyLevelId).assertIsDisplayed()
         compose.onNodeWithTag(MAP_LEVEL_NODE_TAG_PREFIX + earlyLevelId).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("STARTA BANA").performClick()
+        compose.onNodeWithText("SPELA IGEN").performClick()
         compose.waitForIdle()
         // Wait briefly until we leave the map (level screen is shown).
         compose.waitUntil(10_000) {
