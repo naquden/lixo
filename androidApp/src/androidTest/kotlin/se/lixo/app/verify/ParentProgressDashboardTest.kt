@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -214,7 +215,10 @@ class ParentProgressDashboardTest {
     }
 
     @Composable
-    private fun DashboardHost(repo: LixoRepository) {
+    private fun DashboardHost(
+        repo: LixoRepository,
+        onDeleteProfile: ((String) -> Boolean)? = null
+    ) {
         val profiles by repo.profiles.collectAsState()
         val activeProfileId by repo.activeProfileId.collectAsState()
         val content by repo.content.active.collectAsState()
@@ -247,6 +251,7 @@ class ParentProgressDashboardTest {
                 onSwitchToLocalOnly = {},
                 onDeleteCloudAccount = { Result.failure(UnsupportedOperationException()) },
                 onToggleCrashlyticsConsent = {},
+                onDeleteProfile = onDeleteProfile,
                 levels = levels,
                 levelProgress = levelProgressByProfile[activeProfile.id].orEmpty(),
                 todayIso = TODAY_ISO
@@ -282,13 +287,38 @@ class ParentProgressDashboardTest {
         clickTag("parent_open_progress_btn")
     }
 
-    private fun startDashboard(uid: String): LixoRepository {
+    private fun startDashboard(
+        uid: String,
+        onDeleteProfile: ((String) -> Boolean)? = null
+    ): LixoRepository {
         val repo = newRepo(uid)
         compose.waitUntil(5_000) { repo.profilesLoaded.value }
-        compose.setContent { DashboardHost(repo) }
+        compose.setContent { DashboardHost(repo, onDeleteProfile = onDeleteProfile) }
         compose.waitForIdle()
         unlockGate()
         return repo
+    }
+
+    @Test
+    fun settings_cardOrder_nameAtTop_dailyGoalsAtBottom_deleteFurthestDown() {
+        seedFullHistory()
+        startDashboard("uid_092_order", onDeleteProfile = { true })
+
+        shot("parent_top", prefix = "092")
+
+        val nameCard = compose.onNodeWithTag("parent_name_card").getUnclippedBoundsInRoot()
+        val progressCard = compose.onNodeWithTag("parent_open_progress_card").getUnclippedBoundsInRoot()
+        val gdprTitle = compose.onNodeWithText(LixoStrings.PARENT_GDPR_TITLE).getUnclippedBoundsInRoot()
+        val dailyGoalsCard = compose.onNodeWithTag("parent_daily_goals_card").getUnclippedBoundsInRoot()
+        val deleteCard = compose.onNodeWithTag("parent_delete_profile_card").getUnclippedBoundsInRoot()
+
+        assertTrue("Expected nameCard.top (${nameCard.top}) < progressCard.top (${progressCard.top})", nameCard.top < progressCard.top)
+        assertTrue("Expected progressCard.top (${progressCard.top}) < gdprTitle.top (${gdprTitle.top})", progressCard.top < gdprTitle.top)
+        assertTrue("Expected gdprTitle.top (${gdprTitle.top}) < dailyGoalsCard.top (${dailyGoalsCard.top})", gdprTitle.top < dailyGoalsCard.top)
+        assertTrue("Expected dailyGoalsCard.top (${dailyGoalsCard.top}) < deleteCard.top (${deleteCard.top})", dailyGoalsCard.top < deleteCard.top)
+
+        compose.onNodeWithTag("parent_delete_profile_card").performScrollTo()
+        shot("parent_bottom", prefix = "092")
     }
 
     @Test

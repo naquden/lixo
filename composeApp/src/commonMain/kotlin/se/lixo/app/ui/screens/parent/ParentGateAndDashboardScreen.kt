@@ -313,62 +313,6 @@ fun ParentGateAndDashboardScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            // Dedicated progress screen entry card (doc/plans/091)
-            LixoCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("parent_open_progress_card"),
-                cornerRadius = 18.dp,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
-            ) {
-                Column {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(LixoColors.BlueTint),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            LixoIcon(icon = LixoIcons.Trophy, tint = LixoColors.Gold, size = 24.dp)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = LixoStrings.PARENT_PROGRESS_ENTRY_TITLE,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = LixoColors.TextPrimary
-                            )
-                            Text(
-                                text = LixoStrings.PARENT_PROGRESS_ENTRY_SUBTITLE,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = LixoColors.TextSecondary
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    LixoButton(
-                        onClick = { showProgressScreen = true },
-                        variant = LixoButtonVariant.PRIMARY,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("parent_open_progress_btn")
-                    ) {
-                        Text(
-                            text = LixoStrings.PARENT_OPEN_PROGRESS_BTN,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
             // Rename the active child's profile (doc/plans/050)
             var editingName by remember(activeProfile.id) { mutableStateOf(false) }
             var nameInput by remember(activeProfile.id) { mutableStateOf(activeProfile.displayName) }
@@ -386,7 +330,9 @@ fun ParentGateAndDashboardScreen(
                 if (editingName) nameFocusRequester.requestFocus()
             }
             LixoCard(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("parent_name_card"),
                 cornerRadius = 18.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
             ) {
@@ -473,108 +419,57 @@ fun ParentGateAndDashboardScreen(
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(14.dp))
 
-            // Daily Goals Steppers
+            // Dedicated progress screen entry card (doc/plans/091)
             LixoCard(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("parent_open_progress_card"),
                 cornerRadius = 18.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
             ) {
                 Column {
-                    Text(
-                        text = LixoStrings.PARENT_DAILY_GOALS_TITLE,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = LixoColors.TextPrimary
-                    )
-                    Spacer(Modifier.height(14.dp))
-
-                    // Reading Goal Stepper
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = LixoStrings.PARENT_READING_GOAL_LABEL,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = LixoColors.TextPrimary
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(LixoColors.BlueTint),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(LixoColors.Surface)
-                                    .border(1.dp, LixoColors.Border, RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        onUpdateProfileGoalsAndSettings(
-                                            activeProfile.copy(
-                                                dailyReadingGoalMinutes = (activeProfile.dailyReadingGoalMinutes - 5).coerceAtLeast(5)
-                                            )
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                LixoIcon(icon = LixoIcons.Minus, tint = LixoColors.TextPrimary, size = 18.dp)
-                            }
+                            LixoIcon(icon = LixoIcons.Trophy, tint = LixoColors.Gold, size = 24.dp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${activeProfile.dailyReadingGoalMinutes} min",
+                                text = LixoStrings.PARENT_PROGRESS_ENTRY_TITLE,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = LixoColors.TextPrimary,
-                                modifier = Modifier.width(60.dp),
-                                textAlign = TextAlign.Center
+                                color = LixoColors.TextPrimary
                             )
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(LixoColors.Surface)
-                                    .border(1.dp, LixoColors.Border, RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        onUpdateProfileGoalsAndSettings(
-                                            activeProfile.copy(
-                                                dailyReadingGoalMinutes = (activeProfile.dailyReadingGoalMinutes + 5).coerceAtMost(60)
-                                            )
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                LixoIcon(icon = LixoIcons.Plus, tint = LixoColors.TextPrimary, size = 18.dp)
-                            }
+                            Text(
+                                text = LixoStrings.PARENT_PROGRESS_ENTRY_SUBTITLE,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = LixoColors.TextSecondary
+                            )
                         }
                     }
-
-                    Spacer(Modifier.height(16.dp))
-
-                    // Tutorial Skip Switch
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
+                    Spacer(Modifier.height(12.dp))
+                    LixoButton(
+                        onClick = { showProgressScreen = true },
+                        variant = LixoButtonVariant.PRIMARY,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("parent_open_progress_btn")
                     ) {
                         Text(
-                            text = LixoStrings.PARENT_SKIP_TUTORIAL_TOGGLE,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = LixoColors.TextPrimary,
-                            modifier = Modifier.weight(1f).padding(end = 8.dp)
-                        )
-                        Switch(
-                            checked = activeProfile.tutorialSkippableByParent,
-                            onCheckedChange = { checked ->
-                                onUpdateProfileGoalsAndSettings(
-                                    activeProfile.copy(tutorialSkippableByParent = checked)
-                                )
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = LixoColors.Green
-                            )
+                            text = LixoStrings.PARENT_OPEN_PROGRESS_BTN,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White
                         )
                     }
                 }
@@ -926,11 +821,122 @@ fun ParentGateAndDashboardScreen(
                 }
             }
 
+            Spacer(Modifier.height(20.dp))
+
+            // Daily Goals Steppers
+            LixoCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("parent_daily_goals_card"),
+                cornerRadius = 18.dp,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
+            ) {
+                Column {
+                    Text(
+                        text = LixoStrings.PARENT_DAILY_GOALS_TITLE,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = LixoColors.TextPrimary
+                    )
+                    Spacer(Modifier.height(14.dp))
+
+                    // Reading Goal Stepper
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = LixoStrings.PARENT_READING_GOAL_LABEL,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = LixoColors.TextPrimary
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(LixoColors.Surface)
+                                    .border(1.dp, LixoColors.Border, RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        onUpdateProfileGoalsAndSettings(
+                                            activeProfile.copy(
+                                                dailyReadingGoalMinutes = (activeProfile.dailyReadingGoalMinutes - 5).coerceAtLeast(5)
+                                            )
+                                        )
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LixoIcon(icon = LixoIcons.Minus, tint = LixoColors.TextPrimary, size = 18.dp)
+                            }
+                            Text(
+                                text = "${activeProfile.dailyReadingGoalMinutes} min",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = LixoColors.TextPrimary,
+                                modifier = Modifier.width(60.dp),
+                                textAlign = TextAlign.Center
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(LixoColors.Surface)
+                                    .border(1.dp, LixoColors.Border, RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        onUpdateProfileGoalsAndSettings(
+                                            activeProfile.copy(
+                                                dailyReadingGoalMinutes = (activeProfile.dailyReadingGoalMinutes + 5).coerceAtMost(60)
+                                            )
+                                        )
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LixoIcon(icon = LixoIcons.Plus, tint = LixoColors.TextPrimary, size = 18.dp)
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Tutorial Skip Switch
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = LixoStrings.PARENT_SKIP_TUTORIAL_TOGGLE,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LixoColors.TextPrimary,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        Switch(
+                            checked = activeProfile.tutorialSkippableByParent,
+                            onCheckedChange = { checked ->
+                                onUpdateProfileGoalsAndSettings(
+                                    activeProfile.copy(tutorialSkippableByParent = checked)
+                                )
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = LixoColors.Green
+                            )
+                        )
+                    }
+                }
+            }
+
             // Delete this child's profile (doc/plans/086): the danger zone goes last.
             if (onDeleteProfile != null) {
                 Spacer(Modifier.height(20.dp))
                 LixoCard(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("parent_delete_profile_card"),
                     cornerRadius = 18.dp,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
                 ) {
