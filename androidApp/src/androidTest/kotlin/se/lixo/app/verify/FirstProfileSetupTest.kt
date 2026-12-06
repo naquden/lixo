@@ -9,6 +9,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -101,7 +103,7 @@ class FirstProfileSetupTest {
         compose.onNodeWithText(LixoStrings.TUTORIAL_WELCOME_TITLE).assertDoesNotExist()
         compose.onNodeWithText(LixoStrings.TUTORIAL_ALLOW_MIC_BTN.uppercase()).assertDoesNotExist()
         compose.onNodeWithText(LixoStrings.NAV_LEARN).assertExists()
-        compose.onNodeWithText(LixoStrings.WORLD_SWEDISH_TITLE).assertExists()
+        compose.onAllNodesWithText(LixoStrings.WORLD_SWEDISH_TITLE).onFirst().assertExists()
         assertTrue(!repo.profiles.value.single().tutorialCompleted)
         shot("006_02_map_after_first_profile")
 

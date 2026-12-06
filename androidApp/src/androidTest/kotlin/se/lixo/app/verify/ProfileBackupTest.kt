@@ -14,7 +14,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -378,9 +381,17 @@ class ProfileBackupTest {
         // "Ella" shows both as the sibling chip and in the name card (doc/plans/050).
         compose.onAllNodesWithText("Ella")[0].assertExists()
         compose.onNodeWithText("7").assertExists()
-        compose.onNodeWithText("12 min").performScrollTo().assertExists()
-        compose.onNodeWithText("18 st").performScrollTo().assertExists()
+        compose.onNodeWithTag("parent_progress_tab_subjects").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("parent_subject_chip_swedish").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(LixoStrings.PARENT_STAT_READING_MINUTES).performScrollTo().assertExists()
+        compose.onNode(hasText("12") and hasAnyAncestor(hasTestTag("parent_subject_stats"))).performScrollTo().assertExists()
         compose.onNodeWithText("korallrev").performScrollTo().assertExists()
+        compose.onNodeWithTag("parent_subject_chip_math").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(LixoStrings.PARENT_STAT_MATH_PROBLEMS).performScrollTo().assertExists()
+        compose.onNode(hasText("18") and hasAnyAncestor(hasTestTag("parent_subject_stats"))).performScrollTo().assertExists()
         compose.onNodeWithText("Vad blir 8 × 7?").performScrollTo().assertExists()
         compose.onNodeWithText("OlleKompis", substring = true).performScrollTo().assertExists()
         shot("import_as_new")
