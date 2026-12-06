@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 091 — Parent dashboard: open child progress ("Se utveckling") on its own dedicated screen instead of inline inside settings (feature) → [plan](doc/plans/091-parent-progress-dedicated-screen.md)  
+  _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 6/6 (clean settings entry card without inline progress, dedicated `Ellas utveckling` progress screen, back returns unlocked; screenshots `temp/verify/091/091_settings_clean.png`, `temp/verify/091/091_progress_screen.png`), `ProfileBackupTest` 5/5, regressions `ParentRenameProfileTest` 5/5, `ParentDeleteProfileTest` 3/3, `ParentPrivacyLinkTest` 1/1; host `:composeApp:testAndroidHostTest` (incl. `parentProgressScreenTitle_usesSwedishGenitive`) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit 856b19e._
+
 - [x] 090 — Level map: restore scroll after a level, reset to suggested level on fresh entry (feature) → [plan](doc/plans/090-map-scroll-restore.md)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `CampaignMapScrollRestoreTest` 4/4 (back from level restores scroll, Learn tab and profile select reset to suggested, fully starred world scrolls to earliest lowest-star level with START on last; screenshots `temp/verify/090/090_*.png`), regressions `CampaignMapLevelNumberScrollTest` 4/4, `MapCourseSelectionPersistsTest` 2/2; host `:composeApp:testAndroidHostTest` (new `progressionEngine_suggestedScrollLevelForSubject_*` + `MapScrollTargetIndexTest` cases) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commits 1b32bd4, 2d8ca51._
 
