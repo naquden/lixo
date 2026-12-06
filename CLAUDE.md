@@ -5,7 +5,7 @@
 When the user says "add feature …", "fix bug …" (or similar) in this project, do NOT implement right away. Instead:
 
 1. Investigate the codebase enough to write a concrete plan.
-2. Write the plan to `doc/plans/<NNN>-<short-kebab-slug>.md` (NNN = next free 3-digit number). Plan contains:
+2. Write the plan to `temp/plans/<NNN>-<short-kebab-slug>.md` (NNN = next free 3-digit number, continuing from `FEATURES.md` / `temp/plans/`). Plan contains:
    - **Type**: feature | bug
    - **Goal**: what the user asked, in one or two sentences
    - **Context**: relevant files (`path:line`), current behaviour, root cause for bugs
@@ -13,7 +13,7 @@ When the user says "add feature …", "fix bug …" (or similar) in this project
    - **Tests / verification**: unit tests to add/update, how to verify in the app
    - **Open questions**: anything ambiguous (keep empty if none)
 3. Add a task line to `FEATURES.md` under `## Pending`, referencing the plan:
-   `- [ ] NNN — <title> (feature|bug) → [plan](doc/plans/NNN-slug.md)`
+   `- [ ] NNN — <title> (feature|bug) → [plan](temp/plans/NNN-slug.md)`
 4. Report the plan path and a short summary. Stop there.
 
 Tasks are executed later in batch (e.g. `use workflow` with model-split-implement on all pending tasks in `FEATURES.md`). When a task is implemented, tick it (`- [x]`) and move it to `## Done`.
@@ -23,7 +23,7 @@ Tasks are executed later in batch (e.g. `use workflow` with model-split-implemen
 The workflow does not read `FEATURES.md` itself — the main agent does, in a loop that runs until `## Pending` is empty. This loop overrides the global "do not commit" rule: it commits, but never pushes.
 
 1. **Collect.** Re-read `FEATURES.md` from disk and take the `## Pending` lines, ordered by their stated dependencies (e.g. "after 001" runs after 001), otherwise by number.
-2. Turn each into a task string that points at its plan: `"NNN — <title>: implement exactly per doc/plans/NNN-slug.md (read it first)"`.
+2. Turn each into a task string that points at its plan: `"NNN — <title>: implement exactly per temp/plans/NNN-slug.md (read it first)"`.
 3. **Run** `model-split-implement` with `{ tasks: [...], batchVerify: true, commitEach: true }` and `env: { verifyMode: "android-instrumented", verifyNotes: "Device: Pixel 10 emulator (AVD Pixel_10, adb serial emulator-5554). Screen-lock PIN 111111: if locked, unlock first with `adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP && adb -s emulator-5554 shell wm dismiss-keyguard && adb -s emulator-5554 shell input text 111111 && adb -s emulator-5554 shell input keyevent KEYCODE_ENTER`. ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true -Pandroid.testInstrumentationRunnerArguments.class=<fqcn,fqcn>, using the instrumented test classes listed in each plan" }`.
    - Per task in order: opus analyse → sonnet implement → haiku build + unit tests (fix build errors immediately) → haiku **commits that task** (subject = the task string; files that were dirty before the run are never staged).
    - Then one device verification over all the committed tasks, one opus diagnosis across all failures (incl. cross-task interactions), fixes in task order with **one commit per fix** (`Fix after verify round N: …`), re-verify only failures. One opus review of the whole run (`git diff <baseSha>`) at the end.

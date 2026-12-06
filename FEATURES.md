@@ -1,31 +1,31 @@
 # Features & Bugs
 
-Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in one workflow later.
+Task queue. Each task links to a plan in `temp/plans/`. Run all pending tasks in one workflow later.
 
 ## Pending
 
 ## Done
 
-- [x] 092 — Parent view: place name change at top, Dagliga mål at bottom, and delete always furthest down (feature) → [plan](doc/plans/092-parent-view-card-order.md)  
+- [x] 092 — Parent view: place name change at top, Dagliga mål at bottom, and delete always furthest down (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 7/7 (new `settings_cardOrder_nameAtTop_dailyGoalsAtBottom_deleteFurthestDown` asserts `parent_name_card < parent_open_progress_card < PARENT_GDPR_TITLE < parent_daily_goals_card < parent_delete_profile_card`; screenshots `temp/verify/092/092_parent_top.png`, `temp/verify/092/092_parent_bottom.png`), regressions `ParentRenameProfileTest`, `ParentDeleteProfileTest`, `ParentPrivacyLinkTest`, `ProfileBackupTest` all green; host `:composeApp:testAndroidHostTest` + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit b063dd9._
 
-- [x] 091 — Parent dashboard: open child progress ("Se utveckling") on its own dedicated screen instead of inline inside settings (feature) → [plan](doc/plans/091-parent-progress-dedicated-screen.md)  
+- [x] 091 — Parent dashboard: open child progress ("Se utveckling") on its own dedicated screen instead of inline inside settings (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 6/6 (clean settings entry card without inline progress, dedicated `Ellas utveckling` progress screen, back returns unlocked; screenshots `temp/verify/091/091_settings_clean.png`, `temp/verify/091/091_progress_screen.png`), `ProfileBackupTest` 5/5, regressions `ParentRenameProfileTest` 5/5, `ParentDeleteProfileTest` 3/3, `ParentPrivacyLinkTest` 1/1; host `:composeApp:testAndroidHostTest` (incl. `parentProgressScreenTitle_usesSwedishGenitive`) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit 856b19e._
 
-- [x] 090 — Level map: restore scroll after a level, reset to suggested level on fresh entry (feature) → [plan](doc/plans/090-map-scroll-restore.md)  
+- [x] 090 — Level map: restore scroll after a level, reset to suggested level on fresh entry (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `CampaignMapScrollRestoreTest` 4/4 (back from level restores scroll, Learn tab and profile select reset to suggested, fully starred world scrolls to earliest lowest-star level with START on last; screenshots `temp/verify/090/090_*.png`), regressions `CampaignMapLevelNumberScrollTest` 4/4, `MapCourseSelectionPersistsTest` 2/2; host `:composeApp:testAndroidHostTest` (new `progressionEngine_suggestedScrollLevelForSubject_*` + `MapScrollTargetIndexTest` cases) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commits 1b32bd4, 2d8ca51._
 
-- [x] 089 — Extend Julspecial 2026 through 16 January 2027 (`endExclusive` → 2027-01-17) (feature) → [plan](doc/plans/089-extend-jul-2026-event.md)  
+- [x] 089 — Extend Julspecial 2026 through 16 January 2027 (`endExclusive` → 2027-01-17) (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `EventBannerTest` 3/3 (banner shown inside window, hidden before 2026-12-01, active on 2027-01-10 and hidden at 2027-01-17; screenshots `temp/verify/089/verify_025_*.png`); host `:composeApp:testAndroidHostTest` (`BundledPackValidTest`, `EventEngineTest` incl. `activeOnLastDayOfWindow`) + `build_pack.py` / `validate_pack.py` / `tools.tests.test_pipelines` 76/76 green. Commit a4ea26f. Ops note: run `upload_pack.py` after merge if OTA clients need the extended window._
 
 
-- [x] 088 — Reading introduction: fix voice listening (match `ReadingActivityScreen` STT lifecycle, remove legacy simulate button) and move trigger from first app open to first time starting a reading level (bug) → [plan](doc/plans/088-reading-introduction-voice-and-trigger.md)  
+- [x] 088 — Reading introduction: fix voice listening (match `ReadingActivityScreen` STT lifecycle, remove legacy simulate button) and move trigger from first app open to first time starting a reading level (bug)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): batch instrumented run green after fix round 1 — `FirstProfileSetupTest` 4/4 (lands on map, reading intro then skip → activity; screenshots `temp/verify/088/088_*.png`), `TutorialUnreadWordsTest` 6/6 (subscribe-before-startListening, no simulate button, spoken tokens + stopListening), `ProfilePersistenceTest` 3/3, `SttToleranceReadingTest` 3/3, `ReadingWordLayoutStableTest` 5/5, `SiblingDuplicateNameTest` 1/1; host `:composeApp:testAndroidHostTest` (new `completeTutorial_keepsAlreadyEquippedHat…`) + `:composeApp:compileKotlinIosSimulatorArm64` green during implement. Commits 6b6f6ff, 1fba356. Review LOW (not fixed): `READING_SIMULATE_VOICE_BTN` kept only for assertDoesNotExist; Android `startListening` cancel assumes main-thread callers._
 
-- [x] 087 — Parent dashboard: redesigned child progress view with clean subject separation, scalable drill-down details, and an improvement timeline (feature) → [plan](doc/plans/087-parent-progress-redesign.md)  
+- [x] 087 — Parent dashboard: redesigned child progress view with clean subject separation, scalable drill-down details, and an improvement timeline (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 5/5 (overview four subjects, geography≠math, growth/milestones; screenshots `temp/verify/087/087_*.png`), `DatabaseMigrationTest` 5/5 (incl. v9→v10), regressions `ParentRenameProfileTest` 5/5, `ParentPrivacyLinkTest` 1/1, `ProfileBackupTest` 5/5 (after fix round 1 subjects-tab asserts), `GeographyFlagChallengeTest` 2/2, `ParentDeleteProfileTest` 3/3; host suite green incl. `ParentProgressCalculatorTest` / `ParentPracticeLogTest` / `PracticeSubjectTest`. Review HIGH addressed in da674a2: calendar-day streak counts English/geography with reading (`CalendarDayStreakTest` 8/8). Commits f89b584, 1fba356, da674a2. LOW (not fixed): manual reading inflates wordsReadCount; pre-087 daily counters can't be split by subject._
 
-- [x] 086 — Parent dashboard: delete a child profile (feature) → [plan](doc/plans/086-parent-delete-child-profile.md)  
+- [x] 086 — Parent dashboard: delete a child profile (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentDeleteProfileTest` 3/3 (sibling delete + Room wipe + switch, cancel, last profile → first-profile setup; screenshots `temp/verify/086/086_*.png`), regressions rename/privacy/backup green in same batch; host `ProfileDeleteTest` + `FriendFlowTest#deleteProfile_deletesItsFriendCard…` green. Commits 5d7452b, 1fba356. Review LOW (not fixed): in-flight card upsert can race deleteMyCard; delete before profiles loaded is silent; confirm copy says "nivåer" vs app "banor"._
 
 - [x] 085 — In-app privacy policy link (`https://lixo-fd45d.web.app/privacy`) in Parent Dashboard GDPR card (feature)  

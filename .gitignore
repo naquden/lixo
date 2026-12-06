@@ -3,6 +3,7 @@
 **/.gradle/
 build/
 **/build/
+androidApp/release/
 .kotlin/
 **/.kotlin/
 *.iml
