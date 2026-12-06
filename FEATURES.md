@@ -6,6 +6,13 @@ Task queue. Each task links to a plan in `doc/plans/`. Run all pending tasks in 
 
 ## Done
 
+- [x] 090 — Level map: restore scroll after a level, reset to suggested level on fresh entry (feature) → [plan](doc/plans/090-map-scroll-restore.md)  
+  _Verified 2026-12-06 on emulator-5554 (Pixel_10): `CampaignMapScrollRestoreTest` 4/4 (back from level restores scroll, Learn tab and profile select reset to suggested, fully starred world scrolls to earliest lowest-star level with START on last; screenshots `temp/verify/090/090_*.png`), regressions `CampaignMapLevelNumberScrollTest` 4/4, `MapCourseSelectionPersistsTest` 2/2; host `:composeApp:testAndroidHostTest` (new `progressionEngine_suggestedScrollLevelForSubject_*` + `MapScrollTargetIndexTest` cases) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commits 1b32bd4, 2d8ca51._
+
+- [x] 089 — Extend Julspecial 2026 through 16 January 2027 (`endExclusive` → 2027-01-17) (feature) → [plan](doc/plans/089-extend-jul-2026-event.md)  
+  _Verified 2026-12-06 on emulator-5554 (Pixel_10): `EventBannerTest` 3/3 (banner shown inside window, hidden before 2026-12-01, active on 2027-01-10 and hidden at 2027-01-17; screenshots `temp/verify/089/verify_025_*.png`); host `:composeApp:testAndroidHostTest` (`BundledPackValidTest`, `EventEngineTest` incl. `activeOnLastDayOfWindow`) + `build_pack.py` / `validate_pack.py` / `tools.tests.test_pipelines` 76/76 green. Commit a4ea26f. Ops note: run `upload_pack.py` after merge if OTA clients need the extended window._
+
+
 - [x] 088 — Reading introduction: fix voice listening (match `ReadingActivityScreen` STT lifecycle, remove legacy simulate button) and move trigger from first app open to first time starting a reading level (bug) → [plan](doc/plans/088-reading-introduction-voice-and-trigger.md)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): batch instrumented run green after fix round 1 — `FirstProfileSetupTest` 4/4 (lands on map, reading intro then skip → activity; screenshots `temp/verify/088/088_*.png`), `TutorialUnreadWordsTest` 6/6 (subscribe-before-startListening, no simulate button, spoken tokens + stopListening), `ProfilePersistenceTest` 3/3, `SttToleranceReadingTest` 3/3, `ReadingWordLayoutStableTest` 5/5, `SiblingDuplicateNameTest` 1/1; host `:composeApp:testAndroidHostTest` (new `completeTutorial_keepsAlreadyEquippedHat…`) + `:composeApp:compileKotlinIosSimulatorArm64` green during implement. Commits 6b6f6ff, 1fba356. Review LOW (not fixed): `READING_SIMULATE_VOICE_BTN` kept only for assertDoesNotExist; Android `startListening` cancel assumes main-thread callers._
 
