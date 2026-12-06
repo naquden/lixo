@@ -850,7 +850,7 @@ class ProfileStoreTest {
         repoA.saveDailyActivity(record)
         repoA.logStruggledWord(ella.id, "Kretslopp", "level_21")
         repoA.logStruggledWord(ella.id, "kretslopp", "level_21")
-        repoA.logMathError(ella.id, MathProblemType.MULTIPLICATION, "Vad blir 6 × 7?", wrongAttempts = 2, hintsUsed = 1)
+        repoA.logMathError(ella.id, MathProblemType.MULTIPLICATION, "Vad blir 6 × 7?", wrongAttempts = 2, hintsUsed = 1, subject = Subject.MATH)
         repoA.awaitPendingProfileWrites()
 
         val repoB = newRepo(store, isDebugBuild = false)

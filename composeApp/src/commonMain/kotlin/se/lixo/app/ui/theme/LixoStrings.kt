@@ -1,11 +1,15 @@
 package se.lixo.app.ui.theme
 
+import kotlinx.datetime.LocalDate
 import se.lixo.app.domain.model.AchievementStrings
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.Rarity
 import se.lixo.app.domain.model.RewardSource
 import se.lixo.app.domain.model.Subject
+import se.lixo.app.domain.parent.MilestoneKind
+import se.lixo.app.domain.parent.PracticeCategory
+import se.lixo.app.domain.parent.SubjectSummary
 
 /**
  * Strongly-typed Swedish localization catalog.
@@ -223,10 +227,85 @@ object LixoStrings {
     const val PARENT_READING_GOAL_LABEL = "Läsmål per dag"
     const val PARENT_MATH_GOAL_LABEL = "Mattemål per dag"
     const val PARENT_SKIP_TUTORIAL_TOGGLE = "Tillåt att hoppa över introduktion"
-    const val PARENT_STRUGGLED_WORDS_TITLE = "Ord att öva på (sparas enbart lokalt)"
-    const val PARENT_STRUGGLED_WORDS_EMPTY = "Inga svåra ord registrerade ännu"
-    const val PARENT_MATH_PATTERNS_TITLE = "Matteutmaningar (sparas enbart lokalt)"
-    const val PARENT_MATH_PATTERNS_EMPTY = "Inga fel registrerade ännu"
+
+    // Progress (doc/plans/087)
+    const val PARENT_TAB_OVERVIEW = "Översikt"
+    const val PARENT_TAB_SUBJECTS = "Ämnen"
+    const val PARENT_TAB_GROWTH = "Utveckling"
+    const val PARENT_TILE_STARS = "Stjärnor totalt"
+    const val PARENT_TILE_ACTIVE_DAYS = "Aktiva dagar"
+    const val PARENT_TILE_LEVELS = "Klarade banor"
+    fun parentStreakValue(days: Int): String = "$days dagar"
+    fun parentBestStreak(days: Int): String = "Bästa: $days dagar"
+    fun parentSubjectSummaryLine(s: SubjectSummary): String = when (s.subject) {
+        Subject.SWEDISH -> "${s.readingMinutes} min läsning · ${s.tasksCompleted} läsuppgifter"
+        Subject.MATH -> "${s.mathProblems} tal · ${s.tasksCompleted} övningar"
+        Subject.ENGLISH -> "${s.tasksCompleted} glosövningar"
+        Subject.GEOGRAPHY -> "${s.tasksCompleted} övningar med flaggor och kartan"
+    }
+    fun parentLevelsProgress(cleared: Int, total: Int): String = "Banor: $cleared/$total"
+    fun parentOpenPracticeBadge(n: Int): String = "$n att öva"
+    const val PARENT_STAT_STARS = "Stjärnor"
+    const val PARENT_STAT_THREE_STAR_LEVELS = "Banor med 3 stjärnor"
+    const val PARENT_STAT_READING_MINUTES = "Minuter läsning"
+    const val PARENT_STAT_WORDS_READ = "Ord lästa"
+    const val PARENT_STAT_BEST_WPM = "Bästa läshastighet"
+    fun parentWpmValue(wpm: Int): String = "$wpm ord/min"
+    const val PARENT_STAT_MATH_PROBLEMS = "Lösta tal"
+    const val PARENT_STAT_TASKS = "Klarade övningar"
+    const val PARENT_SEE_GROWTH_BTN = "Se utvecklingen"
+    const val PARENT_PRACTICE_TITLE = "Att öva på"
+    const val PARENT_PRACTICE_EMPTY = "Inget att öva på just nu – bra jobbat!"
+    const val PARENT_PRACTICE_LOCAL_NOTE = "Övningsloggar sparas enbart lokalt på enheten."
+    const val PARENT_FILTER_ALL = "Alla"
+    fun parentShowMore(remaining: Int): String = "Visa fler ($remaining kvar)"
+    fun parentShowMastered(n: Int): String = "Visa det som sitter nu ($n)"
+    const val PARENT_HIDE_MASTERED = "Dölj det som sitter"
+    fun parentWordStruggled(n: Int): String = "Svårt $n ggr"
+    fun parentMistakeDetail(wrong: Int, hints: Int): String = "$wrong fel · $hints ledtrådar"
+    fun parentMasteredSince(dateLabel: String): String = "Sitter sedan $dateLabel"
+    fun practiceCategoryName(c: PracticeCategory, mathType: MathProblemType?): String = when (c) {
+        PracticeCategory.READING_WORD -> "Läsning"
+        PracticeCategory.SWEDISH_CLOZE -> "Saknade ord"
+        PracticeCategory.MATH_TYPE -> mathTypeName(mathType ?: MathProblemType.ADDITION)
+        PracticeCategory.ENGLISH_WORD -> "Glosor"
+        PracticeCategory.FLAG -> "Flaggor"
+        PracticeCategory.MAP -> "Kartan"
+    }
+    fun parentGrowthTitle(name: String): String = "Så har $name utvecklats med Lixo"
+    const val PARENT_WEEKS_TITLE = "Aktivitet senaste 8 veckorna"
+    fun parentWeekBarA11y(label: String, activeDays: Int): String = "Vecka $label: $activeDays aktiva dagar"
+    fun parentThisWeek(activeDays: Int, tasks: Int): String = "Den här veckan: $activeDays aktiva dagar · $tasks uppgifter"
+    fun parentWpmGrowth(first: Int, recent: Int): String = "Läshastighet: $first → $recent ord/min"
+    fun parentWordsRead(n: Int): String = "$n ord lästa"
+    fun parentMasteredGrowth(words: Int, problems: Int): String =
+        "$words svåra ord och $problems svåra uppgifter sitter nu"
+    fun parentLevelsClearedLine(n: Int): String = "Banor: $n klarade"
+    fun parentActiveDaysLine(n: Int): String = "$n aktiva dagar"
+    const val PARENT_MILESTONES_TITLE = "Milstolpar"
+    const val PARENT_MILESTONES_EMPTY = "Milstolparna dyker upp här när barnet börjar spela."
+    fun milestoneText(kind: MilestoneKind, value: Int): String = when (kind) {
+        MilestoneKind.STARTED -> "Började med Lixo"
+        MilestoneKind.STREAK -> "$value dagar i rad"
+        MilestoneKind.ACTIVE_DAYS -> "$value dagar med Lixo"
+        MilestoneKind.READING_TASKS -> if (value == 1) "Första läsuppgiften klar" else "$value läsuppgifter klara"
+        MilestoneKind.READING_MINUTES -> "$value minuters läsning"
+        MilestoneKind.WORDS_READ -> "$value ord lästa"
+        MilestoneKind.MATH_PROBLEMS -> "$value mattetal lösta"
+        MilestoneKind.ENGLISH_TASKS -> if (value == 1) "Första engelskaövningen" else "$value engelskaövningar"
+        MilestoneKind.GEOGRAPHY_TASKS -> if (value == 1) "Första geografiövningen" else "$value geografiövningar"
+        MilestoneKind.WORDS_MASTERED -> if (value == 1) "Första svåra ordet sitter" else "$value svåra ord sitter nu"
+        MilestoneKind.PROBLEMS_MASTERED ->
+            if (value == 1) "Första svåra uppgiften sitter" else "$value svåra uppgifter sitter nu"
+    }
+
+    private val shortMonthsSv = listOf("jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec")
+
+    /** "6 dec", or "6 dec 2025" when not in [currentYear]. */
+    fun shortDateSv(date: LocalDate, currentYear: Int): String {
+        val base = "${date.day} ${shortMonthsSv[date.month.ordinal]}"
+        return if (date.year == currentYear) base else "$base ${date.year}"
+    }
     const val PARENT_FRIENDS_OVERSIGHT_TITLE = "Kompislista"
 
     // Profile export/import ("Säkerhetskopia", doc/plans/045)

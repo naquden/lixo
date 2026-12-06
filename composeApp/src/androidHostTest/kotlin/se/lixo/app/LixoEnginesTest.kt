@@ -2507,6 +2507,36 @@ class LixoEnginesTest {
         assertEquals(1, alignmentEngine.evaluateSessionScore(slowWithUnreadYellow, referenceWpm = 40, timeRequirementSeconds = 60).starsEarned)
     }
 
+    @Test
+    fun evaluateSessionScore_reportsWordCountAndFluentWords() {
+        val words = listOf(
+            StoryWordToken(0, "Katten", "katten", isCompleted = true),
+            StoryWordToken(1, "Lixo", "lixo", isCompleted = true, needsPractice = true),
+            StoryWordToken(2, "hittar", "hittar", isCompleted = true),
+            StoryWordToken(3, "stjärnan", "stjärnan", isCompleted = false)
+        )
+        val ai = ReadingAlignmentSessionState(
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallenge = false,
+            words = words,
+            currentWordIndex = words.size,
+            struggledWordsNormalized = setOf("lixo"),
+            elapsedMillis = 10_000L,
+            isCompleted = true
+        )
+        val aiScore = alignmentEngine.evaluateSessionScore(ai, referenceWpm = 40, timeRequirementSeconds = 60)
+        assertEquals(4, aiScore.wordCount)
+        assertEquals(setOf("katten", "hittar"), aiScore.fluentWordsNormalized)
+
+        val manualScore = alignmentEngine.evaluateSessionScore(
+            ai.copy(mode = ReadingMode.MANUAL),
+            referenceWpm = 40,
+            timeRequirementSeconds = 60
+        )
+        assertEquals(4, manualScore.wordCount)
+        assertTrue(manualScore.fluentWordsNormalized.isEmpty())
+    }
+
     private class FakeLexiconCache(
         var version: Int?,
         var entries: List<DictionaryEntry>

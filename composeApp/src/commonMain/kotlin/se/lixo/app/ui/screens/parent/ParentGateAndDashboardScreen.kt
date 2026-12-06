@@ -58,10 +58,12 @@ import se.lixo.app.data.repository.AppPrivacySettings
 import se.lixo.app.domain.content.ActiveContent
 import se.lixo.app.domain.engine.MathEngine
 import se.lixo.app.domain.model.BalanceConfig
+import se.lixo.app.domain.model.CampaignLevel
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.EMAIL_BACKUP_FEATURE_ENABLED
 import se.lixo.app.domain.model.FriendProfile
+import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathErrorLog
 import se.lixo.app.domain.model.RenameProfileResult
 import se.lixo.app.domain.model.StruggledWordLog
@@ -76,6 +78,9 @@ import se.lixo.app.ui.theme.LixoColors
 import se.lixo.app.ui.theme.LixoIcon
 import se.lixo.app.ui.theme.LixoIcons
 import se.lixo.app.ui.theme.LixoStrings
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
 /**
@@ -92,6 +97,7 @@ fun ParentGateAndDashboardScreen(
     content: ActiveContent,
     dailyActivity: Map<String, DailyActivityRecord>,
     struggledWords: List<StruggledWordLog>,
+    /** Practice mistakes for every subject (math, English, flags, map, Swedish bonus), doc/plans/087. */
     mathErrors: List<MathErrorLog>,
     friends: List<FriendProfile>,
     privacySettings: AppPrivacySettings,
@@ -111,7 +117,10 @@ fun ParentGateAndDashboardScreen(
     onPrepareImport: (String) -> Result<ProfileBackup> = ::decodeProfileBackup,
     onImportBackup: suspend (ProfileBackup, ImportMode) -> Result<ChildProfile> = { _, _ -> Result.failure(UnsupportedOperationException()) },
     backupConflicts: (ProfileBackup) -> Boolean = { false },
-    onDeleteProfile: ((profileId: String) -> Boolean)? = null
+    onDeleteProfile: ((profileId: String) -> Boolean)? = null,
+    levels: List<CampaignLevel> = emptyList(),
+    levelProgress: Map<String, LevelProgress> = emptyMap(),
+    todayIso: String? = null
 ) {
     var isGateUnlocked by remember { mutableStateOf(false) }
     var challengeSeed by remember { mutableIntStateOf(7) }
@@ -409,114 +418,15 @@ fun ParentGateAndDashboardScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // 2x2 Metric Tiles
-            val totalReadingSeconds = dailyActivity.values.sumOf { it.readingSecondsCompleted }
-            val totalReadingMinutes = (totalReadingSeconds / 60).coerceAtLeast(if (totalReadingSeconds > 0) 1 else 0)
-            val totalMathProblems = dailyActivity.values.sumOf { it.mathProblemsCompleted }
-
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Metric 1: Reading
-                    LixoCard(
-                        modifier = Modifier.weight(1f),
-                        cornerRadius = 16.dp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
-                    ) {
-                        Column {
-                            LixoIcon(icon = LixoIcons.Book, tint = LixoColors.Blue, size = 22.dp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "$totalReadingMinutes min",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = LixoColors.TextPrimary
-                            )
-                            Text(
-                                text = "Mål: ${activeProfile.dailyReadingGoalMinutes} min/dag",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LixoColors.TextSecondary
-                            )
-                        }
-                    }
-
-                    // Metric 2: Math
-                    LixoCard(
-                        modifier = Modifier.weight(1f),
-                        cornerRadius = 16.dp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
-                    ) {
-                        Column {
-                            LixoIcon(icon = LixoIcons.Calculator, tint = LixoColors.GreenLip, size = 22.dp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "$totalMathProblems st",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = LixoColors.TextPrimary
-                            )
-                            Text(
-                                text = "Mål: ${activeProfile.dailyMathGoalProblems}/dag",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LixoColors.TextSecondary
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Metric 3: Streak
-                    LixoCard(
-                        modifier = Modifier.weight(1f),
-                        cornerRadius = 16.dp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
-                    ) {
-                        Column {
-                            LixoIcon(icon = LixoIcons.Flame, tint = LixoColors.Orange, size = 22.dp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "${activeProfile.currentStreakDays} dagar",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = LixoColors.TextPrimary
-                            )
-                            Text(
-                                text = "Bästa: ${activeProfile.bestStreakDays} dagar",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LixoColors.TextSecondary
-                            )
-                        }
-                    }
-
-                    // Metric 4: Stars
-                    LixoCard(
-                        modifier = Modifier.weight(1f),
-                        cornerRadius = 16.dp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
-                    ) {
-                        Column {
-                            LixoIcon(icon = LixoIcons.Star, tint = LixoColors.GoldLip, size = 22.dp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "${activeProfile.totalStars}",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = LixoColors.TextPrimary
-                            )
-                            Text(
-                                text = "Stjärnor totalt",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LixoColors.TextSecondary
-                            )
-                        }
-                    }
-                }
-            }
+            ParentProgressSection(
+                profile = activeProfile,
+                dailyActivity = dailyActivity.values.toList(),
+                struggledWords = struggledWords,
+                mistakes = mathErrors,
+                levels = levels,
+                levelProgress = levelProgress,
+                today = todayIso?.let(LocalDate::parse) ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
+            )
 
             Spacer(Modifier.height(20.dp))
 
@@ -621,122 +531,6 @@ fun ParentGateAndDashboardScreen(
                                 checkedTrackColor = LixoColors.Green
                             )
                         )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(20.dp))
-
-            // Local-Only Struggled Words
-            LixoCard(
-                modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 18.dp,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
-            ) {
-                Column {
-                    Text(
-                        text = LixoStrings.PARENT_STRUGGLED_WORDS_TITLE,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = LixoColors.TextPrimary
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    if (struggledWords.isEmpty()) {
-                        Text(
-                            text = LixoStrings.PARENT_STRUGGLED_WORDS_EMPTY,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = LixoColors.TextMuted
-                        )
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            struggledWords.forEach { log ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column {
-                                        Text(
-                                            text = log.wordNormalized,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = LixoColors.TextPrimary
-                                        )
-                                        Text(
-                                            text = log.syllables,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = LixoColors.TextSecondary
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(LixoColors.Surface)
-                                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    ) {
-                                        Text(
-                                            text = "Övat ${log.encounterCount} ggr",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = LixoColors.TextSecondary
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(20.dp))
-
-            // Local-Only Math Errors
-            LixoCard(
-                modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 18.dp,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
-            ) {
-                Column {
-                    Text(
-                        text = LixoStrings.PARENT_MATH_PATTERNS_TITLE,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = LixoColors.TextPrimary
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    if (mathErrors.isEmpty()) {
-                        Text(
-                            text = LixoStrings.PARENT_MATH_PATTERNS_EMPTY,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = LixoColors.TextMuted
-                        )
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            mathErrors.take(8).forEach { err ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = LixoStrings.mathTypeName(err.problemType),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = LixoColors.Blue
-                                        )
-                                        Text(
-                                            text = err.problemPrompt,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = LixoColors.TextPrimary
-                                        )
-                                    }
-                                    Text(
-                                        text = "${err.hintsUsedCount} ledtrådar",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = LixoColors.TextMuted
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }

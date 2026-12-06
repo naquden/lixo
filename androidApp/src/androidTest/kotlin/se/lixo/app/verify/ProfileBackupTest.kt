@@ -47,6 +47,7 @@ import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathProblemType
+import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.social.Nickname
 import se.lixo.app.platform.AndroidPlatformContext
 import se.lixo.app.platform.FileOpenResult
@@ -219,7 +220,7 @@ class ProfileBackupTest {
                 )
             )
             repo.logStruggledWord(ella.id, "korallrev", "level_39")
-            repo.logMathError(ella.id, MathProblemType.MULTIPLICATION, "Vad blir 8 × 7?", wrongAttempts = 2, hintsUsed = 1)
+            repo.logMathError(ella.id, MathProblemType.MULTIPLICATION, "Vad blir 8 × 7?", wrongAttempts = 2, hintsUsed = 1, subject = Subject.MATH)
             repo.unlockWardrobeItem(TestContent.active.itemsById.keys.first())
         }
         compose.waitForIdle()

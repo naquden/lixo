@@ -108,7 +108,9 @@ data class DailyActivityEntity(
     val mathTasksCompleted: Int,
     val englishTasksCompleted: Int,
     @ColumnInfo(defaultValue = "0") val geographyTasksCompleted: Int = 0,
-    val wordsReadCount: Int
+    val wordsReadCount: Int,
+    @ColumnInfo(defaultValue = "0") val readingWpmSum: Int = 0,
+    @ColumnInfo(defaultValue = "0") val readingWpmRuns: Int = 0
 )
 
 /**
@@ -123,7 +125,10 @@ data class StruggledWordEntity(
     val syllables: String,
     val levelId: String,
     val encounterCount: Int,
-    val lastEncounteredEpochMillis: Long
+    val lastEncounteredEpochMillis: Long,
+    @ColumnInfo(defaultValue = "0") val firstEncounteredEpochMillis: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val cleanReadCount: Int = 0,
+    @ColumnInfo(defaultValue = "NULL") val masteredAtEpochMillis: Long? = null
 )
 
 /**
@@ -138,7 +143,9 @@ data class MathErrorEntity(
     val problemPrompt: String,
     val wrongAttemptsCount: Int,
     val hintsUsedCount: Int,
-    val timestampEpochMillis: Long
+    val timestampEpochMillis: Long,
+    @ColumnInfo(defaultValue = "'math'") val subjectId: String = "math",
+    @ColumnInfo(defaultValue = "NULL") val masteredAtEpochMillis: Long? = null
 )
 
 @Entity(tableName = "dictionary_entries")

@@ -25,6 +25,10 @@ object BalanceConfig {
     /** Longest profile name (displayName) allowed, in characters. */
     const val PROFILE_NAME_MAX_LENGTH = 20
 
+    // --- Parent progress view (doc/plans/087) ---
+    /** Fluent AI-mode reads in later sessions before a struggled word counts as "sitter nu". */
+    const val PARENT_WORD_MASTERY_CLEAN_READS = 2
+
     // --- Reading Star Thresholds (§2 "Poängsättning läsning") ---
     /**
      * 3 stars: AI mode at >= 1.0x reference WPM (approx. TTS reading tempo).

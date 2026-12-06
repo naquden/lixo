@@ -20,6 +20,8 @@ import se.lixo.app.domain.model.HomeworkTask
 import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.Rarity
+import se.lixo.app.domain.model.Subject
+import se.lixo.app.domain.model.inferPracticeSubject
 import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.content.ItemPool
 import se.lixo.app.domain.social.randomNickname
@@ -220,9 +222,10 @@ object DummyData {
         listOf("riddarvagn", "porlar", "glittrande", "skogsbrynet", "mässingskompass").forEachIndexed { i, word ->
             repeat(i + 1) { repo.logStruggledWord(profileId, word, "level_${i + 1}") }
         }
-        repo.logMathError(profileId, MathProblemType.values().first(), "7 + 8 = ?", 2, 1)
+        repo.logMathError(profileId, MathProblemType.values().first(), "7 + 8 = ?", 2, 1, subject = Subject.MATH)
         MathProblemType.values().drop(1).take(2).forEachIndexed { i, type ->
-            repo.logMathError(profileId, type, "Dummy-uppgift ${i + 1}", 1 + i, 2)
+            val prompt = "Dummy-uppgift ${i + 1}"
+            repo.logMathError(profileId, type, prompt, 1 + i, 2, subject = inferPracticeSubject(type, prompt))
         }
 
         // A couple of extra friends so the Kompisbyn zig-zag layout is visible in screenshots:

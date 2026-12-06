@@ -78,6 +78,7 @@ import se.lixo.app.domain.engine.MathSessionScoreResult
 import se.lixo.app.domain.content.ActiveContent
 import se.lixo.app.domain.content.ContentItem
 import se.lixo.app.domain.model.CampaignLevel
+import se.lixo.app.domain.model.ENGLISH_VOCAB_PROMPT_PREFIX
 import se.lixo.app.domain.model.HomeworkTask
 import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.TaskType
@@ -129,6 +130,7 @@ fun MathActivityScreen(
     ttsEngine: TextToSpeechEngine,
     showSwedishTtsButtons: Boolean,
     onLogMathError: (MathProblemType, String, Int, Int) -> Unit,
+    onSolvedFirstTry: (MathProblemType, String) -> Unit = { _, _ -> },
     onFinishMathSession: (MathSessionScoreResult, Int) -> LevelCompletionOutcome,
     content: ActiveContent,
     onEquipItem: (ContentItem) -> Unit,
@@ -150,7 +152,7 @@ fun MathActivityScreen(
                     se.lixo.app.domain.model.MathProblem(
                         id = item.id,
                         type = MathProblemType.WORD_PROBLEM,
-                        promptSv = "Vad betyder ordet \"${item.englishWord}\"?\n(${item.simpleSentenceEn})",
+                        promptSv = "$ENGLISH_VOCAB_PROMPT_PREFIX \"${item.englishWord}\"?\n(${item.simpleSentenceEn})",
                         promptEmphasisSv = item.englishWord,
                         correctAnswer = item.swedishTranslation,
                         choices = choiceLists[idx],
@@ -476,7 +478,12 @@ fun MathActivityScreen(
 
                         if (isCorrect) {
                             haptics.success(SfxCue.ANSWER_CORRECT)
-                            if (updatedState.wrongAttempts > 0 || updatedState.hintsRevealed > 0) {
+                            if (updatedState.solvedOnFirstTry) {
+                                onSolvedFirstTry(
+                                    currentAttempt.problem.type,
+                                    currentAttempt.problem.promptSv
+                                )
+                            } else if (updatedState.wrongAttempts > 0 || updatedState.hintsRevealed > 0) {
                                 onLogMathError(
                                     currentAttempt.problem.type,
                                     currentAttempt.problem.promptSv,

@@ -94,7 +94,11 @@ data class ReadingScoreResult(
     val eligibleForGift: Boolean,
     val eligibleForPronunciationAchievement: Boolean,
     val eligibleForTimedChallengeReward: Boolean,
-    val struggledWordsToLog: List<String>
+    val struggledWordsToLog: List<String>,
+    /** Total words in the session (doc/plans/087: "ord lästa"). */
+    val wordCount: Int = 0,
+    /** AI mode only: words read without needing practice, used for "sitter nu" (doc/plans/087). */
+    val fluentWordsNormalized: Set<String> = emptySet()
 )
 
 /**
@@ -505,7 +509,8 @@ class ForcedAlignmentEngine {
                 eligibleForGift = false,
                 eligibleForPronunciationAchievement = false,
                 eligibleForTimedChallengeReward = false,
-                struggledWordsToLog = emptyList()
+                struggledWordsToLog = emptyList(),
+                wordCount = state.words.size
             )
         }
 
@@ -538,7 +543,12 @@ class ForcedAlignmentEngine {
             eligibleForGift = true,
             eligibleForPronunciationAchievement = noStruggledWords,
             eligibleForTimedChallengeReward = beatTimeChallenge,
-            struggledWordsToLog = struggledWordsToLog
+            struggledWordsToLog = struggledWordsToLog,
+            wordCount = state.words.size,
+            fluentWordsNormalized = state.words
+                .filter { it.isCompleted && !it.needsPractice }
+                .map { it.normalizedText.lowercase() }
+                .toSet() - struggledWordsToLog.map { it.lowercase() }.toSet()
         )
     }
 

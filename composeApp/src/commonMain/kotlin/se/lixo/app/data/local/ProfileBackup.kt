@@ -19,6 +19,8 @@ import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathErrorLog
 import se.lixo.app.domain.model.StruggledWordLog
+import se.lixo.app.domain.model.Subject
+import se.lixo.app.domain.model.inferPracticeSubject
 import se.lixo.app.domain.social.Nickname
 
 /** doc/plans/045 §A: the format tag written to every exported profile backup file. */
@@ -105,7 +107,9 @@ data class BackupDailyActivity(
     val mathTasksCompleted: Int = 0,
     val englishTasksCompleted: Int = 0,
     val geographyTasksCompleted: Int = 0,
-    val wordsReadCount: Int = 0
+    val wordsReadCount: Int = 0,
+    val readingWpmSum: Int = 0,
+    val readingWpmRuns: Int = 0
 )
 
 @Serializable
@@ -115,7 +119,10 @@ data class BackupStruggledWord(
     val syllables: String = "",
     val levelId: String = "",
     val encounterCount: Int = 1,
-    val lastEncounteredEpochMillis: Long = 0L
+    val lastEncounteredEpochMillis: Long = 0L,
+    val firstEncounteredEpochMillis: Long = 0L,
+    val cleanReadCount: Int = 0,
+    val masteredAtEpochMillis: Long? = null
 )
 
 @Serializable
@@ -125,7 +132,9 @@ data class BackupMathError(
     val problemPrompt: String,
     val wrongAttemptsCount: Int = 0,
     val hintsUsedCount: Int = 0,
-    val timestampEpochMillis: Long = 0L
+    val timestampEpochMillis: Long = 0L,
+    val subject: String? = null,
+    val masteredAtEpochMillis: Long? = null
 )
 
 @Serializable
@@ -323,7 +332,9 @@ internal fun DailyActivityRecord.toBackup(): BackupDailyActivity = BackupDailyAc
     mathTasksCompleted = mathTasksCompleted,
     englishTasksCompleted = englishTasksCompleted,
     geographyTasksCompleted = geographyTasksCompleted,
-    wordsReadCount = wordsReadCount
+    wordsReadCount = wordsReadCount,
+    readingWpmSum = readingWpmSum,
+    readingWpmRuns = readingWpmRuns
 )
 
 internal fun BackupDailyActivity.toDomain(profileId: String): DailyActivityRecord = DailyActivityRecord(
@@ -335,7 +346,9 @@ internal fun BackupDailyActivity.toDomain(profileId: String): DailyActivityRecor
     mathTasksCompleted = mathTasksCompleted,
     englishTasksCompleted = englishTasksCompleted,
     geographyTasksCompleted = geographyTasksCompleted,
-    wordsReadCount = wordsReadCount
+    wordsReadCount = wordsReadCount,
+    readingWpmSum = readingWpmSum,
+    readingWpmRuns = readingWpmRuns
 )
 
 internal fun StruggledWordLog.toBackup(): BackupStruggledWord = BackupStruggledWord(
@@ -344,7 +357,10 @@ internal fun StruggledWordLog.toBackup(): BackupStruggledWord = BackupStruggledW
     syllables = syllables,
     levelId = levelId,
     encounterCount = encounterCount,
-    lastEncounteredEpochMillis = lastEncounteredEpochMillis
+    lastEncounteredEpochMillis = lastEncounteredEpochMillis,
+    firstEncounteredEpochMillis = firstEncounteredEpochMillis,
+    cleanReadCount = cleanReadCount,
+    masteredAtEpochMillis = masteredAtEpochMillis
 )
 
 internal fun BackupStruggledWord.toDomain(profileId: String): StruggledWordLog {
@@ -356,7 +372,10 @@ internal fun BackupStruggledWord.toDomain(profileId: String): StruggledWordLog {
         syllables = syllables,
         levelId = levelId,
         encounterCount = encounterCount.coerceAtLeast(1),
-        lastEncounteredEpochMillis = lastEncounteredEpochMillis
+        lastEncounteredEpochMillis = lastEncounteredEpochMillis,
+        firstEncounteredEpochMillis = firstEncounteredEpochMillis.takeIf { it > 0L } ?: lastEncounteredEpochMillis,
+        cleanReadCount = cleanReadCount.coerceAtLeast(0),
+        masteredAtEpochMillis = masteredAtEpochMillis
     )
 }
 
@@ -366,18 +385,25 @@ internal fun MathErrorLog.toBackup(): BackupMathError = BackupMathError(
     problemPrompt = problemPrompt,
     wrongAttemptsCount = wrongAttemptsCount,
     hintsUsedCount = hintsUsedCount,
-    timestampEpochMillis = timestampEpochMillis
+    timestampEpochMillis = timestampEpochMillis,
+    subject = subject.id,
+    masteredAtEpochMillis = masteredAtEpochMillis
 )
 
-internal fun BackupMathError.toDomain(profileId: String): MathErrorLog = MathErrorLog(
-    id = id.ifBlank { "me_${profileId}_$timestampEpochMillis" },
-    profileId = profileId,
-    problemType = resolveMathProblemType(problemType),
-    problemPrompt = problemPrompt,
-    wrongAttemptsCount = wrongAttemptsCount,
-    hintsUsedCount = hintsUsedCount,
-    timestampEpochMillis = timestampEpochMillis
-)
+internal fun BackupMathError.toDomain(profileId: String): MathErrorLog {
+    val type = resolveMathProblemType(problemType)
+    return MathErrorLog(
+        id = id.ifBlank { "me_${profileId}_$timestampEpochMillis" },
+        profileId = profileId,
+        problemType = type,
+        problemPrompt = problemPrompt,
+        wrongAttemptsCount = wrongAttemptsCount,
+        hintsUsedCount = hintsUsedCount,
+        timestampEpochMillis = timestampEpochMillis,
+        subject = Subject.entries.firstOrNull { it.id == this.subject } ?: inferPracticeSubject(type, problemPrompt),
+        masteredAtEpochMillis = masteredAtEpochMillis
+    )
+}
 
 internal fun FriendProfile.toBackup(): BackupFriend = BackupFriend(
     userId = userId,

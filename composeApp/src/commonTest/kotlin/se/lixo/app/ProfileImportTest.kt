@@ -23,6 +23,7 @@ import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.FriendProfile
 import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathProblemType
+import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.social.Nickname
 
 class ProfileImportTest {
@@ -355,7 +356,7 @@ class ProfileImportTest {
         )
         source.saveDailyActivity(activity)
         source.logStruggledWord(ellaSeed.id, "Djungel", "level_1")
-        source.logMathError(ellaSeed.id, MathProblemType.SUBTRACTION, "Vad blir 14 - 8?", wrongAttempts = 2, hintsUsed = 1)
+        source.logMathError(ellaSeed.id, MathProblemType.SUBTRACTION, "Vad blir 14 - 8?", wrongAttempts = 2, hintsUsed = 1, subject = Subject.MATH)
         source.awaitPendingProfileWrites()
 
         val backup = source.buildProfileBackup(ellaSeed.id)!!
@@ -420,7 +421,7 @@ class ProfileImportTest {
         repo.profilesLoaded.first { it }
         repo.saveDailyActivity(DailyActivityRecord(ella.id, "2026-11-26", readingSecondsCompleted = 120))
         repo.logStruggledWord(ella.id, "korallrev", "level_39")
-        repo.logMathError(ella.id, MathProblemType.ADDITION, "Vad blir 5 + 7?", wrongAttempts = 1, hintsUsed = 0)
+        repo.logMathError(ella.id, MathProblemType.ADDITION, "Vad blir 5 + 7?", wrongAttempts = 1, hintsUsed = 0, subject = Subject.MATH)
         repo.awaitPendingProfileWrites()
 
         val backup = repo.buildProfileBackup(ella.id)!!
@@ -429,7 +430,7 @@ class ProfileImportTest {
         store.saveFriend(ella.id, FriendProfile("friend_extra", "card_extra", Nickname(9, 9, 9), AvatarAppearance()))
         repo.saveDailyActivity(DailyActivityRecord(ella.id, "2026-11-27", readingSecondsCompleted = 60))
         repo.logStruggledWord(ella.id, "vulkan", "level_53")
-        repo.logMathError(ella.id, MathProblemType.DIVISION, "Vad blir 12 / 3?", wrongAttempts = 2, hintsUsed = 2)
+        repo.logMathError(ella.id, MathProblemType.DIVISION, "Vad blir 12 / 3?", wrongAttempts = 2, hintsUsed = 2, subject = Subject.MATH)
         repo.awaitPendingProfileWrites()
 
         repo.importProfileBackup(backup, ImportMode.REPLACE_EXISTING).getOrThrow()

@@ -145,6 +145,18 @@ enum class MathProblemType(val id: String, val swedishNameKey: String) {
     MAP("map", "math_type_map")
 }
 
+/** Prompt prefixes used to recover the subject of legacy practice-mistake rows (doc/plans/087). */
+const val ENGLISH_VOCAB_PROMPT_PREFIX = "Vad betyder ordet"
+const val SWEDISH_CLOZE_PROMPT_PREFIX = "Vilket ord saknas?"
+
+/** Subject of a pre-087 [MathErrorLog] row that has no stored subject. */
+fun inferPracticeSubject(type: MathProblemType, prompt: String): Subject = when {
+    type == MathProblemType.FLAG || type == MathProblemType.MAP -> Subject.GEOGRAPHY
+    type == MathProblemType.WORD_PROBLEM && prompt.startsWith(ENGLISH_VOCAB_PROMPT_PREFIX) -> Subject.ENGLISH
+    type == MathProblemType.WORD_PROBLEM && prompt.startsWith(SWEDISH_CLOZE_PROMPT_PREFIX) -> Subject.SWEDISH
+    else -> Subject.MATH
+}
+
 /**
  * A single "which flag does X have?" question for the geography world (plan 037).
  * `countryIso2` is the correct answer; `distractorIso2` are the 3 wrong choices. Both are
@@ -388,11 +400,17 @@ data class StruggledWordLog(
     val syllables: String,
     val levelId: String,
     val encounterCount: Int,
-    val lastEncounteredEpochMillis: Long
+    val lastEncounteredEpochMillis: Long,
+    val firstEncounteredEpochMillis: Long = lastEncounteredEpochMillis,
+    /** Fluent AI-mode reads since the last struggle (doc/plans/087). */
+    val cleanReadCount: Int = 0,
+    /** Set once the word was read fluently in enough later sessions; cleared when the child struggles again. */
+    val masteredAtEpochMillis: Long? = null
 )
 
 /**
- * Local-only log of math errors and hint usage by category for Parent View (project.md §5).
+ * Local-only practice-mistake log for every multiple-choice subject (math, English, flags, map, Swedish
+ * bonus cloze). One row per occurrence of a mistake. Shown in Parent View (project.md §5, doc/plans/087).
  * NEVER uploaded to cloud.
  */
 @Serializable
@@ -403,7 +421,10 @@ data class MathErrorLog(
     val problemPrompt: String,
     val wrongAttemptsCount: Int,
     val hintsUsedCount: Int,
-    val timestampEpochMillis: Long
+    val timestampEpochMillis: Long,
+    val subject: Subject = inferPracticeSubject(problemType, problemPrompt),
+    /** Set when the same prompt was later solved on the first try ("sitter nu"). */
+    val masteredAtEpochMillis: Long? = null
 )
 
 /**
@@ -419,8 +440,18 @@ data class DailyActivityRecord(
     val mathTasksCompleted: Int = 0,
     val englishTasksCompleted: Int = 0,
     val geographyTasksCompleted: Int = 0,
-    val wordsReadCount: Int = 0
+    val wordsReadCount: Int = 0,
+    val readingWpmSum: Int = 0,
+    val readingWpmRuns: Int = 0
 )
+
+/** Today's record after one finished multiple-choice run (math/English/geography/Swedish bonus), doc/plans/087. */
+fun DailyActivityRecord.afterPracticeRun(subject: Subject, problemCount: Int): DailyActivityRecord = when (subject) {
+    Subject.MATH -> copy(mathTasksCompleted = mathTasksCompleted + 1, mathProblemsCompleted = mathProblemsCompleted + problemCount)
+    Subject.ENGLISH -> copy(englishTasksCompleted = englishTasksCompleted + 1)
+    Subject.GEOGRAPHY -> copy(geographyTasksCompleted = geographyTasksCompleted + 1)
+    Subject.SWEDISH -> copy(readingTasksCompleted = readingTasksCompleted + 1)
+}
 
 /**
  * One action a challenge chain (ladder) tracks. See plan doc/plans/014-achievement-ladders.md.

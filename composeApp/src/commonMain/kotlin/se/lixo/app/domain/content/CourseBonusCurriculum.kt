@@ -8,6 +8,7 @@ import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathProblem
 import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.Rarity
+import se.lixo.app.domain.model.SWEDISH_CLOZE_PROMPT_PREFIX
 import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.model.TaskType
 
@@ -243,7 +244,7 @@ object CourseBonusCurriculum {
             MathProblem(
                 id = "sv_bonus_q_${idx + 1}",
                 type = MathProblemType.WORD_PROBLEM,
-                promptSv = "Vilket ord saknas?\n\"$masked\"",
+                promptSv = "$SWEDISH_CLOZE_PROMPT_PREFIX\n\"$masked\"",
                 correctAnswer = target,
                 choices = choices,
                 hintStep1Sv = "Ordet börjar på '${target.first().uppercaseChar()}'.",

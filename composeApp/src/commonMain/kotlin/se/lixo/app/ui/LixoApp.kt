@@ -66,6 +66,7 @@ import se.lixo.app.domain.model.DailyActivityRecord
 import se.lixo.app.domain.model.EMAIL_BACKUP_FEATURE_ENABLED
 import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.model.TaskType
+import se.lixo.app.domain.model.afterPracticeRun
 import se.lixo.app.platform.EmailLinkAuthDispatcher
 import se.lixo.app.platform.FriendDeepLinkDispatcher
 import se.lixo.app.platform.PlatformBackHandler
@@ -341,6 +342,7 @@ fun LixoApp(
                             scoreResult.struggledWordsToLog.forEach { word ->
                                 repository.logStruggledWord(activeProfile.id, word, playingLevel.id)
                             }
+                            repository.recordFluentWords(activeProfile.id, scoreResult.fluentWordsNormalized)
                             val todayIso = repository.currentLocalDateIso()
                             val prevProgress = levelProgressByProfile[activeProfile.id]?.get(playingLevel.id)
                             val clearedLevelsCountBeforeRun = levelProgressByProfile[activeProfile.id].orEmpty().size
@@ -381,7 +383,12 @@ fun LixoApp(
                             repository.saveDailyActivity(
                                 todayRecord.copy(
                                     readingSecondsCompleted = todayRecord.readingSecondsCompleted + elapsedSeconds,
-                                    readingTasksCompleted = todayRecord.readingTasksCompleted + 1
+                                    readingTasksCompleted = todayRecord.readingTasksCompleted + 1,
+                                    wordsReadCount = todayRecord.wordsReadCount + scoreResult.wordCount,
+                                    readingWpmSum = todayRecord.readingWpmSum +
+                                        if (scoreResult.eligibleForGift && scoreResult.achievedWpm > 0) scoreResult.achievedWpm else 0,
+                                    readingWpmRuns = todayRecord.readingWpmRuns +
+                                        if (scoreResult.eligibleForGift && scoreResult.achievedWpm > 0) 1 else 0
                                 )
                             )
                             outcome
@@ -400,7 +407,13 @@ fun LixoApp(
                         ttsEngine = ttsEngine,
                         showSwedishTtsButtons = showSwedishTts,
                         onLogMathError = { type, prompt, wrong, hints ->
-                            repository.logMathError(activeProfile.id, type, prompt, wrong, hints)
+                            repository.logMathError(
+                                activeProfile.id, type, prompt, wrong, hints,
+                                subject = playingLevel.subject
+                            )
+                        },
+                        onSolvedFirstTry = { _, prompt ->
+                            repository.markPracticeSolvedFirstTry(activeProfile.id, playingLevel.subject, prompt)
                         },
                         onFinishMathSession = { scoreResult, elapsedSeconds ->
                             val todayIso = repository.currentLocalDateIso()
@@ -449,16 +462,7 @@ fun LixoApp(
                             repository.saveLevelProgress(outcome.updatedLevelProgress)
                             outcome.newlyUnlockedItems.forEach { repository.unlockWardrobeItem(it.id) }
                             repository.saveDailyActivity(
-                                if (playingLevel.subject == Subject.GEOGRAPHY) {
-                                    todayRecord.copy(
-                                        geographyTasksCompleted = todayRecord.geographyTasksCompleted + 1
-                                    )
-                                } else {
-                                    todayRecord.copy(
-                                        mathTasksCompleted = todayRecord.mathTasksCompleted + 1,
-                                        mathProblemsCompleted = todayRecord.mathProblemsCompleted + scoreResult.totalProblems
-                                    )
-                                }
+                                todayRecord.afterPracticeRun(playingLevel.subject, scoreResult.totalProblems)
                             )
                             outcome
                         },
@@ -680,7 +684,10 @@ fun LixoApp(
                                             currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
                                         }
                                         deleted
-                                    }
+                                    },
+                                    levels = levels,
+                                    levelProgress = levelProgressByProfile[activeProfile.id].orEmpty(),
+                                    todayIso = repository.currentLocalDateIso()
                                 )
                             }
                             LixoMainDestination.CONTENT_PREVIEW -> {

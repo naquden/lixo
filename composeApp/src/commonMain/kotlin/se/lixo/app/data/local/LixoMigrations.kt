@@ -46,6 +46,10 @@ val MIGRATION_8_9: Migration = object : Migration(8, 9) {
     override fun migrate(connection: SQLiteConnection) = migrateV8ToV9(connection)
 }
 
+val MIGRATION_9_10: Migration = object : Migration(9, 10) {
+    override fun migrate(connection: SQLiteConnection) = migrateV9ToV10(connection)
+}
+
 val LIXO_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_1_8,
     MIGRATION_2_8,
@@ -54,8 +58,75 @@ val LIXO_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_5_8,
     MIGRATION_6_8,
     MIGRATION_7_8,
-    MIGRATION_8_9
+    MIGRATION_8_9,
+    MIGRATION_9_10
 )
+
+/** Doc/plans/087: practice subject + mastery columns, per-day reading speed. Purely additive and idempotent. */
+internal fun migrateV9ToV10(connection: SQLiteConnection) {
+    // math_error_log: subject tag + mastery.
+    var cols = connection.tableColumns("math_error_log")
+    if (cols.isEmpty()) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `math_error_log` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `problemTypeId` TEXT NOT NULL, `problemPrompt` TEXT NOT NULL, `wrongAttemptsCount` INTEGER NOT NULL, `hintsUsedCount` INTEGER NOT NULL, `timestampEpochMillis` INTEGER NOT NULL, `subjectId` TEXT NOT NULL DEFAULT 'math', `masteredAtEpochMillis` INTEGER DEFAULT NULL, PRIMARY KEY(`id`))"
+        )
+    } else {
+        val subjectAdded = "subjectId" !in cols
+        if (subjectAdded) {
+            connection.execSQL("ALTER TABLE `math_error_log` ADD COLUMN `subjectId` TEXT NOT NULL DEFAULT 'math'")
+        }
+        if ("masteredAtEpochMillis" !in cols) {
+            connection.execSQL("ALTER TABLE `math_error_log` ADD COLUMN `masteredAtEpochMillis` INTEGER DEFAULT NULL")
+        }
+        if (subjectAdded) {
+            connection.execSQL(
+                "UPDATE `math_error_log` SET `subjectId` = 'geography' WHERE lower(`problemTypeId`) IN ('flag','map')"
+            )
+            connection.execSQL(
+                "UPDATE `math_error_log` SET `subjectId` = 'english' WHERE lower(`problemTypeId`) = 'word_problem' AND `problemPrompt` LIKE 'Vad betyder ordet%'"
+            )
+            connection.execSQL(
+                "UPDATE `math_error_log` SET `subjectId` = 'swedish' WHERE lower(`problemTypeId`) = 'word_problem' AND `problemPrompt` LIKE 'Vilket ord saknas?%'"
+            )
+        }
+    }
+
+    // struggled_words_log: first encounter + mastery.
+    cols = connection.tableColumns("struggled_words_log")
+    if (cols.isEmpty()) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `struggled_words_log` (`id` TEXT NOT NULL, `profileId` TEXT NOT NULL, `wordNormalized` TEXT NOT NULL, `syllables` TEXT NOT NULL, `levelId` TEXT NOT NULL, `encounterCount` INTEGER NOT NULL, `lastEncounteredEpochMillis` INTEGER NOT NULL, `firstEncounteredEpochMillis` INTEGER NOT NULL DEFAULT 0, `cleanReadCount` INTEGER NOT NULL DEFAULT 0, `masteredAtEpochMillis` INTEGER DEFAULT NULL, PRIMARY KEY(`id`))"
+        )
+    } else {
+        if ("firstEncounteredEpochMillis" !in cols) {
+            connection.execSQL("ALTER TABLE `struggled_words_log` ADD COLUMN `firstEncounteredEpochMillis` INTEGER NOT NULL DEFAULT 0")
+        }
+        connection.execSQL(
+            "UPDATE `struggled_words_log` SET `firstEncounteredEpochMillis` = `lastEncounteredEpochMillis` WHERE `firstEncounteredEpochMillis` = 0"
+        )
+        if ("cleanReadCount" !in cols) {
+            connection.execSQL("ALTER TABLE `struggled_words_log` ADD COLUMN `cleanReadCount` INTEGER NOT NULL DEFAULT 0")
+        }
+        if ("masteredAtEpochMillis" !in cols) {
+            connection.execSQL("ALTER TABLE `struggled_words_log` ADD COLUMN `masteredAtEpochMillis` INTEGER DEFAULT NULL")
+        }
+    }
+
+    // daily_activity_log: per-day reading speed.
+    cols = connection.tableColumns("daily_activity_log")
+    if (cols.isEmpty()) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `daily_activity_log` (`profileId` TEXT NOT NULL, `calendarDateIso` TEXT NOT NULL, `readingSecondsCompleted` INTEGER NOT NULL, `readingTasksCompleted` INTEGER NOT NULL, `mathProblemsCompleted` INTEGER NOT NULL, `mathTasksCompleted` INTEGER NOT NULL, `englishTasksCompleted` INTEGER NOT NULL, `geographyTasksCompleted` INTEGER NOT NULL DEFAULT 0, `wordsReadCount` INTEGER NOT NULL, `readingWpmSum` INTEGER NOT NULL DEFAULT 0, `readingWpmRuns` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`profileId`, `calendarDateIso`))"
+        )
+    } else {
+        if ("readingWpmSum" !in cols) {
+            connection.execSQL("ALTER TABLE `daily_activity_log` ADD COLUMN `readingWpmSum` INTEGER NOT NULL DEFAULT 0")
+        }
+        if ("readingWpmRuns" !in cols) {
+            connection.execSQL("ALTER TABLE `daily_activity_log` ADD COLUMN `readingWpmRuns` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+}
 
 internal fun migrateV8ToV9(connection: SQLiteConnection) {
     val cols = connection.tableColumns("daily_activity_log")

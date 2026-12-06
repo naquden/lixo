@@ -1007,7 +1007,10 @@ class LixoRepository(
                 val existing = currentList[idx]
                 existing.copy(
                     encounterCount = existing.encounterCount + 1,
-                    lastEncounteredEpochMillis = now
+                    lastEncounteredEpochMillis = now,
+                    // Struggling again re-opens the word (doc/plans/087).
+                    cleanReadCount = 0,
+                    masteredAtEpochMillis = null
                 ).also { currentList[idx] = it }
             } else {
                 StruggledWordLog(
@@ -1017,7 +1020,8 @@ class LixoRepository(
                     syllables = syllables,
                     levelId = levelId,
                     encounterCount = 1,
-                    lastEncounteredEpochMillis = now
+                    lastEncounteredEpochMillis = now,
+                    firstEncounteredEpochMillis = now
                 ).also { currentList.add(it) }
             }
             savedEntry = updated
@@ -1036,7 +1040,8 @@ class LixoRepository(
         problemType: MathProblemType,
         problemPrompt: String,
         wrongAttempts: Int,
-        hintsUsed: Int
+        hintsUsed: Int,
+        subject: Subject
     ) {
         val now = Clock.System.now().toEpochMilliseconds()
         val entry = MathErrorLog(
@@ -1046,13 +1051,76 @@ class LixoRepository(
             problemPrompt = problemPrompt,
             wrongAttemptsCount = wrongAttempts,
             hintsUsedCount = hintsUsed,
-            timestampEpochMillis = now
+            timestampEpochMillis = now,
+            subject = subject
         )
         _mathErrorsByProfile.update { map ->
             val currentList = map[profileId].orEmpty()
             map + (profileId to (listOf(entry) + currentList))
         }
         enqueueProfileWrite { saveMathError(entry) }
+    }
+
+    /**
+     * The child solved [prompt] on the first try (no wrong attempt, no hint): earlier mistakes with the same
+     * subject and prompt now "sitter" (doc/plans/087). No-op when nothing matches.
+     */
+    fun markPracticeSolvedFirstTry(profileId: String, subject: Subject, prompt: String) {
+        val now = Clock.System.now().toEpochMilliseconds()
+        var changed: List<MathErrorLog> = emptyList()
+        _mathErrorsByProfile.update { map ->
+            val current = map[profileId].orEmpty()
+            val updatedRows = mutableListOf<MathErrorLog>()
+            val newList = current.map { row ->
+                if (row.masteredAtEpochMillis == null && row.subject == subject &&
+                    row.problemPrompt == prompt && row.timestampEpochMillis <= now
+                ) {
+                    row.copy(masteredAtEpochMillis = now).also { updatedRows.add(it) }
+                } else {
+                    row
+                }
+            }
+            changed = updatedRows
+            if (updatedRows.isEmpty()) map else map + (profileId to newList)
+        }
+        changed.forEach { row -> enqueueProfileWrite { saveMathError(row) } }
+    }
+
+    /**
+     * A reading session ended with these words read fluently (AI mode). Open struggled words gain a clean read and
+     * are mastered after [BalanceConfig.PARENT_WORD_MASTERY_CLEAN_READS] of them (doc/plans/087).
+     */
+    fun recordFluentWords(profileId: String, fluentWordsNormalized: Set<String>) {
+        if (fluentWordsNormalized.isEmpty()) return
+        val now = Clock.System.now().toEpochMilliseconds()
+        var changed: List<StruggledWordLog> = emptyList()
+        _struggledWordsByProfile.update { map ->
+            val current = map[profileId].orEmpty()
+            val updatedRows = mutableListOf<StruggledWordLog>()
+            val newList = current.map { row ->
+                if (row.masteredAtEpochMillis == null && row.wordNormalized in fluentWordsNormalized) {
+                    val clean = row.cleanReadCount + 1
+                    row.copy(
+                        cleanReadCount = clean,
+                        masteredAtEpochMillis = if (clean >= BalanceConfig.PARENT_WORD_MASTERY_CLEAN_READS) now else null
+                    ).also { updatedRows.add(it) }
+                } else {
+                    row
+                }
+            }
+            changed = updatedRows
+            if (updatedRows.isEmpty()) {
+                map
+            } else {
+                map + (
+                    profileId to newList.sortedWith(
+                        compareByDescending<StruggledWordLog> { it.encounterCount }
+                            .thenByDescending { it.lastEncounteredEpochMillis }
+                    )
+                )
+            }
+        }
+        changed.forEach { row -> enqueueProfileWrite { saveStruggledWord(row) } }
     }
 
     fun lookupDictionaryWord(rawWord: String): DictionaryEntry {

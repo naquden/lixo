@@ -6,7 +6,9 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 
 /**
- * Schema version 9 (`doc/plans/072-profile-export-import-all-data.md`): adds
+ * Schema version 10 (`doc/plans/087-parent-progress-redesign.md`): practice subject + mastery columns on
+ * `math_error_log`/`struggled_words_log` and per-day reading speed on `daily_activity_log` (`9 -> 10`).
+ * v9 (`doc/plans/072-profile-export-import-all-data.md`) added
  * `DailyActivityEntity.geographyTasksCompleted` (`8 -> 9`) on top of the v8 migration baseline
  * (`1..7 -> 8`, `doc/plans/062-version-0-2-0-and-room-migration.md`) in [LIXO_MIGRATIONS]. Every
  * future `version` bump MUST add a matching `Migration` in [LIXO_MIGRATIONS] -- there is no
@@ -31,7 +33,7 @@ import androidx.room.RoomDatabaseConstructor
         ContentPackMetaEntity::class,
         ContentPackChunkEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 @ConstructedBy(LixoDatabaseConstructor::class)

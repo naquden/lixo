@@ -14,6 +14,8 @@ import se.lixo.app.domain.model.LevelProgress
 import se.lixo.app.domain.model.MathErrorLog
 import se.lixo.app.domain.model.MathProblemType
 import se.lixo.app.domain.model.StruggledWordLog
+import se.lixo.app.domain.model.Subject
+import se.lixo.app.domain.model.inferPracticeSubject
 import se.lixo.app.domain.social.Nickname
 
 internal const val LEGACY_DEFAULT_PRIMARY_TINT_HEX = 0xFFF5A623L
@@ -224,7 +226,9 @@ internal fun DailyActivityRecord.toEntity(): DailyActivityEntity = DailyActivity
     mathTasksCompleted = mathTasksCompleted,
     englishTasksCompleted = englishTasksCompleted,
     geographyTasksCompleted = geographyTasksCompleted,
-    wordsReadCount = wordsReadCount
+    wordsReadCount = wordsReadCount,
+    readingWpmSum = readingWpmSum,
+    readingWpmRuns = readingWpmRuns
 )
 
 internal fun DailyActivityEntity.toDomain(): DailyActivityRecord = DailyActivityRecord(
@@ -236,7 +240,9 @@ internal fun DailyActivityEntity.toDomain(): DailyActivityRecord = DailyActivity
     mathTasksCompleted = mathTasksCompleted,
     englishTasksCompleted = englishTasksCompleted,
     geographyTasksCompleted = geographyTasksCompleted,
-    wordsReadCount = wordsReadCount
+    wordsReadCount = wordsReadCount,
+    readingWpmSum = readingWpmSum,
+    readingWpmRuns = readingWpmRuns
 )
 
 internal fun StruggledWordLog.toEntity(): StruggledWordEntity = StruggledWordEntity(
@@ -246,7 +252,10 @@ internal fun StruggledWordLog.toEntity(): StruggledWordEntity = StruggledWordEnt
     syllables = syllables,
     levelId = levelId,
     encounterCount = encounterCount,
-    lastEncounteredEpochMillis = lastEncounteredEpochMillis
+    lastEncounteredEpochMillis = lastEncounteredEpochMillis,
+    firstEncounteredEpochMillis = firstEncounteredEpochMillis,
+    cleanReadCount = cleanReadCount,
+    masteredAtEpochMillis = masteredAtEpochMillis
 )
 
 internal fun StruggledWordEntity.toDomain(): StruggledWordLog = StruggledWordLog(
@@ -256,7 +265,10 @@ internal fun StruggledWordEntity.toDomain(): StruggledWordLog = StruggledWordLog
     syllables = syllables,
     levelId = levelId,
     encounterCount = encounterCount,
-    lastEncounteredEpochMillis = lastEncounteredEpochMillis
+    lastEncounteredEpochMillis = lastEncounteredEpochMillis,
+    firstEncounteredEpochMillis = firstEncounteredEpochMillis.takeIf { it > 0 } ?: lastEncounteredEpochMillis,
+    cleanReadCount = cleanReadCount,
+    masteredAtEpochMillis = masteredAtEpochMillis
 )
 
 internal fun resolveMathProblemType(raw: String): MathProblemType =
@@ -271,15 +283,22 @@ internal fun MathErrorLog.toEntity(): MathErrorEntity = MathErrorEntity(
     problemPrompt = problemPrompt,
     wrongAttemptsCount = wrongAttemptsCount,
     hintsUsedCount = hintsUsedCount,
-    timestampEpochMillis = timestampEpochMillis
+    timestampEpochMillis = timestampEpochMillis,
+    subjectId = subject.id,
+    masteredAtEpochMillis = masteredAtEpochMillis
 )
 
-internal fun MathErrorEntity.toDomain(): MathErrorLog = MathErrorLog(
-    id = id,
-    profileId = profileId,
-    problemType = resolveMathProblemType(problemTypeId),
-    problemPrompt = problemPrompt,
-    wrongAttemptsCount = wrongAttemptsCount,
-    hintsUsedCount = hintsUsedCount,
-    timestampEpochMillis = timestampEpochMillis
-)
+internal fun MathErrorEntity.toDomain(): MathErrorLog {
+    val type = resolveMathProblemType(problemTypeId)
+    return MathErrorLog(
+        id = id,
+        profileId = profileId,
+        problemType = type,
+        problemPrompt = problemPrompt,
+        wrongAttemptsCount = wrongAttemptsCount,
+        hintsUsedCount = hintsUsedCount,
+        timestampEpochMillis = timestampEpochMillis,
+        subject = Subject.entries.firstOrNull { it.id == subjectId } ?: inferPracticeSubject(type, problemPrompt),
+        masteredAtEpochMillis = masteredAtEpochMillis
+    )
+}

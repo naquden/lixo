@@ -27,6 +27,7 @@ import se.lixo.app.domain.content.AvatarAppearance
 import se.lixo.app.domain.model.ChildProfile
 import se.lixo.app.domain.model.EquipmentSlot
 import se.lixo.app.domain.model.MathProblemType
+import se.lixo.app.domain.model.Subject
 import se.lixo.app.domain.social.Nickname
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -88,7 +89,9 @@ class ProfileBackupTest {
                 mathTasksCompleted = 2,
                 englishTasksCompleted = 1,
                 geographyTasksCompleted = 3,
-                wordsReadCount = 95
+                wordsReadCount = 95,
+                readingWpmSum = 82,
+                readingWpmRuns = 2
             )
         ),
         struggledWords = listOf(
@@ -98,7 +101,10 @@ class ProfileBackupTest {
                 syllables = "djung-el",
                 levelId = "level_1",
                 encounterCount = 3,
-                lastEncounteredEpochMillis = 4_000L
+                lastEncounteredEpochMillis = 4_000L,
+                firstEncounteredEpochMillis = 1_000L,
+                cleanReadCount = 2,
+                masteredAtEpochMillis = 4_500L
             )
         ),
         mathErrors = listOf(
@@ -108,7 +114,9 @@ class ProfileBackupTest {
                 problemPrompt = "Vad blir 7 × 8?",
                 wrongAttemptsCount = 2,
                 hintsUsedCount = 1,
-                timestampEpochMillis = 5_000L
+                timestampEpochMillis = 5_000L,
+                subject = "math",
+                masteredAtEpochMillis = 5_500L
             )
         ),
         friends = listOf(
@@ -275,5 +283,61 @@ class ProfileBackupTest {
             .toEpochMilliseconds()
         assertEquals("lixo-EllaÅ1-2026-11-12.json", profileBackupFileName("Ella Å/1", nowMillis, TimeZone.UTC))
         assertTrue(profileBackupFileName("///", nowMillis, TimeZone.UTC).startsWith("lixo-profil-"))
+    }
+
+    @Test
+    fun practiceFields_roundTripThroughDomain() {
+        val decoded = decodeProfileBackup(encodeProfileBackup(sampleBackup())).getOrThrow()
+        assertEquals(1, decoded.schemaVersion)
+
+        val error = decoded.mathErrors!!.single().toDomain("profile_ella")
+        assertEquals(Subject.MATH, error.subject)
+        assertEquals(5_500L, error.masteredAtEpochMillis)
+
+        val word = decoded.struggledWords!!.single().toDomain("profile_ella")
+        assertEquals(1_000L, word.firstEncounteredEpochMillis)
+        assertEquals(2, word.cleanReadCount)
+        assertEquals(4_500L, word.masteredAtEpochMillis)
+
+        val daily = decoded.dailyActivity!!.single().toDomain("profile_ella")
+        assertEquals(82, daily.readingWpmSum)
+        assertEquals(2, daily.readingWpmRuns)
+    }
+
+    @Test
+    fun decode_oldMistakeRowsWithoutSubject_inferSubjectFromTypeAndPrompt() {
+        val json = """
+            {
+              "format":"lixo-profile-backup",
+              "schemaVersion":1,
+              "exportedAtEpochMillis":1,
+              "profile":{"id":"p","displayName":"P"},
+              "dailyActivity":[{"calendarDateIso":"2026-11-01","readingSecondsCompleted":60}],
+              "struggledWords":[{"wordNormalized":"djungel","lastEncounteredEpochMillis":7000}],
+              "mathErrors":[
+                {"id":"a","problemType":"flag","problemPrompt":"Vilken flagga har Peru?","timestampEpochMillis":1},
+                {"id":"b","problemType":"map","problemPrompt":"Klicka på Peru på kartan!","timestampEpochMillis":2},
+                {"id":"c","problemType":"word_problem","problemPrompt":"Vad betyder ordet \"dog\"?\n(I have a dog.)","timestampEpochMillis":3},
+                {"id":"d","problemType":"word_problem","problemPrompt":"Vilket ord saknas?\n\"k_tten\"","timestampEpochMillis":4},
+                {"id":"e","problemType":"addition","problemPrompt":"Vad blir 5 + 7?","timestampEpochMillis":5}
+              ]
+            }
+        """.trimIndent()
+        val decoded = decodeProfileBackup(json).getOrThrow()
+        assertEquals(1, decoded.schemaVersion)
+        assertEquals(
+            listOf(Subject.GEOGRAPHY, Subject.GEOGRAPHY, Subject.ENGLISH, Subject.SWEDISH, Subject.MATH),
+            decoded.mathErrors!!.map { it.toDomain("p").subject }
+        )
+        assertTrue(decoded.mathErrors!!.all { it.toDomain("p").masteredAtEpochMillis == null })
+
+        val daily = decoded.dailyActivity!!.single().toDomain("p")
+        assertEquals(0, daily.readingWpmSum)
+        assertEquals(0, daily.readingWpmRuns)
+
+        val word = decoded.struggledWords!!.single().toDomain("p")
+        assertEquals(7000L, word.firstEncounteredEpochMillis)
+        assertEquals(0, word.cleanReadCount)
+        assertNull(word.masteredAtEpochMillis)
     }
 }
