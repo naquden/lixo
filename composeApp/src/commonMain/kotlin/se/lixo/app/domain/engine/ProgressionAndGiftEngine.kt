@@ -494,8 +494,7 @@ class ProgressionAndGiftEngine(
                 mathProblemsCompleted = todayActivityBeforeRun.mathProblemsCompleted + 5
             )
             Subject.ENGLISH -> todayActivityBeforeRun.copy(
-                englishTasksCompleted = todayActivityBeforeRun.englishTasksCompleted + 1,
-                readingTasksCompleted = todayActivityBeforeRun.readingTasksCompleted + 1
+                englishTasksCompleted = todayActivityBeforeRun.englishTasksCompleted + 1
             )
             Subject.GEOGRAPHY -> todayActivityBeforeRun.copy(
                 geographyTasksCompleted = todayActivityBeforeRun.geographyTasksCompleted + 1
@@ -842,6 +841,10 @@ class ProgressionAndGiftEngine(
     /**
      * Evaluates calendar-day streak (`project.md` §2 "Per kalenderdag kl. 00–24 lokal tid.
      * Tills vidare: en streak-dag = ett avklarat uppdrag per kategori (t.ex. en läsning och ett matteuppdrag)").
+     *
+     * Rule: a day counts when there is ≥1 reading task AND ≥1 non-reading practice task
+     * (math OR English OR geography). Subject counters stay separate for the parent dashboard
+     * (doc/plans/087); only this evaluator combines the non-reading subjects.
      */
     fun evaluateCalendarDayStreak(
         currentStreakDays: Int,
@@ -851,7 +854,8 @@ class ProgressionAndGiftEngine(
     ): StreakEvaluationResult {
         val qualifiesToday =
             todayActivity.readingTasksCompleted >= BalanceConfig.STREAK_REQUIRED_READING_TASKS_PER_DAY &&
-            todayActivity.mathTasksCompleted >= BalanceConfig.STREAK_REQUIRED_MATH_TASKS_PER_DAY
+            (todayActivity.mathTasksCompleted + todayActivity.englishTasksCompleted + todayActivity.geographyTasksCompleted) >=
+            BalanceConfig.STREAK_REQUIRED_MATH_TASKS_PER_DAY
 
         if (!qualifiesToday) {
             return StreakEvaluationResult(

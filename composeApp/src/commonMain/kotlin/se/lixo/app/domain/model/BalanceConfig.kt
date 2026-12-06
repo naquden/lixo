@@ -159,7 +159,8 @@ object BalanceConfig {
     // --- Streak Rules (§2 "Streak") ---
     /**
      * A calendar day (00:00–24:00 local time) counts as a streak day when the child
-     * completes at least 1 reading task AND 1 math task (one per core category).
+     * completes at least 1 reading task AND 1 non-reading practice task (math, English or geography).
+     * [STREAK_REQUIRED_MATH_TASKS_PER_DAY] is the count of non-reading practice tasks required.
      */
     const val STREAK_REQUIRED_READING_TASKS_PER_DAY = 1
     const val STREAK_REQUIRED_MATH_TASKS_PER_DAY = 1
