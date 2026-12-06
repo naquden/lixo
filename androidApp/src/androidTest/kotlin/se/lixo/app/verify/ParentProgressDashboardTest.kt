@@ -105,10 +105,10 @@ class ParentProgressDashboardTest {
         ctx.deleteDatabase(TEST_DB)
     }
 
-    private fun shot(name: String) {
+    private fun shot(name: String, prefix: String = "087") {
         compose.waitForIdle()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-        File(outDir, "087_$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(outDir, "${prefix}_$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun openStore(): ProfileStore = createAndroidProfileStore(ctx, TEST_DB)
@@ -278,6 +278,10 @@ class ParentProgressDashboardTest {
         compose.waitForIdle()
     }
 
+    private fun openProgress() {
+        clickTag("parent_open_progress_btn")
+    }
+
     private fun startDashboard(uid: String): LixoRepository {
         val repo = newRepo(uid)
         compose.waitUntil(5_000) { repo.profilesLoaded.value }
@@ -288,9 +292,37 @@ class ParentProgressDashboardTest {
     }
 
     @Test
+    fun settings_showsProgressEntryNotInlineProgress_andBackReturnsUnlocked() {
+        seedFullHistory()
+        startDashboard("uid_091_split")
+
+        compose.onNodeWithTag("parent_open_progress_btn")
+            .performScrollTo()
+            .assertExists()
+            .assertTextEquals(LixoStrings.PARENT_OPEN_PROGRESS_BTN)
+        assertText(LixoStrings.PARENT_DAILY_GOALS_TITLE)
+        compose.onNodeWithTag("parent_progress_tab_overview").assertDoesNotExist()
+        compose.onNodeWithTag("parent_subject_row_swedish").assertDoesNotExist()
+        shot("settings_clean", prefix = "091")
+
+        openProgress()
+        assertText(LixoStrings.parentProgressScreenTitle("Ella"))
+        compose.onNodeWithTag("parent_progress_tab_overview").assertExists()
+        assertNoText(LixoStrings.PARENT_DAILY_GOALS_TITLE)
+        assertNoText(LixoStrings.PARENT_BACKUP_TITLE)
+        shot("progress_screen", prefix = "091")
+
+        clickTag("parent_progress_back")
+        compose.onNodeWithTag("parent_open_progress_btn").performScrollTo().assertExists()
+        assertText(LixoStrings.PARENT_DAILY_GOALS_TITLE)
+        assertNoText(LixoStrings.PARENT_GATE_TITLE)
+    }
+
+    @Test
     fun overview_showsAllFourSubjectsAndTiles() {
         seedFullHistory()
         startDashboard("uid_087_overview")
+        openProgress()
 
         listOf("swedish", "math", "english", "geography").forEach {
             compose.onNodeWithTag("parent_subject_row_$it").performScrollTo().assertExists()
@@ -308,6 +340,7 @@ class ParentProgressDashboardTest {
     fun subjects_geographyAndEnglishNotUnderMath() {
         seedFullHistory()
         startDashboard("uid_087_subjects")
+        openProgress()
 
         clickTag("parent_subject_row_math")
         assertText(MATH_PROMPT)
@@ -335,6 +368,7 @@ class ParentProgressDashboardTest {
     fun subjects_paginationAndMastered() {
         seedFullHistory()
         startDashboard("uid_087_pagination")
+        openProgress()
 
         clickTag("parent_progress_tab_subjects")
         clickTag("parent_subject_chip_swedish")
@@ -360,6 +394,7 @@ class ParentProgressDashboardTest {
     fun growth_showsWeeksWpmAndMilestones() {
         seedFullHistory()
         startDashboard("uid_087_growth")
+        openProgress()
 
         clickTag("parent_progress_tab_growth")
         compose.onNodeWithTag("parent_timeline_weeks").performScrollTo().assertExists()
@@ -438,6 +473,7 @@ class ParentProgressDashboardTest {
         compose.runOnIdle { showDashboard = true }
         compose.waitForIdle()
         unlockGate()
+        openProgress()
 
         clickTag("parent_progress_tab_subjects")
         clickTag("parent_subject_chip_geography")

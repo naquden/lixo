@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +59,7 @@ import se.lixo.app.domain.parent.SubjectSummary
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
+import se.lixo.app.ui.theme.LixoCircleIconButton
 import se.lixo.app.ui.theme.LixoColors
 import se.lixo.app.ui.theme.LixoIcon
 import se.lixo.app.ui.theme.LixoIcons
@@ -71,8 +75,113 @@ private const val MILESTONE_PAGE_MORE = 10
 private val progressCardPadding = PaddingValues(18.dp)
 
 /**
+ * Shared sibling profile switcher row used on both parent settings and the dedicated progress screen.
+ */
+@Composable
+internal fun SiblingProfileSwitcher(
+    profiles: List<ChildProfile>,
+    activeProfile: ChildProfile,
+    onSelectProfile: (ChildProfile) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        profiles.forEach { child ->
+            val isSelected = child.id == activeProfile.id
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (isSelected) LixoColors.Green else LixoColors.Surface)
+                    .then(
+                        if (!isSelected) Modifier.border(1.dp, LixoColors.Border, RoundedCornerShape(12.dp))
+                        else Modifier
+                    )
+                    .clickable { onSelectProfile(child) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = child.displayName,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
+                    color = if (isSelected) Color.White else LixoColors.TextPrimary
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Dedicated full-screen child progress dashboard (doc/plans/091), opened from Parent Settings.
+ */
+@Composable
+internal fun ParentProgressScreen(
+    profiles: List<ChildProfile>,
+    activeProfile: ChildProfile,
+    dailyActivity: Collection<DailyActivityRecord>,
+    struggledWords: List<StruggledWordLog>,
+    mistakes: List<MathErrorLog>,
+    levels: List<CampaignLevel>,
+    levelProgress: Map<String, LevelProgress>,
+    today: LocalDate,
+    onSelectProfile: (ChildProfile) -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LixoColors.Background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 20.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            LixoCircleIconButton(
+                icon = LixoIcons.ArrowBack,
+                onClick = onBack,
+                modifier = Modifier.testTag("parent_progress_back")
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = LixoStrings.parentProgressScreenTitle(activeProfile.displayName),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = LixoColors.TextPrimary,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        if (profiles.size > 1) {
+            Spacer(Modifier.height(14.dp))
+            SiblingProfileSwitcher(
+                profiles = profiles,
+                activeProfile = activeProfile,
+                onSelectProfile = onSelectProfile
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        ParentProgressSection(
+            profile = activeProfile,
+            dailyActivity = dailyActivity,
+            struggledWords = struggledWords,
+            mistakes = mistakes,
+            levels = levels,
+            levelProgress = levelProgress,
+            today = today
+        )
+
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+/**
  * Child progress for the parent dashboard (doc/plans/087): Översikt | Ämnen | Utveckling.
- * Plain `Column`s only (no lazy lists): it lives inside the dashboard's vertical scroll.
+ * Plain `Column`s only (no lazy lists): it lives inside the screen's vertical scroll.
  * Never renders the bare child name (the rename/delete tests count exact-match name nodes).
  */
 @Composable

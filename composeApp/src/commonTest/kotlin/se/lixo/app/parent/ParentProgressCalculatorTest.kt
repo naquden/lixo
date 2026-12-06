@@ -17,6 +17,7 @@ import se.lixo.app.domain.parent.MilestoneKind
 import se.lixo.app.domain.parent.ParentProgressCalculator
 import se.lixo.app.domain.parent.ParentProgressInsights
 import se.lixo.app.domain.parent.PracticeCategory
+import se.lixo.app.ui.theme.LixoStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -317,5 +318,13 @@ class ParentProgressCalculatorTest {
         assertEquals(2, swedish.readingMinutes)
         assertEquals(90, swedish.wordsRead)
         assertEquals(0, summary(insights, Subject.MATH).wordsRead)
+    }
+
+    @Test
+    fun parentProgressScreenTitle_usesSwedishGenitive() {
+        assertEquals("Ellas utveckling", LixoStrings.parentProgressScreenTitle("Ella"))
+        assertEquals("Max utveckling", LixoStrings.parentProgressScreenTitle("Max"))
+        assertEquals("Nils utveckling", LixoStrings.parentProgressScreenTitle("Nils"))
+        assertEquals("Boaz utveckling", LixoStrings.parentProgressScreenTitle("Boaz"))
     }
 }

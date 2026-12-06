@@ -327,6 +327,8 @@ class ProfileBackupTest {
 
         compose.waitUntil(5_000) { repo.profiles.value.first { it.displayName == "Ella" }.totalStars == 7 }
         compose.onNodeWithText(LixoStrings.parentBackupRestored("Ella")).performScrollTo().assertExists()
+        compose.onNodeWithTag("parent_open_progress_btn").performScrollTo().performClick()
+        compose.waitForIdle()
         compose.onNodeWithText("7").assertExists()
         compose.waitUntil(5_000) {
             runBlocking { createAndroidProfileStore(ctx, TEST_DB).loadLevelProgress() }
@@ -380,6 +382,9 @@ class ProfileBackupTest {
         compose.onNodeWithText("Tom").assertExists()
         // "Ella" shows both as the sibling chip and in the name card (doc/plans/050).
         compose.onAllNodesWithText("Ella")[0].assertExists()
+        compose.onNodeWithText("OlleKompis", substring = true).performScrollTo().assertExists()
+        compose.onNodeWithTag("parent_open_progress_btn").performScrollTo().performClick()
+        compose.waitForIdle()
         compose.onNodeWithText("7").assertExists()
         compose.onNodeWithTag("parent_progress_tab_subjects").performScrollTo().performClick()
         compose.waitForIdle()
@@ -393,7 +398,6 @@ class ProfileBackupTest {
         compose.onNodeWithText(LixoStrings.PARENT_STAT_MATH_PROBLEMS).performScrollTo().assertExists()
         compose.onNode(hasText("18") and hasAnyAncestor(hasTestTag("parent_subject_stats"))).performScrollTo().assertExists()
         compose.onNodeWithText("Vad blir 8 × 7?").performScrollTo().assertExists()
-        compose.onNodeWithText("OlleKompis", substring = true).performScrollTo().assertExists()
         shot("import_as_new")
 
         compose.waitUntil(5_000) {

@@ -70,6 +70,7 @@ import se.lixo.app.domain.model.StruggledWordLog
 import se.lixo.app.domain.model.isProfileNameTaken
 import se.lixo.app.platform.FileOpenResult
 import se.lixo.app.platform.FileSaveResult
+import se.lixo.app.platform.PlatformBackHandler
 import se.lixo.app.platform.ProfileFilePicker
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
@@ -86,9 +87,9 @@ import kotlin.time.Clock
 /**
  * Duolingo-styled Parent Gate & Dashboard:
  * - Clean math security gate for adults.
- * - 2x2 clear metric tiles for learning progress.
+ * - Entry card ("Se utveckling") opening the dedicated [ParentProgressScreen] without leaving the unlocked gate.
  * - Single-line aligned stepper controls for daily goals.
- * - GDPR and pedagogical logs presented in clean white cards without clutter.
+ * - Profile management, backup, GDPR and privacy settings presented in clean white cards without clutter.
  */
 @Composable
 fun ParentGateAndDashboardScreen(
@@ -123,6 +124,7 @@ fun ParentGateAndDashboardScreen(
     todayIso: String? = null
 ) {
     var isGateUnlocked by remember { mutableStateOf(false) }
+    var showProgressScreen by remember { mutableStateOf(false) }
     var challengeSeed by remember { mutableIntStateOf(7) }
     val (challengePrompt, challengeAnswer) = remember(challengeSeed) {
         mathEngine.generateParentGateChallenge(challengeSeed)
@@ -154,7 +156,24 @@ fun ParentGateAndDashboardScreen(
     var pendingDeleteProfile by remember { mutableStateOf<ChildProfile?>(null) }
     var deleteStatus by remember { mutableStateOf<String?>(null) }
 
-    Column(
+    PlatformBackHandler(enabled = isGateUnlocked && showProgressScreen) {
+        showProgressScreen = false
+    }
+
+    if (isGateUnlocked && showProgressScreen) {
+        ParentProgressScreen(
+            profiles = profiles,
+            activeProfile = activeProfile,
+            dailyActivity = dailyActivity.values.toList(),
+            struggledWords = struggledWords,
+            mistakes = mathErrors,
+            levels = levels,
+            levelProgress = levelProgress,
+            today = todayIso?.let(LocalDate::parse) ?: Clock.System.todayIn(TimeZone.currentSystemDefault()),
+            onSelectProfile = onSelectProfile,
+            onBack = { showProgressScreen = false }
+        )
+    } else Column(
         modifier = Modifier
             .fillMaxSize()
             .background(LixoColors.Background)
@@ -283,28 +302,66 @@ fun ParentGateAndDashboardScreen(
             Spacer(Modifier.height(14.dp))
 
             // Sibling profile switcher
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                profiles.forEach { child ->
-                    val isSelected = child.id == activeProfile.id
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) LixoColors.Green else LixoColors.Surface)
-                            .then(
-                                if (!isSelected) Modifier.border(1.dp, LixoColors.Border, RoundedCornerShape(12.dp))
-                                else Modifier
+            SiblingProfileSwitcher(
+                profiles = profiles,
+                activeProfile = activeProfile,
+                onSelectProfile = { child ->
+                    deleteStatus = null
+                    onSelectProfile(child)
+                }
+            )
+
+            Spacer(Modifier.height(14.dp))
+
+            // Dedicated progress screen entry card (doc/plans/091)
+            LixoCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("parent_open_progress_card"),
+                cornerRadius = 18.dp,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
+            ) {
+                Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(LixoColors.BlueTint),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LixoIcon(icon = LixoIcons.Trophy, tint = LixoColors.Gold, size = 24.dp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = LixoStrings.PARENT_PROGRESS_ENTRY_TITLE,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = LixoColors.TextPrimary
                             )
-                            .clickable {
-                                deleteStatus = null
-                                onSelectProfile(child)
-                            }
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            Text(
+                                text = LixoStrings.PARENT_PROGRESS_ENTRY_SUBTITLE,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = LixoColors.TextSecondary
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    LixoButton(
+                        onClick = { showProgressScreen = true },
+                        variant = LixoButtonVariant.PRIMARY,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("parent_open_progress_btn")
                     ) {
                         Text(
-                            text = child.displayName,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
-                            color = if (isSelected) Color.White else LixoColors.TextPrimary
+                            text = LixoStrings.PARENT_OPEN_PROGRESS_BTN,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White
                         )
                     }
                 }
@@ -415,18 +472,6 @@ fun ParentGateAndDashboardScreen(
                     }
                 }
             }
-
-            Spacer(Modifier.height(20.dp))
-
-            ParentProgressSection(
-                profile = activeProfile,
-                dailyActivity = dailyActivity.values.toList(),
-                struggledWords = struggledWords,
-                mistakes = mathErrors,
-                levels = levels,
-                levelProgress = levelProgress,
-                today = todayIso?.let(LocalDate::parse) ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
-            )
 
             Spacer(Modifier.height(20.dp))
 

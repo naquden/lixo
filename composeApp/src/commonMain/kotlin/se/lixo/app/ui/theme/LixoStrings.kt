@@ -228,7 +228,11 @@ object LixoStrings {
     const val PARENT_MATH_GOAL_LABEL = "Mattemål per dag"
     const val PARENT_SKIP_TUTORIAL_TOGGLE = "Tillåt att hoppa över introduktion"
 
-    // Progress (doc/plans/087)
+    // Progress (doc/plans/087, doc/plans/091)
+    const val PARENT_PROGRESS_ENTRY_TITLE = "Barnets utveckling"
+    const val PARENT_PROGRESS_ENTRY_SUBTITLE = "Översikt, ämnen, övningslogg och milstolpar"
+    const val PARENT_OPEN_PROGRESS_BTN = "Se utveckling"
+    fun parentProgressScreenTitle(name: String): String = "${genitive(name)} utveckling"
     const val PARENT_TAB_OVERVIEW = "Översikt"
     const val PARENT_TAB_SUBJECTS = "Ämnen"
     const val PARENT_TAB_GROWTH = "Utveckling"
