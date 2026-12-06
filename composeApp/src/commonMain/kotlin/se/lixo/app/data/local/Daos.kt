@@ -23,6 +23,23 @@ interface LixoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertProfile(profile: ProfileEntity)
 
+    @Query("DELETE FROM profiles WHERE id = :profileId")
+    suspend fun deleteProfileRow(profileId: String)
+
+    /** doc/plans/086: removes every local row owned by [profileId] in one transaction. */
+    @Transaction
+    suspend fun deleteAllDataForProfile(profileId: String, clearUnlockedItems: Boolean) {
+        deleteLevelProgressForProfile(profileId)
+        deleteDailyActivityForProfile(profileId)
+        deleteStruggledWordsForProfile(profileId)
+        deleteMathErrorsForProfile(profileId)
+        deleteFriendsForProfile(profileId)
+        deleteFriendRemovalTombstonesForProfile(profileId)
+        deleteProfileRow(profileId)
+        clearActiveProfileIdIfMatches(profileId)
+        if (clearUnlockedItems) deleteAllUnlockedItems()
+    }
+
     // --- Courses, Levels & Tasks ---
     @Query("SELECT * FROM courses")
     suspend fun getAllCourses(): List<CourseEntity>
@@ -60,6 +77,9 @@ interface LixoDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertUnlockedItems(entities: List<UnlockedInventoryEntity>)
+
+    @Query("DELETE FROM unlocked_inventory")
+    suspend fun deleteAllUnlockedItems()
 
     // --- Level Progress ---
     @Query("SELECT * FROM level_progress")
@@ -250,6 +270,9 @@ interface LixoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAppSettings(settings: AppSettingsEntity)
+
+    @Query("UPDATE app_settings SET activeProfileId = NULL WHERE activeProfileId = :profileId")
+    suspend fun clearActiveProfileIdIfMatches(profileId: String)
 }
 
 /**

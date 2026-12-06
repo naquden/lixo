@@ -110,7 +110,8 @@ fun ParentGateAndDashboardScreen(
     onBuildBackup: suspend () -> String? = { null },
     onPrepareImport: (String) -> Result<ProfileBackup> = ::decodeProfileBackup,
     onImportBackup: suspend (ProfileBackup, ImportMode) -> Result<ChildProfile> = { _, _ -> Result.failure(UnsupportedOperationException()) },
-    backupConflicts: (ProfileBackup) -> Boolean = { false }
+    backupConflicts: (ProfileBackup) -> Boolean = { false },
+    onDeleteProfile: ((profileId: String) -> Boolean)? = null
 ) {
     var isGateUnlocked by remember { mutableStateOf(false) }
     var challengeSeed by remember { mutableIntStateOf(7) }
@@ -139,6 +140,10 @@ fun ParentGateAndDashboardScreen(
     var backupStatus by remember { mutableStateOf<String?>(null) }
     var backupBusy by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<ProfileBackup?>(null) }
+
+    // Delete-profile state (doc/plans/086); like backupStatus, not keyed on the active profile.
+    var pendingDeleteProfile by remember { mutableStateOf<ChildProfile?>(null) }
+    var deleteStatus by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -280,7 +285,10 @@ fun ParentGateAndDashboardScreen(
                                 if (!isSelected) Modifier.border(1.dp, LixoColors.Border, RoundedCornerShape(12.dp))
                                 else Modifier
                             )
-                            .clickable { onSelectProfile(child) }
+                            .clickable {
+                                deleteStatus = null
+                                onSelectProfile(child)
+                            }
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         Text(
@@ -1078,6 +1086,58 @@ fun ParentGateAndDashboardScreen(
                     }
                 }
             }
+
+            // Delete this child's profile (doc/plans/086): the danger zone goes last.
+            if (onDeleteProfile != null) {
+                Spacer(Modifier.height(20.dp))
+                LixoCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 18.dp,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = LixoStrings.PARENT_DELETE_PROFILE_TITLE,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = LixoColors.TextPrimary
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = LixoStrings.parentDeleteProfileNote(activeProfile.displayName),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LixoColors.TextSecondary
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        LixoButton(
+                            onClick = {
+                                deleteStatus = null
+                                pendingDeleteProfile = activeProfile
+                            },
+                            variant = LixoButtonVariant.DANGER,
+                            height = 48.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("parent_delete_profile")
+                        ) {
+                            Text(
+                                text = LixoStrings.parentDeleteProfileBtn(activeProfile.displayName),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color.White
+                            )
+                        }
+                        deleteStatus?.let { status ->
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = LixoColors.TextPrimary,
+                                modifier = Modifier.testTag("parent_delete_status")
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -1131,6 +1191,39 @@ fun ParentGateAndDashboardScreen(
                     variant = LixoButtonVariant.GHOST
                 ) {
                     Text(text = LixoStrings.PARENT_BACKUP_CANCEL_BTN)
+                }
+            }
+        )
+    }
+
+    // Captured at button click, so the dialog deletes the profile it names (doc/plans/086).
+    pendingDeleteProfile?.let { target ->
+        val isLast = profiles.size <= 1
+        AlertDialog(
+            onDismissRequest = { pendingDeleteProfile = null },
+            title = { Text(LixoStrings.parentDeleteProfileConfirmTitle(target.displayName)) },
+            text = { Text(LixoStrings.parentDeleteProfileConfirmBody(target.displayName, isLast)) },
+            confirmButton = {
+                LixoButton(
+                    onClick = {
+                        pendingDeleteProfile = null
+                        if (onDeleteProfile?.invoke(target.id) == true) {
+                            deleteStatus = LixoStrings.parentProfileDeleted(target.displayName)
+                        }
+                    },
+                    variant = LixoButtonVariant.DANGER,
+                    modifier = Modifier.testTag("parent_delete_confirm")
+                ) {
+                    Text(text = LixoStrings.PARENT_DELETE_PROFILE_CONFIRM_BTN, color = Color.White)
+                }
+            },
+            dismissButton = {
+                LixoButton(
+                    onClick = { pendingDeleteProfile = null },
+                    variant = LixoButtonVariant.GHOST,
+                    modifier = Modifier.testTag("parent_delete_cancel")
+                ) {
+                    Text(text = LixoStrings.PARENT_DELETE_PROFILE_CANCEL_BTN)
                 }
             }
         )

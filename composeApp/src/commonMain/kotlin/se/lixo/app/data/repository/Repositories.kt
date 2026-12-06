@@ -566,6 +566,61 @@ class LixoRepository(
         return result
     }
 
+    /**
+     * Deletes [profileId] and all of its local data (doc/plans/086). If it was active, the first
+     * remaining profile becomes active; deleting the last profile also clears the universal
+     * unlocked pool and leaves no active profile (the app returns to first-profile setup). Its
+     * friend card is deleted from the cloud best-effort. False if the id is unknown or profiles
+     * haven't loaded yet.
+     */
+    fun deleteProfile(profileId: String): Boolean {
+        // Otherwise the "in-memory wins" merge in loadPersistedProfiles could bring it back.
+        if (!_profilesLoaded.value) return false
+        val target = _profiles.value.firstOrNull { it.id == profileId } ?: return false
+        var remaining = emptyList<ChildProfile>()
+        // Not updateProfiles: that only ever saves changed/added profiles, it never deletes.
+        _profiles.update { cur -> cur.filterNot { it.id == profileId }.also { remaining = it } }
+        val wasLast = remaining.isEmpty()
+
+        // Snapshot cloud cleanup inputs BEFORE clearing memory.
+        val cardId = target.friendCardId
+        val tombstones = loadTombstonesFor(profileId)
+
+        _levelProgressByProfile.update { it - profileId }
+        _dailyActivityByProfile.update { it - profileId }
+        _struggledWordsByProfile.update { it - profileId }
+        _mathErrorsByProfile.update { it - profileId }
+        _friendsByProfile.update { it - profileId }
+        _tombstonedUidsByProfile.update { it - profileId }
+        pendingRemovalsByProfile.remove(profileId)
+        openInviteByProfile.remove(profileId)
+        dirtyCardProfileIds.remove(profileId)
+        if (wasLast) _unlockedItemIds.value = emptySet()
+
+        enqueueProfileWrite { deleteProfileData(profileId, clearUnlockedItems = wasLast) }
+
+        if (_activeProfileId.value == profileId) {
+            cardUpsertJob?.cancel()
+            cardUpsertJob = null
+            val next = remaining.firstOrNull()?.id
+            _activeProfileId.value = next
+            // After the delete in the FIFO queue, so it wins over the transaction's "clear if matches".
+            if (next != null) enqueueProfileWrite { saveActiveProfileId(next) }
+        }
+
+        // Fire-and-forget on persistScope (the dashboard may leave composition on a last-profile delete).
+        if (cardId != null) {
+            persistScope.launch {
+                if (ensureCloudIdentity().isFailure) return@launch
+                for (t in tombstones) {
+                    runCatching { friendCloud.removeFriend(t.myCardId, t.friendUid, t.friendCardId) }
+                }
+                runCatching { friendCloud.deleteMyCard(cardId) }
+            }
+        }
+        return true
+    }
+
     fun unlockWardrobeItem(itemId: String) {
         val isNew = itemId !in _unlockedItemIds.value
         _unlockedItemIds.update { it + itemId }
@@ -1332,6 +1387,8 @@ class LixoRepository(
      * back to this call's defaults. Only persist when the friend was actually added.
      */
     private fun insertFriendLocally(profileId: String, friend: FriendProfile) {
+        // doc/plans/086: an in-flight refresh/observer must not resurrect friends of a deleted profile.
+        if (_profiles.value.none { it.id == profileId }) return
         var inserted = false
         _friendsByProfile.update { current ->
             val list = current[profileId].orEmpty()

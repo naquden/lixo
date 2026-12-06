@@ -37,6 +37,14 @@ interface ProfileStore {
     suspend fun loadLevelProgress(): List<LevelProgress>
     suspend fun saveProfile(profile: ChildProfile)
     suspend fun saveActiveProfileId(profileId: String)
+
+    /**
+     * doc/plans/086: deletes [profileId]'s profile row and every row it owns (progress, daily
+     * activity, struggled words, math errors, friends, tombstones), clears the stored active id if
+     * it pointed at it, and, when [clearUnlockedItems], also the universal unlocked pool.
+     */
+    suspend fun deleteProfileData(profileId: String, clearUnlockedItems: Boolean)
+
     suspend fun saveUnlockedItem(itemId: String, source: String)
     suspend fun saveLevelProgress(progress: LevelProgress)
 
@@ -104,6 +112,10 @@ class RoomProfileStore(private val dao: LixoDao) : ProfileStore {
             existing?.copy(activeProfileId = profileId, updatedAtEpochMillis = now)
                 ?: AppSettingsEntity(activeProfileId = profileId, updatedAtEpochMillis = now)
         )
+    }
+
+    override suspend fun deleteProfileData(profileId: String, clearUnlockedItems: Boolean) {
+        dao.deleteAllDataForProfile(profileId, clearUnlockedItems)
     }
 
     override suspend fun saveUnlockedItem(itemId: String, source: String) {

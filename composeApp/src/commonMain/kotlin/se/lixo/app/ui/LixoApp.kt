@@ -669,7 +669,18 @@ fun LixoApp(
                                     },
                                     onPrepareImport = ::decodeProfileBackup,
                                     onImportBackup = { backup, mode -> repository.importProfileBackup(backup, mode) },
-                                    backupConflicts = repository::backupConflictsWithExisting
+                                    backupConflicts = repository::backupConflictsWithExisting,
+                                    onDeleteProfile = { id ->
+                                        val deleted = repository.deleteProfile(id)
+                                        if (deleted && repository.profiles.value.isEmpty()) {
+                                            // No profile left: the FirstProfileSetupScreen branch takes over.
+                                            activeGameplayLevel = null
+                                            activeBonusSession = null
+                                            autoStartTutorialForProfileId = null
+                                            currentDestination = LixoMainDestination.PROFILE_SELECT_AND_TUTORIAL
+                                        }
+                                        deleted
+                                    }
                                 )
                             }
                             LixoMainDestination.CONTENT_PREVIEW -> {

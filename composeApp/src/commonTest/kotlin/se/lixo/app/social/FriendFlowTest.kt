@@ -5,8 +5,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import se.lixo.app.data.remote.CardState
 import se.lixo.app.data.remote.CloudSyncGateway
@@ -235,6 +237,35 @@ class FriendFlowTest {
 
         val observerOnB = FakeFriendCloud("uidB", store, clock)
         assertEquals(CardState.Gone, observerOnB.observeCard(aCardId).first())
+
+        repoB.refreshFriends()
+        assertTrue(repoB.friendsOfActiveProfile().isEmpty())
+    }
+
+    @Test
+    fun deleteProfile_deletesItsFriendCardAndFriendsDropIt() = runTest {
+        val store = FakeFriendCloudStore()
+        val clock = { 0L }
+        val repoA = buildRepo("uidA", store, clock)
+        val repoB = buildRepo("uidB", store, clock)
+
+        val invite = repoA.createFriendCode().getOrThrow()
+        assertTrue(repoB.addFriendByCode(invite.code, fromQr = false).isSuccess)
+        val firstProfile = repoA.profiles.value.first()
+        val cardId = firstProfile.friendCardId!!
+        assertTrue(store.hasCardForTest(cardId))
+
+        // Not the last profile, so the shared pool and sibling survive.
+        repoA.createProfile("Syskon", 7)
+        assertTrue(repoA.deleteProfile(firstProfile.id))
+
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) {
+                while (store.hasCardForTest(cardId)) delay(25)
+            }
+        }
+        assertFalse(store.hasCardForTest(cardId))
+        assertFalse(store.hasAnyInviteForTest(cardId))
 
         repoB.refreshFriends()
         assertTrue(repoB.friendsOfActiveProfile().isEmpty())

@@ -43,6 +43,7 @@ class FakeProfileStore : ProfileStore {
     val unlocked = mutableSetOf<String>()
     val unlockedMeta = LinkedHashMap<String, UnlockedItemRecord>()
     val savedProfileIds = mutableListOf<String>()
+    val deletedProfileIds = mutableListOf<String>()
     val levelProgress = LinkedHashMap<Pair<String, String>, LevelProgress>()
     val dailyActivity = LinkedHashMap<Pair<String, String>, DailyActivityRecord>()
     val struggledWords = LinkedHashMap<String, StruggledWordLog>()
@@ -70,6 +71,22 @@ class FakeProfileStore : ProfileStore {
 
     override suspend fun saveActiveProfileId(profileId: String) {
         activeId = profileId
+    }
+
+    override suspend fun deleteProfileData(profileId: String, clearUnlockedItems: Boolean) {
+        profilesById.remove(profileId)
+        levelProgress.keys.filter { it.first == profileId }.forEach { levelProgress.remove(it) }
+        dailyActivity.keys.filter { it.first == profileId }.forEach { dailyActivity.remove(it) }
+        tombstones.keys.filter { it.first == profileId }.forEach { tombstones.remove(it) }
+        struggledWords.values.filter { it.profileId == profileId }.map { it.id }.forEach { struggledWords.remove(it) }
+        mathErrors.values.filter { it.profileId == profileId }.map { it.id }.forEach { mathErrors.remove(it) }
+        friendsByProfile.remove(profileId)
+        if (activeId == profileId) activeId = null
+        if (clearUnlockedItems) {
+            unlocked.clear()
+            unlockedMeta.clear()
+        }
+        deletedProfileIds.add(profileId)
     }
 
     override suspend fun saveUnlockedItem(itemId: String, source: String) {

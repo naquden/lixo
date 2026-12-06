@@ -268,6 +268,24 @@ object LixoStrings {
     const val PARENT_BACKUP_CANCEL_BTN = "Avbryt"
     fun parentBackupRestored(name: String): String = "$name återställdes."
 
+    // Delete a child profile (doc/plans/086)
+    const val PARENT_DELETE_PROFILE_TITLE = "Radera profil"
+    fun parentDeleteProfileNote(name: String): String =
+        "Raderar ${genitive(name)} profil och all data på den här enheten. Exportera profilen först om du vill kunna återställa den."
+    fun parentDeleteProfileBtn(name: String): String = "Radera $name"
+    fun parentDeleteProfileConfirmTitle(name: String): String = "Radera $name?"
+    fun parentDeleteProfileConfirmBody(name: String, isLastProfile: Boolean): String {
+        val base = "Alla nivåer, stjärnor, avatar, kompisar och all statistik för $name raderas från den här enheten. Det går inte att ångra."
+        return if (isLastProfile) {
+            "$base $name är den enda profilen, så Lixo börjar om från början och alla upplåsta föremål försvinner."
+        } else {
+            "$base Föremål som syskonen delar finns kvar."
+        }
+    }
+    const val PARENT_DELETE_PROFILE_CONFIRM_BTN = "Radera"
+    const val PARENT_DELETE_PROFILE_CANCEL_BTN = "Avbryt"
+    fun parentProfileDeleted(name: String): String = "$name raderades."
+
     const val PARENT_GDPR_TITLE = "Integritet & data (GDPR)"
     const val PARENT_GDPR_PRIVACY_NOTE =
         "Inga röstinspelningar sparas. All data lagras tryggt och lokalt på enheten."
