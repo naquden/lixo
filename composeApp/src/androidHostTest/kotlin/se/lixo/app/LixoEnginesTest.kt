@@ -1427,6 +1427,113 @@ class LixoEnginesTest {
         )
     }
 
+    @Test
+    fun progressionEngine_suggestedScrollLevelForSubject_mixedStarsPicksEarliestFewestStars_currentStaysLast() {
+        val levels = listOf(
+            level(order = 1, subject = Subject.SWEDISH),
+            level(order = 3, subject = Subject.SWEDISH),
+            level(order = 5, subject = Subject.SWEDISH),
+            level(order = 7, subject = Subject.SWEDISH)
+        )
+        fun progress(order: Int, stars: Int) = "level_$order" to LevelProgress(
+            profileId = "p1",
+            levelId = "level_$order",
+            levelOrder = order,
+            starsEarned = stars,
+            completedInAiMode = true,
+            bestTimeSeconds = 20,
+            bestWpm = 40
+        )
+        // Stars: 3, 1, 2, 1 -> earliest fewest-star level is order 3, while currentLevelForSubject stays on last (7).
+        val mixed = mapOf(
+            progress(1, 3),
+            progress(3, 1),
+            progress(5, 2),
+            progress(7, 1)
+        )
+        assertEquals(3, progressionEngine.suggestedScrollLevelForSubject(Subject.SWEDISH, levels, mixed)?.order)
+        assertEquals(7, progressionEngine.currentLevelForSubject(Subject.SWEDISH, levels, mixed)?.order)
+    }
+
+    @Test
+    fun progressionEngine_suggestedScrollLevelForSubject_allThreeStarsPicksLast() {
+        val levels = listOf(
+            level(order = 1, subject = Subject.SWEDISH),
+            level(order = 3, subject = Subject.SWEDISH),
+            level(order = 5, subject = Subject.SWEDISH)
+        )
+        val allThree = levels.associate {
+            it.id to LevelProgress(
+                profileId = "p1",
+                levelId = it.id,
+                levelOrder = it.order,
+                starsEarned = 3,
+                completedInAiMode = true,
+                bestTimeSeconds = 20,
+                bestWpm = 40
+            )
+        }
+        assertEquals(5, progressionEngine.suggestedScrollLevelForSubject(Subject.SWEDISH, levels, allThree)?.order)
+    }
+
+    @Test
+    fun progressionEngine_suggestedScrollLevelForSubject_zeroStarUnlockedMatchesCurrentLevel() {
+        val levels = listOf(
+            level(order = 1, subject = Subject.SWEDISH),
+            level(order = 3, subject = Subject.SWEDISH),
+            level(order = 5, subject = Subject.SWEDISH)
+        )
+        val firstOnly = mapOf(
+            "level_1" to LevelProgress(
+                profileId = "p1",
+                levelId = "level_1",
+                levelOrder = 1,
+                starsEarned = 1,
+                completedInAiMode = true,
+                bestTimeSeconds = 20,
+                bestWpm = 40
+            )
+        )
+        val suggested = progressionEngine.suggestedScrollLevelForSubject(Subject.SWEDISH, levels, firstOnly)
+        val current = progressionEngine.currentLevelForSubject(Subject.SWEDISH, levels, firstOnly)
+        assertEquals(3, suggested?.order)
+        assertEquals(current?.id, suggested?.id)
+    }
+
+    @Test
+    fun progressionEngine_suggestedScrollLevelForSubject_respectsCourseIdFilter() {
+        val (levels, _) = LixoRepository.buildSeedCampaignLevelsAndTasks(BundledTestContent.content.dropRules.levelRewards)
+        val flagLevels = levels.filter { it.courseId == "course_geo_1" }.sortedBy { it.order }
+        // All flag levels starred (3 stars except 2nd level with 1 star); map levels unstarted.
+        val progress = flagLevels.associateIndexedProgress { idx, level ->
+            LevelProgress(
+                profileId = "p1",
+                levelId = level.id,
+                levelOrder = level.order,
+                starsEarned = if (idx == 1) 1 else 3,
+                completedInAiMode = true,
+                bestTimeSeconds = 20,
+                bestWpm = 0
+            )
+        }
+        assertEquals(
+            flagLevels[1].order,
+            progressionEngine.suggestedScrollLevelForSubject(
+                Subject.GEOGRAPHY, levels, progress, courseId = "course_geo_1"
+            )?.order
+        )
+        assertEquals(
+            191,
+            progressionEngine.suggestedScrollLevelForSubject(
+                Subject.GEOGRAPHY, levels, progress, courseId = "course_geo_2"
+            )?.order
+        )
+    }
+
+    private fun List<CampaignLevel>.associateIndexedProgress(
+        build: (Int, CampaignLevel) -> LevelProgress
+    ): Map<String, LevelProgress> = mapIndexed { idx, level -> level.id to build(idx, level) }.toMap()
+
     private fun level(order: Int, subject: Subject): CampaignLevel = CampaignLevel(
         id = "level_$order",
         courseId = "course_$order",

@@ -80,6 +80,7 @@ import se.lixo.app.platform.isReducedMotionEnabled
 import se.lixo.app.ui.feedback.LocalReducedMotion
 import se.lixo.app.ui.screens.debug.ContentPreviewRoute
 import se.lixo.app.ui.screens.map.CampaignMapScreen
+import se.lixo.app.ui.screens.map.MapScrollPosition
 import se.lixo.app.ui.screens.math.MathActivityScreen
 import se.lixo.app.ui.screens.onboarding.FirstProfileSetupScreen
 import se.lixo.app.ui.screens.onboarding.ProfileSelectAndTutorialScreen
@@ -270,6 +271,8 @@ fun LixoApp(
     // Chosen Flaggor/Kartan course on the Geography world; like selectedWorld it survives playing
     // a level and switching tabs (CampaignMapScreen leaves composition for both).
     var selectedTrackCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Saved scroll position for returning from a level; cleared on fresh map entry (doc/plans/090).
+    var mapScrollMemory by remember { mutableStateOf<MapScrollPosition?>(null) }
 
     // System back: close level -> back to map -> back to profile selection -> (system exits).
     PlatformBackHandler(
@@ -492,7 +495,10 @@ fun LixoApp(
                     showSwedishTtsButtons = showSwedishTts,
                     onSelectProfile = { repository.selectProfile(it.id) },
                     onCreateSiblingProfile = { name -> repository.createProfile(name, BalanceConfig.PROFILE_DEFAULT_AGE_YEARS) },
-                    onEnterMap = { currentDestination = LixoMainDestination.MAP_HOME }
+                    onEnterMap = {
+                        mapScrollMemory = null
+                        currentDestination = LixoMainDestination.MAP_HOME
+                    }
                 )
             } else {
                 // Main Scaffold with Bouncy Tactile Bottom Navigation (`project.md` §4 "Bottom nav")
@@ -508,7 +514,10 @@ fun LixoApp(
                                         icon = LixoIcons.LearnBook,
                                         label = LixoStrings.NAV_LEARN,
                                         selected = currentDestination == LixoMainDestination.MAP_HOME,
-                                        onClick = { currentDestination = LixoMainDestination.MAP_HOME }
+                                        onClick = {
+                                            mapScrollMemory = null
+                                            currentDestination = LixoMainDestination.MAP_HOME
+                                        }
                                     ),
                                     LixoNavItem(
                                         icon = LixoIcons.Friends,
@@ -571,7 +580,10 @@ fun LixoApp(
                                         )
                                     },
                                     selectedTrackCourseId = selectedTrackCourseId,
-                                    onSelectTrackCourse = { selectedTrackCourseId = it }
+                                    onSelectTrackCourse = { selectedTrackCourseId = it },
+                                    restoredScroll = mapScrollMemory,
+                                    onSaveScroll = { mapScrollMemory = it },
+                                    onRestoredScrollConsumed = { mapScrollMemory = null }
                                 )
                             }
                             LixoMainDestination.AVATAR_MAP -> {

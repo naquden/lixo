@@ -300,6 +300,45 @@ class ProgressionAndGiftEngine(
     }
 
     /**
+     * Auto-scroll target for the campaign map (doc/plans/090). Used only as the map's scroll
+     * target — the mascot and START bubble continue to use [currentLevelForSubject].
+     *
+     * Priority:
+     * 1. First unlocked level in the track with 0 stars.
+     * 2. If every level has at least 1 star, the level with the fewest stars below 3 (ties go to
+     *    the earliest level on the path).
+     * 3. If every level has 3 stars, the last level.
+     */
+    fun suggestedScrollLevelForSubject(
+        subject: Subject,
+        levels: List<CampaignLevel>,
+        progressByLevelId: Map<String, LevelProgress>,
+        courseId: String? = null
+    ): CampaignLevel? {
+        val subjectLevels = levels
+            .filter { it.subject == subject && (courseId == null || it.courseId == courseId) }
+            .sortedBy { it.order }
+        if (subjectLevels.isEmpty()) return null
+
+        for (level in subjectLevels) {
+            val isUnlocked = isLevelUnlocked(level.order, progressByLevelId, levels)
+            val stars = progressByLevelId[level.id]?.starsEarned ?: 0
+            if (isUnlocked && stars == 0) return level
+        }
+
+        val belowThree = subjectLevels.filter { (progressByLevelId[it.id]?.starsEarned ?: 0) < 3 }
+        if (belowThree.isNotEmpty()) {
+            return belowThree.minWith(
+                compareBy(
+                    { progressByLevelId[it.id]?.starsEarned ?: 0 },
+                    { it.order }
+                )
+            )
+        }
+        return subjectLevels.last()
+    }
+
+    /**
      * Processes level completion, calculates net star gain (preventing farming on maxed levels),
      * unlocks eligible avatars/items, rolls a repetition gift if applicable, and updates calendar-day streak.
      *

@@ -105,6 +105,12 @@ import se.lixo.app.ui.theme.StatPill
 import se.lixo.app.ui.theme.TtsIconButton
 
 /**
+ * Prefix for the semantics testTag on each [WorldPage]'s vertical [LazyColumn] path list,
+ * keyed by [Subject.name] (doc/plans/090).
+ */
+const val MAP_WORLD_PATH_LIST_TAG_PREFIX = "map_world_path_list_"
+
+/**
  * Prefix for the semantics testTag on each [CampaignLevelNode], used by instrumented tests to
  * locate a specific level node and assert its locked/unlocked state (doc/plans/010).
  */
@@ -122,6 +128,17 @@ const val WORLD_COURSE_CHIP_TAG_PREFIX = "world_course_chip_"
  */
 internal fun mapScrollTargetIndex(levels: List<CampaignLevel>, currentLevelId: String?): Int =
     levels.indexOfFirst { it.id == currentLevelId }.coerceAtLeast(0)
+
+/**
+ * Saved scroll position for a [WorldPage] so returning from a level restores the exact spot
+ * the child left, while fresh entries clear it and scroll to the suggested level (doc/plans/090).
+ */
+data class MapScrollPosition(
+    val subject: Subject,
+    val courseId: String?,
+    val index: Int,
+    val offset: Int
+)
 
 /**
  * Duolingo-style Campaign Map with four subject "worlds" (plan: "Ämnesväljare med fyra världar"):
@@ -149,7 +166,10 @@ fun CampaignMapScreen(
     courses: List<Course> = emptyList(),
     onSelectBonusCourse: (Course) -> Unit = {},
     selectedTrackCourseId: String? = null,
-    onSelectTrackCourse: ((String) -> Unit)? = null
+    onSelectTrackCourse: ((String) -> Unit)? = null,
+    restoredScroll: MapScrollPosition? = null,
+    onSaveScroll: (MapScrollPosition) -> Unit = {},
+    onRestoredScrollConsumed: () -> Unit = {}
 ) {
     var selectedLevelForSheet by remember { mutableStateOf<CampaignLevel?>(null) }
     var selectedBonusCourseForSheet by remember { mutableStateOf<Course?>(null) }
@@ -352,7 +372,10 @@ fun CampaignMapScreen(
                     playPopInAnimation = !alreadyRevealed,
                     pageOffset = pageOffset,
                     onNodeClick = { level -> selectedLevelForSheet = level },
-                    onBonusNodeClick = { course -> selectedBonusCourseForSheet = course }
+                    onBonusNodeClick = { course -> selectedBonusCourseForSheet = course },
+                    restoredScroll = restoredScroll,
+                    onSaveScroll = onSaveScroll,
+                    onRestoredScrollConsumed = onRestoredScrollConsumed
                 )
             }
         }
@@ -805,7 +828,10 @@ private fun WorldPage(
     playPopInAnimation: Boolean,
     pageOffset: Float,
     onNodeClick: (CampaignLevel) -> Unit,
-    onBonusNodeClick: (Course) -> Unit
+    onBonusNodeClick: (Course) -> Unit,
+    restoredScroll: MapScrollPosition? = null,
+    onSaveScroll: (MapScrollPosition) -> Unit = {},
+    onRestoredScrollConsumed: () -> Unit = {}
 ) {
     // Plan 079: worlds with parallel-track courses (Geography: Flaggor / Kartan) show a chip row;
     // the path, current level, auto-scroll target and "?" node all come from the selected course.
@@ -834,6 +860,14 @@ private fun WorldPage(
             courseId = activeCourseId
         )
     }
+    val suggestedScrollLevel = remember(levels, progressByLevelId, activeCourseId) {
+        progressionEngine.suggestedScrollLevelForSubject(
+            subject = world.subject,
+            levels = levels,
+            progressByLevelId = progressByLevelId,
+            courseId = activeCourseId
+        )
+    }
     val pathItems = remember(pathLevels, pathCourses, progressByLevelId) {
         val finalLevelIdByCourse = pathCourses.mapNotNull { c ->
             CourseBonusCurriculum.finalLevelForCourse(c.id, pathLevels)?.let { it.id to c }
@@ -855,17 +889,28 @@ private fun WorldPage(
             }
         }
     }
-    val targetIndex = remember(pathItems, currentLevel?.id) {
-        pathItems.indexOfFirst { it is MapPathItem.LevelItem && it.level.id == currentLevel?.id }
+    val targetIndex = remember(pathItems, suggestedScrollLevel?.id) {
+        pathItems.indexOfFirst { it is MapPathItem.LevelItem && it.level.id == suggestedScrollLevel?.id }
             .coerceAtLeast(0)
     }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (targetIndex - 1).coerceAtLeast(0))
+    val restore = restoredScroll?.takeIf { it.subject == world.subject && it.courseId == activeCourseId }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = restore?.index ?: (targetIndex - 1).coerceAtLeast(0),
+        initialFirstVisibleItemScrollOffset = restore?.offset ?: 0
+    )
+    var skipNextAutoScroll by remember { mutableStateOf(restore != null) }
 
-    // Auto-scroll to the next available level whenever this page becomes active (first open,
-    // world switch, or returning from a level with new progress). Keyed only on isActivePage
+    // Auto-scroll to the suggested level whenever this page becomes active (first open,
+    // world switch, or progress sync while staying on the map). Returning from a level
+    // restores the saved scroll position instead (doc/plans/090). Keyed only on isActivePage
     // and the target id so a manual scroll never snaps back (doc/plans/046).
-    LaunchedEffect(isActivePage, currentLevel?.id) {
+    LaunchedEffect(isActivePage, suggestedScrollLevel?.id) {
         if (!isActivePage || pathItems.isEmpty()) return@LaunchedEffect
+        if (skipNextAutoScroll) {
+            skipNextAutoScroll = false
+            onRestoredScrollConsumed()
+            return@LaunchedEffect
+        }
         snapshotFlow { listState.layoutInfo.viewportSize.height }.first { it > 0 }
         val info = listState.layoutInfo
         val viewport = info.viewportSize.height
@@ -900,7 +945,8 @@ private fun WorldPage(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f)
+                .testTag(MAP_WORLD_PATH_LIST_TAG_PREFIX + world.subject.name),
             contentPadding = PaddingValues(top = 16.dp, bottom = 40.dp, start = 16.dp, end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
@@ -992,6 +1038,14 @@ private fun WorldPage(
                                     stars = stars,
                                     onClick = {
                                         if (isUnlocked) {
+                                            onSaveScroll(
+                                                MapScrollPosition(
+                                                    subject = world.subject,
+                                                    courseId = activeCourseId,
+                                                    index = listState.firstVisibleItemIndex,
+                                                    offset = listState.firstVisibleItemScrollOffset
+                                                )
+                                            )
                                             onNodeClick(level)
                                         }
                                     }
@@ -1037,6 +1091,14 @@ private fun WorldPage(
                                     stars = stars,
                                     onClick = {
                                         if (item.isUnlocked) {
+                                            onSaveScroll(
+                                                MapScrollPosition(
+                                                    subject = world.subject,
+                                                    courseId = activeCourseId,
+                                                    index = listState.firstVisibleItemIndex,
+                                                    offset = listState.firstVisibleItemScrollOffset
+                                                )
+                                            )
                                             onBonusNodeClick(item.course)
                                         }
                                     }
