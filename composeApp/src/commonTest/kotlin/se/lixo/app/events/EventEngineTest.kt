@@ -29,8 +29,14 @@ class EventEngineTest {
     }
 
     @Test
+    fun activeOnLastDayOfWindow() {
+        val events = EventEngine.activeEvents(content, millisAt(2027, 1, 16, 23, 59), tz)
+        assertTrue(events.any { it.id == "event_test_jul" })
+    }
+
+    @Test
     fun inactiveAtWindowEnd() {
-        val events = EventEngine.activeEvents(content, millisAt(2026, 12, 27, 0, 0), tz)
+        val events = EventEngine.activeEvents(content, millisAt(2027, 1, 17, 0, 0), tz)
         assertFalse(events.any { it.id == "event_test_jul" })
     }
 
@@ -55,7 +61,7 @@ class EventEngineTest {
 
     @Test
     fun isDroppable_afterEnd_retire_isFalse() {
-        assertFalse(EventEngine.isDroppable(item, content, millisAt(2026, 12, 27, 0, 0), tz))
+        assertFalse(EventEngine.isDroppable(item, content, millisAt(2027, 1, 17, 0, 0), tz))
     }
 
     @Test
@@ -64,7 +70,7 @@ class EventEngineTest {
         val joinedContent = se.lixo.app.domain.content.ActiveContent.from(
             content.pack.copy(events = content.pack.events.map { if (it.id == event.id) joinedEvent else it })
         )
-        val now = millisAt(2026, 12, 27, 0, 0)
+        val now = millisAt(2027, 1, 17, 0, 0)
         assertTrue(EventEngine.isDroppable(item, joinedContent, now, tz))
         val snapshot = EventEngine.snapshot(joinedContent, now, tz)
         assertTrue(item.id in snapshot.joinedStandardItemIds)

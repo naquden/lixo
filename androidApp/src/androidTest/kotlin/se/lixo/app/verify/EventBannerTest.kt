@@ -138,7 +138,10 @@ class EventBannerTest {
         val repo = DummyData.populatedRepository()
         val content = repo.content.active.value
         val tz = TimeZone.currentSystemDefault()
-        val after = LocalDateTime(2026, 12, 27, 0, 0).toInstant(tz).toEpochMilliseconds()
+        val midJan = LocalDateTime(2027, 1, 10, 12, 0).toInstant(tz).toEpochMilliseconds()
+        assertTrue(EventEngine.activeEvents(content, midJan, tz).any { it.id == "event_jul_2026" })
+
+        val after = LocalDateTime(2027, 1, 17, 0, 0).toInstant(tz).toEpochMilliseconds()
         val events = EventEngine.activeEvents(content, after, tz)
         assertTrue(events.isEmpty())
 

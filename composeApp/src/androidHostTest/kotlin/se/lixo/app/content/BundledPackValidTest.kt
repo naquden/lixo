@@ -131,7 +131,7 @@ class BundledPackValidTest {
         // Jul 2026 holiday special (025 + expanded Epic/Legendary Christmas items): 21 items covering every slot.
         val julEvent = pack.events.single { it.id == "event_jul_2026" }
         assertEquals("2026-12-01", julEvent.start)
-        assertEquals("2026-12-27", julEvent.endExclusive)
+        assertEquals("2027-01-17", julEvent.endExclusive)
         assertEquals(AfterEnd.RETIRE, julEvent.afterEnd)
         assertEquals(0.5f, julEvent.dropBoost.eventItemChance)
         assertEquals(0.5f, julEvent.dropBoost.presentGiftChance)

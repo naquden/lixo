@@ -270,7 +270,7 @@ object SampleContentPack {
               "id": "event_test_jul",
               "nameKey": "event_test_jul.name",
               "start": "2026-12-01",
-              "endExclusive": "2026-12-27",
+              "endExclusive": "2027-01-17",
               "tz": "local",
               "itemIds": ["item_tail_test_bow"],
               "chestTheme": { "bodyHex": "#B03A2E", "trimHex": "#F1C40F", "ornament": "SPARKLE" },
