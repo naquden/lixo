@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `temp/plans/`. Run all pending tasks in
 
 ## Done
 
+- [x] 093 — Adapt UI and orientation support for iPads and Android tablets (portrait & landscape) (bug)  
+  _Verified 2026-12-07 on emulator-5554 (Pixel_10): `TabletResponsiveUiTest` 4/4 (tablet portrait & landscape wardrobe, 2×2 math choices, viewport-fitted flags & Norden map, centered map mascot near START, 2-column trophies; screenshots `temp/verify/093/093_*.png`), phone regressions `WardrobeScreenContentTest` 12/12, `BottomNavLabelsTest` 2/2, `GeographyFlagChallengeTest` 2/2, `GeographyMapChallengeTest` 6/6, `ParentProgressDashboardTest` 7/7, `ReadingWordLayoutStableTest` 5/5 (34/34); host `:composeApp:testAndroidHostTest` (incl. `TabletAdaptiveLayoutTest` + `WardrobeLayoutTest`) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit e0f2742._
+
 - [x] 092 — Parent view: place name change at top, Dagliga mål at bottom, and delete always furthest down (feature)  
   _Verified 2026-12-06 on emulator-5554 (Pixel_10): `ParentProgressDashboardTest` 7/7 (new `settings_cardOrder_nameAtTop_dailyGoalsAtBottom_deleteFurthestDown` asserts `parent_name_card < parent_open_progress_card < PARENT_GDPR_TITLE < parent_daily_goals_card < parent_delete_profile_card`; screenshots `temp/verify/092/092_parent_top.png`, `temp/verify/092/092_parent_bottom.png`), regressions `ParentRenameProfileTest`, `ParentDeleteProfileTest`, `ParentPrivacyLinkTest`, `ProfileBackupTest` all green; host `:composeApp:testAndroidHostTest` + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit b063dd9._
 
