@@ -3,77 +3,819 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Lixo – Läxor som ett äventyr</title>
-  <meta name="description" content="Lixo gör läxorna till ett äventyr! Läs högt och se orden lysa upp, räkna matte, lär dig engelska och geografi – 100 % reklamfritt." />
+  <title>Lixo – Läxor som barn faktiskt längtar efter</title>
+  <meta name="description" content="Lixo gör skärmtiden meningsfull genom att förvandla högläsning, matte, engelska och geografi till ett äventyr på 220 banor — fritt från reklam och utan kontokrav." />
+
+  <!-- Open Graph / Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Lixo – Läxor som ett äventyr" />
+  <meta property="og:description" content="Skärmtid som gör nytta: läs sagor högt och se orden lysa upp i realtid, träna matte, engelska och geografi och lås upp utrustning till din avatar." />
+  <meta property="og:image" content="https://lixoapp.web.app/assets/og-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="icon" type="image/png" href="/assets/app-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/landing.css" />
 </head>
-<body>
+<body class="landing-body">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== STICKY TOP NAVIGATION ==================== -->
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">
         <img class="brand-icon" src="/assets/app-icon.png" alt="Lixo app icon" width="40" height="40" />
         <span>
           <span class="brand-name">Lixo</span>
-          <span class="brand-sub">Läxor som ett äventyr</span>
+          <span class="brand-sub" data-i18n-sub>Läxor som ett äventyr</span>
         </span>
       </a>
-      <a class="btn btn-secondary" href="/privacy" style="padding: 8px 14px; font-size: 0.84rem; box-shadow: 0 3px 0 var(--border);">Privacy Policy</a>
+
+      <div class="topbar-nav">
+        <nav class="topbar-links" aria-label="Sektioner" data-aria-sv="Sektioner" data-aria-en="Sections">
+          <a href="#story" data-sv="Idén bakom" data-en="Our story">Idén bakom</a>
+          <a href="#try-lixo" data-sv="Prova en bana" data-en="Try a level">Prova en bana</a>
+          <a href="#inside-lixo" data-sv="Kika in i appen" data-en="Inside the app">Kika in i appen</a>
+          <a href="#parents-and-schools" data-sv="Hemma &amp; i skolan" data-en="Home &amp; Schools">Hemma &amp; i skolan</a>
+          <a href="#privacy-built-in" data-sv="Integritet" data-en="Privacy">Integritet</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-set-lang="sv" aria-pressed="true">Svenska</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero landing-hero">
-      <img class="landing-icon" src="/assets/app-icon.png" alt="Lixo" width="96" height="96" />
-      <span class="badge">100 % Gratis &middot; Utan reklam</span>
-      <h1>Läxor som ett äventyr</h1>
-      <p class="hero-lead">
-        Läs sagor högt och se orden lysa upp i realtid, öva matte, lär dig engelska ord och utforska världens flaggor och kartor — byggt med barnens integritet i fokus.
-      </p>
-      <div class="landing-actions">
-        <a class="btn btn-primary" href="/privacy">Integritetspolicy / Privacy Policy</a>
-        <a class="btn btn-secondary" href="mailto:naquden@gmail.com">Kontakt / Support</a>
+  <main class="landing-main">
+    <!-- ====================================================================
+         HERO SHOWCASE
+         ==================================================================== -->
+    <section class="hero-showcase" aria-label="Introduktion" data-aria-sv="Introduktion" data-aria-en="Introduction">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <!-- SWEDISH HERO COPY -->
+          <div data-lang-block="sv" lang="sv">
+            <span class="hero-pill">
+              <span class="hero-pill-star">&#9733;</span> Meningsfull skärmtid &middot; 6–12 år &middot; Skapat av en förälder
+            </span>
+            <h1>Läxor som barn <span class="hero-highlight">själva ber om</span> att få göra.</h1>
+            <p class="hero-desc">
+              Som förälder är det svårt att hålla barnen borta från telefonen — men skärmtiden behöver inte vara något negativt om de faktiskt lär sig något vettigt. I Lixo förvandlas högläsning, matte, engelska och geografi till ett äventyr på 220 banor där eget arbete låser upp nya figurer och utrustning till avataren.
+            </p>
+            <div class="hero-subject-chips">
+              <span class="subject-chip chip-sv">&#128214; Högläsning i realtid</span>
+              <span class="subject-chip chip-math">&#128290; Matte &amp; Klockan</span>
+              <span class="subject-chip chip-en">&#11088; Engelska glosor</span>
+              <span class="subject-chip chip-geo">&#127757; Flaggor &amp; Världskarta</span>
+            </div>
+            <div class="hero-cta-row">
+              <a class="btn btn-hero-green" href="#try-lixo">Prova en minibana direkt &darr;</a>
+              <a class="btn btn-hero-white" href="#story">Läs idén bakom Lixo</a>
+            </div>
+            <ul class="hero-platforms">
+              <li class="platform-tag">iPhone &amp; iPad (iOS)</li>
+              <li class="platform-tag">Android-mobiler &amp; surfplattor</li>
+              <li class="platform-tag">All elevdata stannar lokalt</li>
+            </ul>
+          </div>
+
+          <!-- ENGLISH HERO COPY -->
+          <div data-lang-block="en" lang="en" class="is-hidden">
+            <span class="hero-pill">
+              <span class="hero-pill-star">&#9733;</span> Meaningful Screen Time &middot; Ages 6–12 &middot; Built by a Parent
+            </span>
+            <h1>Homework children <span class="hero-highlight">actually ask</span> to do.</h1>
+            <p class="hero-desc">
+              As a parent, it is hard to keep kids away from phones — but screen time does not have to be a bad thing when they are learning something worthwhile. Lixo turns Swedish reading aloud, math, English, and geography into a 220-level adventure where genuine effort unlocks new avatars and gear.
+            </p>
+            <div class="hero-subject-chips">
+              <span class="subject-chip chip-sv">&#128214; Real-Time Read-Aloud</span>
+              <span class="subject-chip chip-math">&#128290; Math &amp; Telling Time</span>
+              <span class="subject-chip chip-en">&#11088; English Vocabulary</span>
+              <span class="subject-chip chip-geo">&#127757; Flags &amp; World Map</span>
+            </div>
+            <div class="hero-cta-row">
+              <a class="btn btn-hero-green" href="#try-lixo">Play a mini-level right here &darr;</a>
+              <a class="btn btn-hero-white" href="#story">Read the story behind Lixo</a>
+            </div>
+            <ul class="hero-platforms">
+              <li class="platform-tag">iPhone &amp; iPad (iOS)</li>
+              <li class="platform-tag">Android phones &amp; tablets</li>
+              <li class="platform-tag">Local-only student data</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- HERO INTERACTIVE LIVE READING PREVIEW -->
+        <div class="hero-stage">
+          <div class="live-story-card">
+            <div class="live-story-top">
+              <span class="story-title-mini" data-sv="Bana 1: Vid Djungelns Kant" data-en="Level 1: At the Jungle's Edge">Bana 1: Vid Djungelns Kant</span>
+              <span class="live-mic-pill">
+                <span class="mic-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span data-sv="Orden lyser upp vid högläsning" data-en="Words light up as you read">Orden lyser upp vid högläsning</span>
+              </span>
+            </div>
+
+            <div class="story-words-flow" id="hero-story-words" aria-label="Interaktiv sagotext" data-aria-sv="Interaktiv sagotext" data-aria-en="Interactive story text"></div>
+
+            <div class="syllable-popover" id="hero-syllable-pop" aria-live="polite"></div>
+            <div style="margin-top:8px;font-size:0.76rem;color:#64748b;font-weight:600;text-align:right;" data-sv="&#128070; Tryck på valfritt ord i sagan för stavelser &amp; förklaring" data-en="&#128070; Tap any word above to see syllables &amp; explanation">
+              &#128070; Tryck på valfritt ord i sagan för stavelser &amp; förklaring
+            </div>
+          </div>
+
+          <div class="hero-mascot-strip">
+            <div class="hero-mascot-left">
+              <img class="hero-mascot-img" src="/assets/avatars/cat-mythic.webp" alt="Katten Lixo i kosmisk utrustning" data-alt-sv="Katten Lixo i kosmisk utrustning" data-alt-en="Lixo the Cat in Cosmic Gear" width="58" height="58" />
+              <div class="hero-mascot-meta">
+                <strong data-sv="Ingen blir någonsin underkänd" data-en="No child ever fails a story">Ingen blir någonsin underkänd</strong>
+                <span data-sv="Fastnar barnet hjälper Lixo med röst, stavelser och mjuk stöttning." data-en="Stuck on a word? Hear it aloud, split syllables, and keep moving.">Fastnar barnet hjälper Lixo med röst, stavelser och mjuk stöttning.</span>
+              </div>
+            </div>
+            <span class="hero-star-pill">+3 &#9733;</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="highlights" aria-label="Funktioner">
-      <div class="highlight-card">
-        <div class="highlight-icon tone-green" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        </div>
+    <!-- ====================================================================
+         AT-A-GLANCE STATS RIBBON
+         ==================================================================== -->
+    <section class="stats-ribbon" aria-label="Lixo i siffror" data-aria-sv="Lixo i siffror" data-aria-en="Lixo by the numbers">
+      <div class="stat-tile">
+        <div class="stat-icon tone-green" aria-hidden="true">&#128218;</div>
         <div>
-          <h2>40 sagor &amp; högläsning</h2>
-          <p>Orden lyser upp medan barnet läser högt, med stavelsehjälp och uppläsning direkt i appen.</p>
+          <strong data-sv="40 sammanhängande sagor" data-en="40 connected stories">40 sammanhängande sagor</strong>
+          <span data-sv="En naturvetenskaplig expedition från regnskog och djuphav till jordens kärna." data-en="One continuous Earth-science adventure from jungle &amp; deep sea to Earth's core.">En naturvetenskaplig expedition från regnskog och djuphav till jordens kärna.</span>
         </div>
       </div>
-      <div class="highlight-card">
-        <div class="highlight-icon tone-blue" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </div>
+      <div class="stat-tile">
+        <div class="stat-icon tone-blue" aria-hidden="true">&#127919;</div>
         <div>
-          <h2>Matte, engelska &amp; geografi</h2>
-          <p>220 banor med mjuk feedback, ledtrådar och belöningar som motiverar noggrannhet.</p>
+          <strong data-sv="220 banor i 4 ämnen" data-en="220 levels across 4 subjects">220 banor i 4 ämnen</strong>
+          <span data-sv="Svenska, 100 mattebanor, 150 engelska ord samt världens alla flaggor &amp; länder." data-en="Swedish stories, 100 math levels, 150 English words, plus world flags &amp; maps.">Svenska, 100 mattebanor, 150 engelska ord samt världens alla flaggor &amp; länder.</span>
         </div>
       </div>
-      <div class="highlight-card">
-        <div class="highlight-icon tone-gold" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
+      <div class="stat-tile">
+        <div class="stat-icon tone-gold" aria-hidden="true">&#127942;</div>
         <div>
-          <h2>Avatarer &amp; Kompisbyn</h2>
-          <p>Samla stjärnor och kistor, klä upp din avatar och visa upp den för kompisar — utan chatt.</p>
+          <strong data-sv="15 figurer &amp; 750+ föremål" data-en="15 avatars &amp; 750+ items">15 figurer &amp; 750+ föremål</strong>
+          <span data-sv="Från vanliga hattar till mytiska set — allt låses upp genom eget arbete." data-en="From starter hats to Mythic sets — everything is unlocked through effort.">Från vanliga hattar till mytiska set — allt låses upp genom eget arbete.</span>
         </div>
       </div>
-      <div class="highlight-card">
-        <div class="highlight-icon tone-purple" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
+      <div class="stat-tile">
+        <div class="stat-icon tone-purple" aria-hidden="true">&#128737;</div>
         <div>
-          <h2>Tryggt &amp; lokalt</h2>
-          <p>Inget konto krävs, ingen reklam, ingen röstlagring och all statistik stannar på enheten.</p>
+          <strong data-sv="Lokalt &amp; utan konton" data-en="Local &amp; account-free">Lokalt &amp; utan konton</strong>
+          <span data-sv="All data stannar på enheten, utan inloggning, röstlagring eller reklam." data-en="All data stays on the device — no sign-in, voice storage, or ads.">All data stannar på enheten, utan inloggning, röstlagring eller reklam.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FOUNDER STORY: WHY LIXO EXISTS
+         ==================================================================== -->
+    <section class="section-block" id="story" aria-label="Idén bakom Lixo" data-aria-sv="Idén bakom Lixo" data-aria-en="The story behind Lixo">
+      <!-- SWEDISH STORY -->
+      <div class="founder-story-card" data-lang-block="sv" lang="sv">
+        <div class="founder-story-body">
+          <span class="eyebrow" style="margin-bottom:14px;">Idén bakom Lixo</span>
+          <h2>Telefonen behöver inte vara fienden — om barnen lär sig något vettigt.</h2>
+          <p>
+            Som förälder vet man hur svårt det är att hålla barnen borta från telefoner och surfplattor. Men skärmtiden i sig behöver inte vara något ont — allt handlar om vad barnen faktiskt får med sig från den.
+          </p>
+          <p>
+            När jag såg hur mina egna barn spelade populära onlinespel (ni vet nog vilket spel som börjar på R och slutar på lox) slogs jag av hur stark drivkraften var. Det handlade inte bara om själva spelet, utan om glädjen i att låsa upp coola saker till sin avatar och stolt visa upp den för sina kompisar.
+          </p>
+          <p>
+            Då väcktes en enkel tanke: tänk om man tog exakt den motivationen — att förtjäna nya figurer, samla sällsynt utrustning och visa sin avatar för vänner — och applicerade den på läxor i stället? Ur den idén skapades Lixo.
+          </p>
+          <div class="founder-signature">&mdash; Skapat av en förälder som ville göra skärmtiden mer meningsfull</div>
+        </div>
+
+        <div class="founder-pillars">
+          <div class="founder-pillar">
+            <div class="founder-pillar-icon tone-blue" aria-hidden="true">&#128241;</div>
+            <div>
+              <strong>Skärmtid med gott samvete</strong>
+              <span>I stället för passivt scrollande tränar barnet högläsning, huvudräkning, engelska och geografi i lagom stora steg.</span>
+            </div>
+          </div>
+          <div class="founder-pillar">
+            <div class="founder-pillar-icon tone-gold" aria-hidden="true">&#128081;</div>
+            <div>
+              <strong>Motivationen från spelvärlden</strong>
+              <span>Varje avklarad bana ger stjärnor och utrustning till avataren — och via Kompisbyn kan barnen visa upp sina figurer för kompisar de känner i verkligheten.</span>
+            </div>
+          </div>
+          <div class="founder-pillar">
+            <div class="founder-pillar-icon tone-green" aria-hidden="true">&#127793;</div>
+            <div>
+              <strong>Byggt för lärande, inte annonser</strong>
+              <span>Lixo är kostnadsfritt att använda och helt fritt från reklam och köp i appen, så fokus stannar på nyfikenhet och framsteg.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENGLISH STORY -->
+      <div class="founder-story-card is-hidden" data-lang-block="en" lang="en">
+        <div class="founder-story-body">
+          <span class="eyebrow" style="margin-bottom:14px;">The Story Behind Lixo</span>
+          <h2>The phone doesn't have to be the enemy — when kids learn something worthwhile.</h2>
+          <p>
+            As a parent, it is hard to keep children away from phones and tablets. Yet screen time itself does not have to be a bad thing — what matters is whether the time spent on it actually builds real skills and curiosity.
+          </p>
+          <p>
+            Watching my own kids play popular online games (you can probably guess the one that starts with R and ends with lox), I was struck by how powerful the motivation was. They were not just playing for the game itself, but for the excitement of unlocking cool gear for their avatar and showing it off to their friends.
+          </p>
+          <p>
+            That sparked a simple idea: what if we took that exact same drive — unlocking characters, collecting rare outfits, and sharing your avatar with friends — and applied it to homework instead? That is how Lixo was born.
+          </p>
+          <div class="founder-signature">&mdash; Built by a parent who wanted screen time to mean more</div>
+        </div>
+
+        <div class="founder-pillars">
+          <div class="founder-pillar">
+            <div class="founder-pillar-icon tone-blue" aria-hidden="true">&#128241;</div>
+            <div>
+              <strong>Screen time that counts</strong>
+              <span>Instead of passive scrolling, children practice reading aloud, mental math, English vocabulary, and geography in bite-sized steps.</span>
+            </div>
+          </div>
+          <div class="founder-pillar">
+            <div class="founder-pillar-icon tone-gold" aria-hidden="true">&#128081;</div>
+            <div>
+              <strong>Game-level motivation, real learning</strong>
+              <span>Every completed level earns stars and avatar gear — and in Friends Village, kids can show off their avatars to real-life friends safely.</span>
+            </div>
+          </div>
+          <div class="founder-pillar">
+            <div class="founder-pillar-icon tone-green" aria-hidden="true">&#127793;</div>
+            <div>
+              <strong>Built for learning, not monetization</strong>
+              <span>Lixo is free to use with no ads or in-app purchases, keeping the focus squarely on curiosity and steady progress.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INTERACTIVE SECTION 1: MINI PLAYABLE SUBJECT SAMPLER
+         ==================================================================== -->
+    <section class="section-block" id="try-lixo">
+      <div class="section-header">
+        <span class="eyebrow tone-green-pill" data-sv="Interaktiv förhandsvisning" data-en="Interactive Preview">Interaktiv förhandsvisning</span>
+        <h2 data-sv="Prova hur en bana i Lixo känns" data-en="Try how a Lixo level feels">Prova hur en bana i Lixo känns</h2>
+        <p data-sv="Testa tre snabba uppgifter i valfritt ämne direkt här i webbläsaren. Lägg märke till hur ledtrådar stöttar utan stress — och hur 3 stjärnor kräver att man tänker efter på första försöket." data-en="Play three quick questions in any subject right here in your browser. Notice how gentle hints support learning — and how earning all 3 stars requires first-try accuracy rather than fast guessing.">
+          Testa tre snabba uppgifter i valfritt ämne direkt här i webbläsaren. Lägg märke till hur ledtrådar stöttar utan stress — och hur 3 stjärnor kräver att man tänker efter på första försöket.
+        </p>
+      </div>
+
+      <div class="sampler-shell">
+        <div class="sampler-tabs" role="tablist" aria-label="Ämnen att prova" data-aria-sv="Ämnen att prova" data-aria-en="Subjects to try">
+          <button type="button" class="sampler-tab" role="tab" data-subject="math" aria-selected="true">
+            <span>&#128344;</span>
+            <span data-sv="Matte &amp; Klockan" data-en="Math &amp; Clock">Matte &amp; Klockan</span>
+          </button>
+          <button type="button" class="sampler-tab" role="tab" data-subject="english" aria-selected="false">
+            <span>&#11088;</span>
+            <span data-sv="Engelska glosor" data-en="English Words">Engelska glosor</span>
+          </button>
+          <button type="button" class="sampler-tab" role="tab" data-subject="flags" aria-selected="false">
+            <span>&#127988;</span>
+            <span data-sv="Världens flaggor" data-en="World Flags">Världens flaggor</span>
+          </button>
+          <button type="button" class="sampler-tab" role="tab" data-subject="map" aria-selected="false">
+            <span>&#128506;</span>
+            <span data-sv="Klicka på kartan" data-en="Tap the Map">Klicka på kartan</span>
+          </button>
+        </div>
+
+        <div class="sampler-stage" id="sampler-stage" aria-live="polite"></div>
+
+        <div class="sampler-pedagogy-note">
+          <span aria-hidden="true">&#127891;</span>
+          <span data-sv="Pedagogisk detalj: Om eleven gissar sig fram ger Lixo alltid 1 stjärna så man kommer vidare, men 2 stjärnor kräver minst 75 % rätt på första försöket och 3 stjärnor kräver full pott." data-en="Pedagogical detail: Blindly guessing always grants 1 star so nobody gets stuck, while 2 stars require ≥75% first-try accuracy and 3 stars require a spotless run.">
+            Pedagogisk detalj: Om eleven gissar sig fram ger Lixo alltid 1 stjärna så man kommer vidare, men 2 stjärnor kräver minst 75 % rätt på första försöket och 3 stjärnor kräver full pott.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INTERACTIVE SECTION 2: PHONE SCREEN SHOWCASE + CHEST STUDIO
+         ==================================================================== -->
+    <section class="section-block" id="inside-lixo">
+      <div class="section-header">
+        <span class="eyebrow" data-sv="Inuti appen" data-en="Inside the App">Inuti appen</span>
+        <h2 data-sv="Utforska skärmarna &amp; belöningssystemet" data-en="Explore the screens &amp; reward loop">Utforska skärmarna &amp; belöningssystemet</h2>
+        <p data-sv="Varje skärm i Lixo är byggd med dyslexivänligt typsnitt (Lexend), svensk uppläsningsröst och tydlig visuell återkoppling." data-en="Every screen in Lixo is crafted with the dyslexia-friendly Lexend typeface, Swedish voice read-aloud, and tactile visual feedback.">
+          Varje skärm i Lixo är byggd med dyslexivänligt typsnitt (Lexend), svensk uppläsningsröst och tydlig visuell återkoppling.
+        </p>
+      </div>
+
+      <!-- PART A: INTERACTIVE PHONE FRAME -->
+      <div class="showcase-grid">
+        <div class="phone-stage-wrap">
+          <div class="phone-bezel">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <img
+                id="phone-active-img"
+                src="/assets/screens/reading.webp"
+                alt="Lixo högläsning med realtidsmarkering"
+                data-alt-sv="Lixo högläsning med realtidsmarkering"
+                data-alt-en="Lixo read-aloud with real-time highlighting"
+                width="320"
+                height="683"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-selector-list" role="tablist" aria-label="Appskärmar" data-aria-sv="Appskärmar" data-aria-en="App screens">
+          <button
+            type="button"
+            class="screen-option"
+            role="tab"
+            aria-selected="true"
+            data-screen-src="/assets/screens/reading.webp"
+            data-screen-alt="Högläsning i Sagoskogen"
+          >
+            <div class="screen-option-icon tone-green" aria-hidden="true">&#127908;</div>
+            <div>
+              <strong data-sv="1. Högläsning där orden lyser upp" data-en="1. Read-aloud with live word highlighting">1. Högläsning där orden lyser upp</strong>
+              <span data-sv="Texten ligger helt stilla utan radhopp medan orden grönmarkeras. Förstorade punkter och kommatecken tränar naturliga läspauser." data-en="Story lines stay rock-steady as words highlight green in real time. Enlarged periods and commas train natural reading pauses.">Texten ligger helt stilla utan radhopp medan orden grönmarkeras. Förstorade punkter och kommatecken tränar naturliga läspauser.</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screen-option"
+            role="tab"
+            aria-selected="false"
+            data-screen-src="/assets/screens/world-map.webp"
+            data-screen-alt="Världsresan Kartan i Lixo"
+          >
+            <div class="screen-option-icon tone-blue" aria-hidden="true">&#127758;</div>
+            <div>
+              <strong data-sv="2. Världsresan: Kartan &amp; Flaggor (60 banor)" data-en="2. World Journey: Interactive Map &amp; Flags (60 levels)">2. Världsresan: Kartan &amp; Flaggor (60 banor)</strong>
+              <span data-sv="Börjar tryggt i Norden och vidgar sedan kartan steg för steg ut över Europa och alla världsdelar — med grannländer utmärkta efter varje svar." data-en="Starts in the Nordics and gradually widens across Europe and every continent — highlighting neighboring countries after each answer.">Börjar tryggt i Norden och vidgar sedan kartan steg för steg ut över Europa och alla världsdelar — med grannländer utmärkta efter varje svar.</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screen-option"
+            role="tab"
+            aria-selected="false"
+            data-screen-src="/assets/screens/clock.webp"
+            data-screen-alt="Matematik och klockan i Lixo"
+          >
+            <div class="screen-option-icon" style="background:var(--orange-tint);color:var(--orange-text);" aria-hidden="true">&#9200;</div>
+            <div>
+              <strong data-sv="3. Sifferdalen: Från tiokompisar till klockan &amp; problemlösning" data-en="3. Number Valley: Number bonds, analog clock &amp; word problems">3. Sifferdalen: Från tiokompisar till klockan &amp; problemlösning</strong>
+              <span data-sv="100 stegvisa mattebanor med plus, minus, tiotalsövergångar, hundratal, analog klocka, pengar och tvåstegsproblem." data-en="100 progressive math levels covering addition, subtraction, bridging tens, hundreds, telling time, money, and two-step word problems.">100 stegvisa mattebanor med plus, minus, tiotalsövergångar, hundratal, analog klocka, pengar och tvåstegsproblem.</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screen-option"
+            role="tab"
+            aria-selected="false"
+            data-screen-src="/assets/screens/wardrobe.webp"
+            data-screen-alt="Garderob med sällsyntheter i Lixo"
+          >
+            <div class="screen-option-icon tone-gold" aria-hidden="true">&#128081;</div>
+            <div>
+              <strong data-sv="4. Garderoben: 6 sällsyntheter &amp; 10 utrustningsplatser" data-en="4. Wardrobe: 6 rarity tiers &amp; 10 equipment slots">4. Garderoben: 6 sällsyntheter &amp; 10 utrustningsplatser</strong>
+              <span data-sv="Klä upp avataren med hattar, ansikten, mantlar, rustningar och svärd. Oupplåsta föremål förblir hemliga överraskningar!" data-en="Mix hats, faces, capes, armor, and shields across 15 characters. Uncollected items stay hidden mysteries until earned!">Klä upp avataren med hattar, ansikten, mantlar, rustningar och svärd. Oupplåsta föremål förblir hemliga överraskningar!</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screen-option"
+            role="tab"
+            aria-selected="false"
+            data-screen-src="/assets/screens/friends.webp"
+            data-screen-alt="Kompisbyn utan chatt eller topplistor"
+          >
+            <div class="screen-option-icon tone-purple" aria-hidden="true">&#129309;</div>
+            <div>
+              <strong data-sv="5. Kompisbyn — socialt men helt utan chatt och stress" data-en="5. Friends Village — social fun with zero chat or leaderboards">5. Kompisbyn — socialt men helt utan chatt och stress</strong>
+              <span data-sv="Barn lägger bara till varandra när de ses i verkligheten via QR-kod. Man ser kompisens avatar och kläder — inga meddelanden, inga stjärnjämförelser." data-en="Kids add friends in person with a short-lived QR code to admire each other's avatars — no chat, no searchable usernames, and no star comparisons.">Barn lägger bara till varandra när de ses i verkligheten via QR-kod. Man ser kompisens avatar och kläder — inga meddelanden, inga stjärnjämförelser.</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screen-option"
+            role="tab"
+            aria-selected="false"
+            data-screen-src="/assets/screens/growth.webp"
+            data-screen-alt="Utvecklingsvy med läshastighet och milstolpar"
+          >
+            <div class="screen-option-icon tone-green" aria-hidden="true">&#128200;</div>
+            <div>
+              <strong data-sv="6. Utvecklingsvy: Se läshastigheten växa över tid" data-en="6. Growth Dashboard: Watch reading fluency climb">6. Utvecklingsvy: Se läshastigheten växa över tid</strong>
+              <span data-sv="Bakom ett mattetal ser vuxna utveckling i ord per minut (t.ex. 28 &rarr; 41 ord/min), 8 veckors aktivitet, milstolpar och ord som behöver lite extra övning." data-en="Protected behind a math gate, adults see words-per-minute fluency gains (e.g. 28 &rarr; 41 WPM), 8-week consistency, milestones, and tricky words.">Bakom ett mattetal ser vuxna utveckling i ord per minut (t.ex. 28 &rarr; 41 ord/min), 8 veckors aktivitet, milstolpar och ord som behöver lite extra övning.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- PART B: INTERACTIVE AVATAR & FLITKISTAN STUDIO -->
+      <div class="chest-studio" aria-label="Avatar och Flitkistan" data-aria-sv="Avatar och Flitkistan" data-aria-en="Avatar and Diligence Chest">
+        <div class="avatar-pedestal" id="avatar-pedestal" data-rarity="common">
+          <div class="pedestal-rays" aria-hidden="true"></div>
+          <span class="rarity-pill" id="studio-rarity-pill" data-rarity="common">Vanlig &middot; Start</span>
+          <div class="pedestal-avatar-box">
+            <img
+              id="studio-avatar-img"
+              class="pedestal-avatar-img"
+              src="/assets/avatars/cat-base.webp"
+              alt="Lixo avatar förhandsvisning"
+              data-alt-sv="Lixo avatar förhandsvisning"
+              data-alt-en="Lixo avatar preview"
+              width="210"
+              height="210"
+            />
+          </div>
+          <div class="pedestal-caption">
+            <strong id="studio-item-title">Äventyrarkatten Lixo</strong>
+            <span id="studio-item-desc">Alla börjar på noll och låser upp föremål genom läsning, matte, engelska och geografi.</span>
+          </div>
+
+          <div class="avatar-roster" aria-label="Välj karaktär" data-aria-sv="Välj karaktär" data-aria-en="Choose character">
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Katt" data-en="Cat">Katt</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Hund · 12⭐" data-en="Dog · 12⭐">Hund &middot; 12⭐</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Räv · 22⭐" data-en="Fox · 22⭐">Räv &middot; 22⭐</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Riddare · 35⭐" data-en="Knight · 35⭐">Riddare &middot; 35⭐</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Uggla · 50⭐" data-en="Owl · 50⭐">Uggla &middot; 50⭐</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Robot · 130⭐" data-en="Robot · 130⭐">Robot &middot; 130⭐</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Drake · 245⭐" data-en="Dragon · 245⭐">Drake &middot; 245⭐</button>
+            <button type="button" class="roster-chip" aria-pressed="false" data-sv="Astronaut · 330⭐" data-en="Astronaut · 330⭐">Astronaut &middot; 330⭐</button>
+          </div>
+        </div>
+
+        <div class="chest-controls">
+          <span class="eyebrow tone-gold-pill" style="margin-bottom:12px;" data-sv="Spelpsykologi på barnens sida" data-en="Gamification on the child's side">Spelpsykologi på barnens sida</span>
+          <h3 data-sv="Öppna en Flitkista — belöningar som förtjänas" data-en="Open a Diligence Chest — rewards earned through effort">Öppna en Flitkista — belöningar som förtjänas</h3>
+          <p data-sv="Nya stjärnor fyller mätaren mot nästa Flitkista medan omspel av gamla banor inte kan missbrukas. Varje öppning ger ett nytt, unikt föremål till avataren i en av sex sällsynthetsgrader." data-en="Earning new stars fills the Diligence Chest meter while grinding already-mastered levels cannot farm chests. Every chest unlocks a new, unique item for your avatar across six rarity tiers.">
+            Nya stjärnor fyller mätaren mot nästa Flitkista medan omspel av gamla banor inte kan missbrukas. Varje öppning ger ett nytt, unikt föremål till avataren i en av sex sällsynthetsgrader.
+          </p>
+
+          <div class="chest-button-stage">
+            <button type="button" class="shaking-chest-btn" id="open-chest-btn">
+              <svg class="chest-svg-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect x="4" y="13" width="28" height="18" rx="4" fill="#92400e" stroke="#fef3c7" stroke-width="2"/>
+                <path d="M4 15C4 10.5 7.5 8 12 8H24C28.5 8 32 10.5 32 15H4Z" fill="#b45309" stroke="#fef3c7" stroke-width="2"/>
+                <rect x="10" y="8" width="3.5" height="23" fill="#fde047"/>
+                <rect x="22.5" y="8" width="3.5" height="23" fill="#fde047"/>
+                <rect x="15" y="13" width="6" height="6" rx="1.5" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/>
+              </svg>
+              <span data-sv="Öppna kista!" data-en="Open chest!">Öppna kista!</span>
+            </button>
+            <div style="font-size:0.85rem;color:#e2e8f0;line-height:1.45;" data-sv="Tryck på kistan för att klättra från Vanlig upp till Mytisk utrustning — eller byt mellan 8 av Lixos 15 figurer!" data-en="Click the shaking chest to climb from Common up to Mythic gear — or preview 8 of Lixo's 15 unlockable characters!">
+              Tryck på kistan för att klättra från Vanlig upp till Mytisk utrustning — eller byt mellan 8 av Lixos 15 figurer!
+            </div>
+          </div>
+
+          <div class="rarity-steps" role="group" aria-label="Sällsynthetsgrader" data-aria-sv="Sällsynthetsgrader" data-aria-en="Rarity tiers">
+            <button type="button" class="rarity-step-btn" aria-pressed="true" data-sv="1. Vanlig" data-en="1. Common">1. Vanlig</button>
+            <button type="button" class="rarity-step-btn" aria-pressed="false" data-sv="2. Ovanlig" data-en="2. Uncommon">2. Ovanlig</button>
+            <button type="button" class="rarity-step-btn" aria-pressed="false" data-sv="3. Sällsynt" data-en="3. Rare">3. Sällsynt</button>
+            <button type="button" class="rarity-step-btn" aria-pressed="false" data-sv="4. Episk" data-en="4. Epic">4. Episk</button>
+            <button type="button" class="rarity-step-btn" aria-pressed="false" data-sv="5. Legendarisk" data-en="5. Legendary">5. Legendarisk</button>
+            <button type="button" class="rarity-step-btn" aria-pressed="false" data-sv="6. Mytisk ✨" data-en="6. Mythic ✨">6. Mytisk ✨</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PARENTS & SCHOOLS DUAL VALUE PITCH (PULL, ZERO SALES PUSH)
+         ==================================================================== -->
+    <section class="section-block" id="parents-and-schools">
+      <div class="section-header">
+        <span class="eyebrow tone-purple-pill" data-sv="Hemma &amp; i klassrummet" data-en="At Home &amp; in the Classroom">Hemma &amp; i klassrummet</span>
+        <h2 data-sv="Byggt för lugna kvällar hemma — och noll krångel i skolan" data-en="Built for calm evenings at home — and zero friction at school">Byggt för lugna kvällar hemma — och noll krångel i skolan</h2>
+        <p data-sv="Ingen licensmodell, inga inloggningar att glömma bort och ingen datainsamling. Samma genomtänkta app fungerar lika självklart vid köksbordet som på klassuppsättningen med surfplattor." data-en="No licensing hoops, no passwords to forget, and zero student data collection. The exact same thoughtful app works effortlessly at the kitchen table and across classroom tablets.">
+          Ingen licensmodell, inga inloggningar att glömma bort och ingen datainsamling. Samma genomtänkta app fungerar lika självklart vid köksbordet som på klassuppsättningen med surfplattor.
+        </p>
+      </div>
+
+      <!-- SWEDISH AUDIENCE CARDS -->
+      <div class="audience-grid" data-lang-block="sv" lang="sv">
+        <article class="audience-card parents-card">
+          <span class="audience-tag tone-blue">&#127968; För föräldrar</span>
+          <h3>Slipp läxtjatet — och gör skärmtiden meningsfull</h3>
+          <p class="audience-lead">
+            När lästräning och huvudräkning ger omedelbar visuell belöning och ny utrustning till avataren startar barnet själv. Du får lugnare kvällar och en tydlig bild av hur utvecklingen går framåt.
+          </p>
+          <ul class="benefit-list">
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Tydlig utvecklingsvy bakom mattetal:</strong> Se hur läshastigheten (ord per minut) utvecklas, vilka ord barnet tvekat på och vilka mattetyper som kan behöva lite extra stöd.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Flera syskon på samma enhet:</strong> Varje barn får sin egen profil, egen avatar, egna dagliga mål och sin egen framstegskarta.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Lugn och ostörd lärmiljö:</strong> Inga reklampauser, inga köp i appen och inga pushnotiser som pockar på uppmärksamhet.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Egen säkerhetskopia när du byter telefon:</strong> Exportera och återställ hela barnets profil till en fil som du själv väljer var den sparas.</div>
+            </li>
+          </ul>
+          <div class="audience-callout">
+            <strong>Tips vid köksbordet:</strong> Om det är stökigt runt omkring eller barnet vill läsa tyst går det alltid att växla till <em>manuellt läsläge</em> och ändå hålla dagens rutin levande.
+          </div>
+        </article>
+
+        <article class="audience-card schools-card">
+          <span class="audience-tag tone-green">&#127979; För skolor &amp; fritids (F–6)</span>
+          <h3>Redo att användas på surfplattorna samma lektion</h3>
+          <p class="audience-lead">
+            Eftersom Lixo varken kräver konton eller lagrar elevuppgifter i molnet slipper skolan konto-administration, lösenordslistor och krångliga avtalsprocesser kring molnlagrad elevdata.
+          </p>
+          <ul class="benefit-list">
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>GDPR-tryggt från grunden:</strong> Inga namn, e-postadresser, läsloggar eller röstinspelningar lämnar någonsin surfplattan. Perfekt för både 1:1-enheter och delade klassuppsättningar (flera lokala elevprofiler per platta).</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>Självgående stöttning i stationsarbete:</strong> Svensk röst läser upp instruktioner, svåra ord delas upp i stavelser och milda ledtrådar gör att fler elever kommer vidare utan att fastna med handen uppe.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>Stoppar slentriangissningar:</strong> Stjärnsystemet belönar träffsäkerhet på första försöket — eleverna märker direkt att det lönar sig att tänka efter.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>Fungerar även offline:</strong> Alla banor, kartor och ordförklaringar ligger lokalt på enheten, så lektionen rullar på även om skolans nätverk svajar — helt utan licenskostnader.</div>
+            </li>
+          </ul>
+          <div class="audience-callout">
+            <strong>Anpassat för alla läsare:</strong> Lixo använder det dyslexivänliga typsnittet <em>Lexend</em>, stabil radbrytning som aldrig hoppar under läsning och tydliga pausmarkeringar.
+          </div>
+        </article>
+      </div>
+
+      <!-- ENGLISH AUDIENCE CARDS -->
+      <div class="audience-grid is-hidden" data-lang-block="en" lang="en">
+        <article class="audience-card parents-card">
+          <span class="audience-tag tone-blue">&#127968; For Parents</span>
+          <h3>End homework nagging — and make screen time count</h3>
+          <p class="audience-lead">
+            When reading aloud and solving math problems unlock immediate visual feedback and new avatar gear, kids start on their own. You get calmer evenings and clear insight into their progress.
+          </p>
+          <ul class="benefit-list">
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Dedicated Parent Progress Dashboard:</strong> Unlocked behind a math gate, showing words-per-minute reading growth, active weeks, milestones, and specific words or math concepts to review.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Multiple sibling profiles on one device:</strong> Each child gets their own avatar, star progression, and adjustable daily goals.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Calm, distraction-free environment:</strong> No ad breaks, no in-app purchases, and no push notifications competing for attention.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-blue">&#10003;</span>
+              <div><strong>Parent-owned local backups:</strong> Export and restore a complete child profile to a file saved wherever you choose when switching phones.</div>
+            </li>
+          </ul>
+          <div class="audience-callout">
+            <strong>Kitchen-table friendly:</strong> Noisy room or reading on the train? Children can always use <em>manual reading mode</em> to keep their daily habit going.
+          </div>
+        </article>
+
+        <article class="audience-card schools-card">
+          <span class="audience-tag tone-green">&#127979; For Schools &amp; Educators (Grades K–6)</span>
+          <h3>Ready on classroom tablets in 30 seconds — zero IT overhead</h3>
+          <p class="audience-lead">
+            Because Lixo requires no accounts and never uploads student records to the cloud, teachers skip student logins, forgotten passwords, and complex cloud-data compliance hurdles.
+          </p>
+          <ul class="benefit-list">
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>GDPR-safe by architecture:</strong> No student names, emails, reading logs, or voice recordings ever leave the tablet. Ideal for both 1:1 iPads/tablets and shared classroom carts (multiple local profiles per device).</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>Built-in scaffolding for station work:</strong> Swedish voice read-aloud, syllable splitting, word explanations, and gentle hints help students progress independently.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>Anti-guessing pedagogy:</strong> Earning 2 or 3 stars requires first-try accuracy — students quickly discover that slowing down and thinking pays off.</div>
+            </li>
+            <li>
+              <span class="benefit-check tone-green">&#10003;</span>
+              <div><strong>Works offline:</strong> Every story, map, and math problem lives on the device, keeping lessons smooth even when school Wi-Fi drops — with no licensing fees.</div>
+            </li>
+          </ul>
+          <div class="audience-callout">
+            <strong>Designed for developing readers:</strong> Uses the dyslexia-friendly <em>Lexend</em> font, zero-reflow word highlighting, and enlarged punctuation pause cues.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         THE 4 CURRICULUM WORLDS
+         ==================================================================== -->
+    <section class="section-block" aria-label="Ämnesvärldar" data-aria-sv="Ämnesvärldar" data-aria-en="Curriculum worlds">
+      <div class="section-header">
+        <span class="eyebrow tone-gold-pill" data-sv="220 banor med stegrande svårighetsgrad" data-en="220 Levels of Calibrated Progression">220 banor med stegrande svårighetsgrad</span>
+        <h2 data-sv="Fyra världar som växer med barnet" data-en="Four worlds that grow with the learner">Fyra världar som växer med barnet</h2>
+        <p data-sv="Varje kurs avslutas dessutom med en hemlig '?'-bonusbana med slumpade utmaningar för extra repetition." data-en="Every completed course also unlocks a repeatable '?' bonus challenge with mixed questions for spaced review.">
+          Varje kurs avslutas dessutom med en hemlig &rdquo;?&rdquo;-bonusbana med slumpade utmaningar för extra repetition.
+        </p>
+      </div>
+
+      <div class="worlds-grid">
+        <div class="world-card">
+          <span class="world-badge tone-green" data-sv="Värld 1 · Svenska" data-en="World 1 · Swedish">Värld 1 &middot; Svenska</span>
+          <h3 data-sv="Sagoskogen" data-en="Story Forest (Sagoskogen)">Sagoskogen</h3>
+          <p data-sv="Följ katten Lixo, hunden Billy och apan Koko genom regnskogen, ner i ubåt i djuphavet, till en vulkanö och jordens kärna medan meningarna gradvis blir längre och rikare." data-en="Follow Lixo the cat, Billy the dog, and Koko the monkey through the rainforest, deep ocean, volcanic island, and Earth's core as Swedish texts gradually grow richer.">
+            Följ katten Lixo, hunden Billy och apan Koko genom regnskogen, ner i ubåt i djuphavet, till en vulkanö och jordens kärna medan meningarna gradvis blir längre och rikare.
+          </p>
+          <div class="world-meta" data-sv="40 sammanhängande sagor · 2 200+ ord i ordlistan" data-en="40 connected stories · 2,200+ lexicon entries">40 sammanhängande sagor &middot; 2 200+ ord i ordlistan</div>
+        </div>
+
+        <div class="world-card">
+          <span class="world-badge" style="background:var(--orange-tint);color:var(--orange-text);" data-sv="Värld 2 · Matematik" data-en="World 2 · Mathematics">Värld 2 &middot; Matematik</span>
+          <h3 data-sv="Sifferdalen" data-en="Number Valley (Sifferdalen)">Sifferdalen</h3>
+          <p data-sv="Bygger tallinjekänsla steg för steg: addition, subtraktion, tiokompisar, tiotalsövergångar, hundratal, analog klocka, pengar och kluriga tvåstegsproblem." data-en="Builds number sense step by step: addition, subtraction, number bonds to ten, bridging tens, hundreds, telling time, money, and two-step word problems.">
+            Bygger tallinjekänsla steg för steg: addition, subtraktion, tiokompisar, tiotalsövergångar, hundratal, analog klocka, pengar och kluriga tvåstegsproblem.
+          </p>
+          <div class="world-meta" data-sv="100 banor · Stegvisa ledtrådar" data-en="100 levels · Step-by-step hints">100 banor &middot; Stegvisa ledtrådar</div>
+        </div>
+
+        <div class="world-card">
+          <span class="world-badge tone-purple" data-sv="Värld 3 · Engelska" data-en="World 3 · English">Värld 3 &middot; Engelska</span>
+          <h3 data-sv="Glosornas Ö" data-en="Vocabulary Island (Glosornas Ö)">Glosornas Ö</h3>
+          <p data-sv="Från de allra första engelska orden till 100 mer avancerade vardagsord i tydliga sammanhangsmeningar — utlärda från svenska i sex kalibrerade svårighetssteg." data-en="From first English words to 100 everyday vocabulary words in natural context sentences — taught from Swedish across six difficulty tiers.">
+            Från de allra första engelska orden till 100 mer avancerade vardagsord i tydliga sammanhangsmeningar — utlärda från svenska i sex kalibrerade svårighetssteg.
+          </p>
+          <div class="world-meta" data-sv="20 banor · 150 unika ord" data-en="20 levels · 150 unique words">20 banor &middot; 150 unika ord</div>
+        </div>
+
+        <div class="world-card">
+          <span class="world-badge tone-blue" data-sv="Värld 4 · Geografi" data-en="World 4 · Geography">Värld 4 &middot; Geografi</span>
+          <h3 data-sv="Världsresan" data-en="World Journey (Världsresan)">Världsresan</h3>
+          <p data-sv="Två parallella kurser: 30 banor med världens flaggor och 30 interaktiva kartbanor där man pekar ut 194 länder från Norden ut i hela världen." data-en="Two parallel courses: 30 world flag levels and 30 interactive map levels covering 194 countries from the Nordics across every continent.">
+            Två parallella kurser: 30 banor med världens flaggor och 30 interaktiva kartbanor där man pekar ut 194 länder från Norden ut i hela världen.
+          </p>
+          <div class="world-meta" data-sv="60 banor · Flaggor + Interaktiv karta" data-en="60 levels · Flags + Interactive map">60 banor &middot; Flaggor + Interaktiv karta</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PRIVACY & SAFETY COMPARISON
+         ==================================================================== -->
+    <section class="section-block" id="privacy-built-in">
+      <div class="section-header">
+        <span class="eyebrow tone-green-pill" data-sv="Trygghet på riktigt" data-en="Privacy by Design">Trygghet på riktigt</span>
+        <h2 data-sv="Byggt tvärtom mot vanliga barnappar" data-en="Built the opposite way of typical kids' apps">Byggt tvärtom mot vanliga barnappar</h2>
+        <p data-sv="Det säkraste sättet att skydda barns personuppgifter är att aldrig samla in dem." data-en="The safest way to protect children's personal data is never to collect it in the first place.">
+          Det säkraste sättet att skydda barns personuppgifter är att aldrig samla in dem.
+        </p>
+      </div>
+
+      <!-- SWEDISH COMPARISON TABLE -->
+      <div class="privacy-compare-card" data-lang-block="sv" lang="sv">
+        <div class="table-wrap" style="margin:0;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Område</th>
+                <th>Många vanliga gratisappar</th>
+                <th>Lixo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pris &amp; affärsmodell</strong></td>
+                <td data-col-label="Vanliga appar">Reklamavbrott, låsta nivåer eller köp av kristaller</td>
+                <td>Kostnadsfri att använda — inga annonser, prenumerationer eller köp i appen</td>
+              </tr>
+              <tr>
+                <td><strong>Konton &amp; inloggning</strong></td>
+                <td data-col-label="Vanliga appar">Kräver e-post, lösenord eller skol-SSO</td>
+                <td>Inget konto behövs — öppna appen och skapa en lokal profil direkt</td>
+              </tr>
+              <tr>
+                <td><strong>Röst &amp; mikrofon vid läsning</strong></td>
+                <td data-col-label="Vanliga appar">Skickas ofta till molnet eller loggas för träning</td>
+                <td>Bearbetas i realtid (primärt direkt på enheten) och raderas omedelbart — sparas aldrig</td>
+              </tr>
+              <tr>
+                <td><strong>Barnets framsteg &amp; statistik</strong></td>
+                <td data-col-label="Vanliga appar">Synkas och profileras på externa servrar</td>
+                <td>Sparas enbart lokalt på enheten — laddas aldrig upp till våra servrar</td>
+              </tr>
+              <tr>
+                <td><strong>Kompisfunktioner</strong></td>
+                <td data-col-label="Vanliga appar">Öppen chatt, sökbara namn och stressande topplistor</td>
+                <td>QR-kod i person, ingen chatt, inga sökbara namn och inga stjärnjämförelser</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <span style="font-size:0.9rem;color:#4b5563;">Vill du läsa varje teknisk detalj om hur Lixo hanterar data?</span>
+          <a class="btn btn-secondary" data-privacy-link href="/privacy?lang=sv">Läs fullständig integritetspolicy &rarr;</a>
+        </div>
+      </div>
+
+      <!-- ENGLISH COMPARISON TABLE -->
+      <div class="privacy-compare-card is-hidden" data-lang-block="en" lang="en">
+        <div class="table-wrap" style="margin:0;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Typical "Free" Kids' Apps</th>
+                <th>Lixo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Price &amp; monetization</strong></td>
+                <td data-col-label="Typical apps">Video ads, paywalled worlds, or gem microtransactions</td>
+                <td>Free to use — no ads, subscriptions, or in-app purchases</td>
+              </tr>
+              <tr>
+                <td><strong>Accounts &amp; sign-in</strong></td>
+                <td data-col-label="Typical apps">Requires parent email, password, or school SSO</td>
+                <td>No account required — open the app and create a local profile immediately</td>
+              </tr>
+              <tr>
+                <td><strong>Read-aloud voice audio</strong></td>
+                <td data-col-label="Typical apps">Often uploaded or retained for analytics</td>
+                <td>Processed in real time (on-device first) and discarded immediately — never stored</td>
+              </tr>
+              <tr>
+                <td><strong>Learning progress &amp; logs</strong></td>
+                <td data-col-label="Typical apps">Synced and profiled on remote servers</td>
+                <td>Stored strictly locally on the phone/tablet — never uploaded to our servers</td>
+              </tr>
+              <tr>
+                <td><strong>Social features</strong></td>
+                <td data-col-label="Typical apps">Open chat, public usernames, and high-pressure leaderboards</td>
+                <td>In-person QR code only, zero chat, no searchable names, and no star comparisons</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <span style="font-size:0.9rem;color:#4b5563;">Want every technical detail on how Lixo handles data?</span>
+          <a class="btn btn-secondary" data-privacy-link href="/privacy?lang=en">Read the full Privacy Policy &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CLOSING SUMMARY BANNER
+         ==================================================================== -->
+    <section class="closing-banner" aria-label="Sammanfattning" data-aria-sv="Sammanfattning" data-aria-en="Summary">
+      <h2 data-sv="Gör skärmtiden till något både du och barnet gillar." data-en="Turn screen time into something both you and your child feel good about.">Gör skärmtiden till något både du och barnet gillar.</h2>
+      <p data-sv="Lixo är på svenska och redo att användas direkt på mobil och surfplatta — utan konton, reklam eller avgifter." data-en="Lixo is in Swedish and ready right out of the box on phones and tablets — with no accounts, ads, or fees.">
+        Lixo är på svenska och redo att användas direkt på mobil och surfplatta — utan konton, reklam eller avgifter.
+      </p>
+      <div class="store-badges-row">
+        <div class="store-pill" role="note">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1.01 2.95 1.08.08 2.16-.52 2.83-1.33z"/></svg>
+          <div>
+            <small data-sv="För iPhone &amp; iPad" data-en="For iPhone &amp; iPad">För iPhone &amp; iPad</small>
+            <strong>App Store</strong>
+          </div>
+        </div>
+        <div class="store-pill" role="note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+          <div>
+            <small data-sv="För Android &amp; surfplattor" data-en="For Android &amp; tablets">För Android &amp; surfplattor</small>
+            <strong>Google Play</strong>
+          </div>
         </div>
       </div>
     </section>
@@ -81,10 +823,15 @@
 
   <footer class="footer">
     <div class="footer-links">
-      <a href="/privacy">Privacy Policy / Integritetspolicy</a>
-      <a href="mailto:naquden@gmail.com">naquden@gmail.com</a>
+      <a data-privacy-link href="/privacy?lang=sv" data-sv="Integritetspolicy" data-en="Privacy Policy">Integritetspolicy</a>
+      <a href="#try-lixo" data-sv="Prova en bana" data-en="Try a level">Prova en bana</a>
+      <a href="#parents-and-schools" data-sv="För föräldrar &amp; skolor" data-en="For Parents &amp; Schools">För föräldrar &amp; skolor</a>
+      <a href="mailto:naquden@gmail.com">Support</a>
     </div>
     <div>&copy; 2026 Lixo &middot; <code>se.lixo.app</code></div>
   </footer>
+
+  <script src="/assets/nordic-map.js"></script>
+  <script src="/assets/landing.js"></script>
 </body>
 </html>

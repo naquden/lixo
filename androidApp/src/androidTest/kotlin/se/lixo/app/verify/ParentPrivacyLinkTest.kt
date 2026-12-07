@@ -39,7 +39,7 @@ import se.lixo.app.ui.theme.LixoTheme
 
 /**
  * Verifies doc/plans/085: the Parent Dashboard GDPR card renders a privacy policy link button
- * that opens https://lixo-fd45d.web.app/privacy via [LocalUriHandler].
+ * that opens https://lixoapp.web.app/privacy via [LocalUriHandler].
  */
 class ParentPrivacyLinkTest {
 
@@ -148,6 +148,6 @@ class ParentPrivacyLinkTest {
         privacyBtn.performClick()
         compose.waitForIdle()
 
-        assertEquals(listOf("https://lixo-fd45d.web.app/privacy"), openedUris)
+        assertEquals(listOf("https://lixoapp.web.app/privacy"), openedUris)
     }
 }

@@ -10,6 +10,7 @@
     "indexes": "firebase/firestore.indexes.json"
   },
   "hosting": {
+    "site": "lixoapp",
     "public": "firebase/hosting/public",
     "cleanUrls": true,
     "trailingSlash": false,

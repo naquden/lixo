@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 """
-Generates Lixo's Google Play Feature Graphic (1024 x 500 px, 24-bit RGB PNG, < 15 MB).
+Generates Lixo's Store Feature Graphics (24-bit RGB PNG, no alpha channel).
 
-Outputs:
-- doc/store/feature-graphic.png        (Swedish / sv-SE primary listing)
-- doc/store/feature-graphic-en.png     (English / en-US localized listing)
+Supported output sizes:
+- 1024 x 500 px   (Google Play Feature Graphic)
+- 5244 x 2950 px  (16:9 high-res promotional artwork)
+- 3840 x 1646 px  (21:9 ultrawide promotional artwork)
+
+Outputs (Swedish primary + English localized):
+- doc/store/feature-graphic.png              (1024 x 500, SV)
+- doc/store/feature-graphic-en.png           (1024 x 500, EN)
+- doc/store/feature-graphic-5244x2950.png    (5244 x 2950, SV)
+- doc/store/feature-graphic-en-5244x2950.png (5244 x 2950, EN)
+- doc/store/feature-graphic-3840x1646.png    (3840 x 1646, SV)
+- doc/store/feature-graphic-en-3840x1646.png (3840 x 1646, EN)
 - screenshots/play-store/feature_graphic.png
 - screenshots/play-store/feature_graphic_en.png
 
@@ -17,6 +26,7 @@ Visual style matches Lixo's app icon (generate_app_icon.py) and Duolingo-inspire
 
 from __future__ import annotations
 
+import argparse
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,10 +36,6 @@ ROOT = Path(__file__).resolve().parents[2]
 FONT_DIR = ROOT / "composeApp" / "src" / "commonMain" / "composeResources" / "font"
 DOC_STORE_DIR = ROOT / "doc" / "store"
 PLAY_SCREENSHOTS_DIR = ROOT / "screenshots" / "play-store"
-
-WIDTH = 1024
-HEIGHT = 500
-SS = 4  # 4x supersampling (4096 x 2000 -> Lanczos downscale to 1024 x 500)
 
 
 @dataclass(frozen=True)
@@ -42,6 +48,81 @@ class LocaleCopy:
     pill_english: str
     pill_geo: str
     chest_label: str
+
+
+@dataclass(frozen=True)
+class RenderSpec:
+    name: str
+    target_w: int
+    target_h: int
+    logical_w: float
+    logical_h: float
+    oversample: float
+    left_x: float
+    hero_dx: float
+    content_dy: float
+    card_spread_y: float = 0.0
+
+    @property
+    def render_w(self) -> int:
+        return int(round(self.target_w * self.oversample))
+
+    @property
+    def render_h(self) -> int:
+        return int(round(self.target_h * self.oversample))
+
+    @property
+    def ss(self) -> float:
+        """Pixels per logical unit on the supersampled render canvas."""
+        return self.render_w / self.logical_w
+
+
+SPEC_PLAY_STORE = RenderSpec(
+    name="1024x500",
+    target_w=1024,
+    target_h=500,
+    logical_w=1024.0,
+    logical_h=500.0,
+    oversample=4.0,
+    left_x=64.0,
+    hero_dx=0.0,
+    content_dy=0.0,
+    card_spread_y=0.0,
+)
+
+# 16:9 (5244 x 2950): logical 1024 x 576.05 -> centered vertically with subtle extra card breathing room
+SPEC_16_9 = RenderSpec(
+    name="5244x2950",
+    target_w=5244,
+    target_h=2950,
+    logical_w=1024.0,
+    logical_h=1024.0 * 2950.0 / 5244.0,
+    oversample=1.5,
+    left_x=64.0,
+    hero_dx=0.0,
+    content_dy=(1024.0 * 2950.0 / 5244.0 - 500.0) / 2.0,
+    card_spread_y=12.0,
+)
+
+# 21:9 (3840 x 1646): logical 1166.46 x 500 -> balanced widescreen margins and slightly wider center gap
+SPEC_21_9 = RenderSpec(
+    name="3840x1646",
+    target_w=3840,
+    target_h=1646,
+    logical_w=500.0 * 3840.0 / 1646.0,
+    logical_h=500.0,
+    oversample=2.0,
+    left_x=112.0,
+    hero_dx=94.0,
+    content_dy=0.0,
+    card_spread_y=0.0,
+)
+
+ALL_SPECS = {
+    SPEC_PLAY_STORE.name: SPEC_PLAY_STORE,
+    SPEC_16_9.name: SPEC_16_9,
+    SPEC_21_9.name: SPEC_21_9,
+}
 
 
 COPY_SV = LocaleCopy(
@@ -72,8 +153,8 @@ def hex_rgba(hex_str: str, alpha: int = 255) -> tuple[int, int, int, int]:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), alpha)
 
 
-def load_font(name: str, size_px: float) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(FONT_DIR / name), int(round(size_px * SS)))
+def load_font(name: str, size_px: float, ss: float) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(FONT_DIR / name), int(round(size_px * ss)))
 
 
 def star_polygon(
@@ -98,10 +179,13 @@ def sparkle_polygon(cx: float, cy: float, r_outer: float, r_inner: float = 0.0) 
     return star_polygon(cx, cy, r_outer, r_inner, points=4, angle_offset_deg=-90.0)
 
 
-def draw_backdrop() -> Image.Image:
-    """Renders the rich Sky-to-Royal Blue adventure gradient at 1x, upscaled smoothly, plus vector glows at 4x."""
-    # Compute smooth gradient at 1024x500 then upscale with bicubic (gradient is ultra-low-frequency)
-    base_1x = Image.new("RGBA", (WIDTH, HEIGHT))
+def draw_backdrop(spec: RenderSpec) -> Image.Image:
+    """Renders the rich Sky-to-Royal Blue adventure gradient at 1x logical resolution, upscaled smoothly, plus vector glows."""
+    lw = int(round(spec.logical_w))
+    lh = int(round(spec.logical_h))
+    ss = spec.ss
+
+    base_1x = Image.new("RGBA", (lw, lh))
     px = base_1x.load()
 
     top_c = (32, 182, 250)     # Bright Lixo Sky #20B6FA
@@ -110,13 +194,17 @@ def draw_backdrop() -> Image.Image:
     hero_glow = (128, 230, 255)
     left_glow = (75, 198, 255)
 
-    for y in range(HEIGHT):
-        ty = y / (HEIGHT - 1)
+    hero_gx = 762.0 + spec.hero_dx
+    hero_gy = 265.0 + spec.content_dy
+    left_gx = spec.left_x + 136.0
+    left_gy = 155.0 + spec.content_dy
+
+    for y in range(lh):
+        ty = y / max(1, lh - 1)
         if ty < 0.52:
             u = ty / 0.52
             br = top_c[0] + (mid_c[0] - top_c[0]) * u
             bg = top_c[1] + (mid_c[1] - top_c[1]) * u
-            bb = top_c[2] + (bot_c[2] - top_c[2]) * (u * 0.48)
             bb = top_c[2] + (mid_c[2] - top_c[2]) * u
         else:
             u = (ty - 0.52) / 0.48
@@ -124,21 +212,18 @@ def draw_backdrop() -> Image.Image:
             bg = mid_c[1] + (bot_c[1] - mid_c[1]) * u
             bb = mid_c[2] + (bot_c[2] - mid_c[2]) * u
 
-        for x in range(WIDTH):
-            # Subtle horizontal warmth toward right hero scene
-            tx = x / (WIDTH - 1)
+        for x in range(lw):
+            tx = x / max(1, lw - 1)
             r, gr, b = br * (1.0 - 0.06 * (1 - tx)), bg * (1.0 - 0.04 * (1 - tx)), bb
 
-            # Hero glow around (762, 265)
-            d_hero = math.hypot((x - 762) * 0.92, (y - 265) * 1.08)
+            d_hero = math.hypot((x - hero_gx) * 0.92, (y - hero_gy) * 1.08)
             if d_hero < 310:
                 g = (1.0 - d_hero / 310.0) ** 2 * 0.36
                 r = r * (1.0 - g) + hero_glow[0] * g
                 gr = gr * (1.0 - g) + hero_glow[1] * g
                 b = b * (1.0 - g) + hero_glow[2] * g
 
-            # Subtle glow behind Lixo wordmark around (200, 155)
-            d_left = math.hypot((x - 200) * 0.85, (y - 155) * 1.15)
+            d_left = math.hypot((x - left_gx) * 0.85, (y - left_gy) * 1.15)
             if d_left < 240:
                 g2 = (1.0 - d_left / 240.0) ** 2 * 0.16
                 r = r * (1.0 - g2) + left_glow[0] * g2
@@ -147,28 +232,31 @@ def draw_backdrop() -> Image.Image:
 
             px[x, y] = (int(min(255, max(0, r))), int(min(255, max(0, gr))), int(min(255, max(0, b))), 255)
 
-    canvas = base_1x.resize((WIDTH * SS, HEIGHT * SS), Image.Resampling.BICUBIC)
+    canvas = base_1x.resize((spec.render_w, spec.render_h), Image.Resampling.BICUBIC)
 
     # Vector atmospheric curves & concentric hero halo rings (matching AppIcon-1024)
-    overlay = Image.new("RGBA", (WIDTH * SS, HEIGHT * SS), (0, 0, 0, 0))
+    overlay = Image.new("RGBA", (spec.render_w, spec.render_h), (0, 0, 0, 0))
     odraw = ImageDraw.Draw(overlay, "RGBA")
 
-    # Subtle rolling horizon silhouette at bottom for depth
+    # Subtle rolling horizon silhouette anchored to bottom for depth
     wave1 = []
     wave2 = []
-    for xi in range(0, WIDTH + 16, 16):
-        y1 = 452 + math.sin(xi * 0.0065 + 0.6) * 22 + math.cos(xi * 0.012) * 8
-        y2 = 472 + math.sin(xi * 0.008 - 0.9) * 16
-        wave1.append((xi * SS, y1 * SS))
-        wave2.append((xi * SS, y2 * SS))
-    wave1.extend([(WIDTH * SS, HEIGHT * SS), (0, HEIGHT * SS)])
-    wave2.extend([(WIDTH * SS, HEIGHT * SS), (0, HEIGHT * SS)])
+    step = 16
+    w_ceil = int(math.ceil(spec.logical_w))
+    for xi in range(0, w_ceil + step, step):
+        y1 = (spec.logical_h - 48.0) + math.sin(xi * 0.0065 + 0.6) * 22 + math.cos(xi * 0.012) * 8
+        y2 = (spec.logical_h - 28.0) + math.sin(xi * 0.008 - 0.9) * 16
+        wave1.append((xi * ss, y1 * ss))
+        wave2.append((xi * ss, y2 * ss))
+    wave1.extend([(spec.render_w, spec.render_h), (0, spec.render_h)])
+    wave2.extend([(spec.render_w, spec.render_h), (0, spec.render_h)])
     odraw.polygon(wave1, fill=(5, 52, 118, 72))
     odraw.polygon(wave2, fill=(4, 38, 92, 95))
 
     # Concentric translucent white halo circles behind Lixo
-    hcx, hcy = 762 * SS, 268 * SS
-    for radius, alpha in [(215 * SS, 14), (162 * SS, 20), (116 * SS, 24)]:
+    hcx = (762.0 + spec.hero_dx) * ss
+    hcy = (268.0 + spec.content_dy) * ss
+    for radius, alpha in [(215 * ss, 14), (162 * ss, 20), (116 * ss, 24)]:
         odraw.ellipse([hcx - radius, hcy - radius, hcx + radius, hcy + radius], fill=(255, 255, 255, alpha))
 
     # Subtle soft sky clouds in background
@@ -181,19 +269,20 @@ def draw_backdrop() -> Image.Image:
             (34, 6, 15),
         ]
         for bx, by, br in blobs:
-            x0 = (cx + bx * scale) * SS
-            y0 = (cy + by * scale) * SS
-            rr = br * scale * SS
+            x0 = (cx + bx * scale) * ss
+            y0 = (cy + by * scale) * ss
+            rr = br * scale * ss
             odraw.ellipse([x0 - rr, y0 - rr, x0 + rr, y0 + rr], fill=c)
         odraw.rounded_rectangle(
-            [(cx - 38 * scale) * SS, (cy + 2 * scale) * SS, (cx + 44 * scale) * SS, (cy + 21 * scale) * SS],
-            radius=10 * scale * SS,
+            [(cx - 38 * scale) * ss, (cy + 2 * scale) * ss, (cx + 44 * scale) * ss, (cy + 21 * scale) * ss],
+            radius=10 * scale * ss,
             fill=c,
         )
 
-    draw_soft_cloud(452, 74, 0.85, 16)
-    draw_soft_cloud(960, 215, 0.75, 14)
-    draw_soft_cloud(535, 250, 0.68, 12)
+    mid_dx = (spec.left_x - 64.0 + spec.hero_dx) * 0.5
+    draw_soft_cloud(452.0 + mid_dx, 74.0 + spec.content_dy * 0.7, 0.85, 16)
+    draw_soft_cloud(960.0 + spec.hero_dx, 215.0 + spec.content_dy, 0.75, 14)
+    draw_soft_cloud(535.0 + mid_dx, 250.0 + spec.content_dy, 0.68, 12)
 
     return Image.alpha_composite(canvas, overlay)
 
@@ -325,26 +414,26 @@ def paste_rotated_card(
     card: Image.Image,
     center_xy: tuple[float, float],
     angle_deg: float,
+    ss: float,
     shadow_offset: tuple[float, float] = (0.0, 7.0),
 ) -> None:
     """Rotates an RGBA card around its center, adds a soft ambient drop shadow, and composites onto canvas."""
     rotated = card.rotate(angle_deg, resample=Image.Resampling.BICUBIC, expand=True)
 
-    # Extract alpha for soft ambient shadow
     alpha = rotated.getchannel("A")
     shadow = Image.new("RGBA", rotated.size, (3, 28, 68, 0))
     shadow_alpha = alpha.point(lambda p: int(p * 0.36))
     shadow.putalpha(shadow_alpha)
-    pad = 14 * SS
+    pad = int(round(14 * ss))
     shadow_padded = Image.new("RGBA", (rotated.width + 2 * pad, rotated.height + 2 * pad), (0, 0, 0, 0))
     shadow_padded.paste(shadow, (pad, pad))
-    shadow_blurred = shadow_padded.filter(ImageFilter.GaussianBlur(radius=6.5 * SS))
+    shadow_blurred = shadow_padded.filter(ImageFilter.GaussianBlur(radius=6.5 * ss))
 
-    cx = int(round(center_xy[0] * SS))
-    cy = int(round(center_xy[1] * SS))
+    cx = int(round(center_xy[0] * ss))
+    cy = int(round(center_xy[1] * ss))
 
-    sx = cx - shadow_blurred.width // 2 + int(round(shadow_offset[0] * SS))
-    sy = cy - shadow_blurred.height // 2 + int(round(shadow_offset[1] * SS))
+    sx = cx - shadow_blurred.width // 2 + int(round(shadow_offset[0] * ss))
+    sy = cy - shadow_blurred.height // 2 + int(round(shadow_offset[1] * ss))
     canvas.alpha_composite(shadow_blurred, (sx, sy))
 
     rx = cx - rotated.width // 2
@@ -352,39 +441,38 @@ def paste_rotated_card(
     canvas.alpha_composite(rotated, (rx, ry))
 
 
-def make_reading_card() -> Image.Image:
+def make_reading_card(ss: float) -> Image.Image:
     """
     Creates the floating Live Reading Word-Highlight card showing:
-    [Lixo] [läser] [högt!] with realtime green & active blue highlighting + soundwave icon.
+    [Lixo] [läser] [sagor] with realtime green & active blue highlighting + soundwave icon.
     """
-    w, h = 236 * SS, 66 * SS
+    w, h = int(round(236 * ss)), int(round(66 * ss))
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    pad = 3 * SS
-    r = 16 * SS
-    lip = 4.5 * SS
+    pad = 3 * ss
+    r = 16 * ss
+    lip = 4.5 * ss
 
-    # 3D bottom lip + crisp white card surface + border
     d.rounded_rectangle([pad, pad + lip, w - pad, h - pad], radius=r, fill=hex_rgba("#C8DCEB"))
     d.rounded_rectangle(
         [pad, pad, w - pad, h - pad - lip],
         radius=r,
         fill=hex_rgba("#FFFFFF"),
         outline=hex_rgba("#E1EEF7"),
-        width=max(1, int(1.5 * SS)),
+        width=max(1, int(round(1.5 * ss))),
     )
 
-    font = load_font("lexend_bold.ttf", 15.5)
+    font = load_font("lexend_bold.ttf", 15.5, ss)
     words = [
         ("Lixo", "#D7FFB8", "#3B8C00", None),
         ("läser", "#D7FFB8", "#3B8C00", None),
         ("sagor", "#DDF4FF", "#0B72B5", "#1CB0F6"),
     ]
 
-    x = 13 * SS
+    x = 13 * ss
     cy = (h - lip) / 2
-    pill_h = 33 * SS
+    pill_h = 33 * ss
     y0 = cy - pill_h / 2
     y1 = cy + pill_h / 2
 
@@ -392,44 +480,43 @@ def make_reading_card() -> Image.Image:
         bbox = d.textbbox((0, 0), text, font=font)
         tw = bbox[2] - bbox[0]
         th = bbox[3] - bbox[1]
-        pw = tw + 18 * SS
+        pw = tw + 18 * ss
         if border_hex:
             d.rounded_rectangle(
                 [x, y0, x + pw, y1],
-                radius=9 * SS,
+                radius=9 * ss,
                 fill=hex_rgba(bg_hex),
                 outline=hex_rgba(border_hex),
-                width=max(1, int(2.2 * SS)),
+                width=max(1, int(round(2.2 * ss))),
             )
         else:
-            d.rounded_rectangle([x, y0, x + pw, y1], radius=9 * SS, fill=hex_rgba(bg_hex))
+            d.rounded_rectangle([x, y0, x + pw, y1], radius=9 * ss, fill=hex_rgba(bg_hex))
 
         tx = x + (pw - tw) / 2 - bbox[0]
-        ty = cy - th / 2 - bbox[1] - 0.5 * SS
+        ty = cy - th / 2 - bbox[1] - 0.5 * ss
         d.text((tx, ty), text, font=font, fill=hex_rgba(fg_hex))
-        x += pw + 6 * SS
+        x += pw + 6 * ss
 
-    # Cute active voice soundwave bars on the right
-    bar_x = x + 4 * SS
+    bar_x = x + 4 * ss
     bar_heights = [10, 19, 14]
     for bh in bar_heights:
-        by0 = cy - (bh * SS) / 2
-        by1 = cy + (bh * SS) / 2
-        d.rounded_rectangle([bar_x, by0, bar_x + 3.4 * SS, by1], radius=1.7 * SS, fill=hex_rgba("#1CB0F6"))
-        bar_x += 5.6 * SS
+        by0 = cy - (bh * ss) / 2
+        by1 = cy + (bh * ss) / 2
+        d.rounded_rectangle([bar_x, by0, bar_x + 3.4 * ss, by1], radius=1.7 * ss, fill=hex_rgba("#1CB0F6"))
+        bar_x += 5.6 * ss
 
     return img
 
 
-def make_math_stars_card() -> Image.Image:
+def make_math_stars_card(ss: float) -> Image.Image:
     """Creates a floating 3-star + math equation card: ★ ★ ★ and '8 + 7 = [15]'."""
-    w, h = 148 * SS, 82 * SS
+    w, h = int(round(148 * ss)), int(round(82 * ss))
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    pad = 3 * SS
-    r = 16 * SS
-    lip = 4.5 * SS
+    pad = 3 * ss
+    r = 16 * ss
+    lip = 4.5 * ss
 
     d.rounded_rectangle([pad, pad + lip, w - pad, h - pad], radius=r, fill=hex_rgba("#C8DCEB"))
     d.rounded_rectangle(
@@ -437,19 +524,17 @@ def make_math_stars_card() -> Image.Image:
         radius=r,
         fill=hex_rgba("#FFFFFF"),
         outline=hex_rgba("#E1EEF7"),
-        width=max(1, int(1.5 * SS)),
+        width=max(1, int(round(1.5 * ss))),
     )
 
-    # Top row: 3 gleaming golden stars
     star_positions = [(44, 23, 9.5), (74, 20, 11.2), (104, 23, 9.5)]
     for scx, scy, sr in star_positions:
-        pts_sh = [(px * SS, (py + 1.4) * SS) for px, py in star_polygon(scx, scy, sr, sr * 0.44)]
-        pts_fg = [(px * SS, py * SS) for px, py in star_polygon(scx, scy, sr, sr * 0.44)]
+        pts_sh = [(px * ss, (py + 1.4) * ss) for px, py in star_polygon(scx, scy, sr, sr * 0.44)]
+        pts_fg = [(px * ss, py * ss) for px, py in star_polygon(scx, scy, sr, sr * 0.44)]
         d.polygon(pts_sh, fill=hex_rgba("#E5A800"))
         d.polygon(pts_fg, fill=hex_rgba("#FFC800"))
 
-    # Bottom row: "8 + 7 =" + green answer badge "15"
-    font = load_font("lexend_extrabold.ttf", 17.0)
+    font = load_font("lexend_extrabold.ttf", 17.0, ss)
     lhs = "8 + 7 ="
     lb = d.textbbox((0, 0), lhs, font=font)
     lw = lb[2] - lb[0]
@@ -459,85 +544,83 @@ def make_math_stars_card() -> Image.Image:
     ab = d.textbbox((0, 0), ans, font=font)
     aw = ab[2] - ab[0]
     ah = ab[3] - ab[1]
-    pill_w = aw + 16 * SS
-    pill_h = 26 * SS
+    pill_w = aw + 16 * ss
+    pill_h = 26 * ss
 
-    total_w = lw + 7 * SS + pill_w
+    total_w = lw + 7 * ss + pill_w
     start_x = (w - total_w) / 2
-    row_cy = 53 * SS
+    row_cy = 53 * ss
 
     d.text((start_x - lb[0], row_cy - lh / 2 - lb[1]), lhs, font=font, fill=hex_rgba("#2B2B2B"))
 
-    px0 = start_x + lw + 7 * SS
+    px0 = start_x + lw + 7 * ss
     py0 = row_cy - pill_h / 2
-    d.rounded_rectangle([px0, py0 + 2 * SS, px0 + pill_w, py0 + pill_h + 2 * SS], radius=7 * SS, fill=hex_rgba("#46A302"))
-    d.rounded_rectangle([px0, py0, px0 + pill_w, py0 + pill_h], radius=7 * SS, fill=hex_rgba("#58CC02"))
-    d.text((px0 + (pill_w - aw) / 2 - ab[0], row_cy - ah / 2 - ab[1] - 0.5 * SS), ans, font=font, fill=hex_rgba("#FFFFFF"))
+    d.rounded_rectangle([px0, py0 + 2 * ss, px0 + pill_w, py0 + pill_h + 2 * ss], radius=7 * ss, fill=hex_rgba("#46A302"))
+    d.rounded_rectangle([px0, py0, px0 + pill_w, py0 + pill_h], radius=7 * ss, fill=hex_rgba("#58CC02"))
+    d.text((px0 + (pill_w - aw) / 2 - ab[0], row_cy - ah / 2 - ab[1] - 0.5 * ss), ans, font=font, fill=hex_rgba("#FFFFFF"))
 
     return img
 
 
-def make_flag_card() -> Image.Image:
+def make_flag_card(ss: float) -> Image.Image:
     """Creates a tactile 3D Geography card featuring the crisp Swedish flag + green checkmark badge."""
-    w, h = 108 * SS, 82 * SS
+    w, h = int(round(108 * ss)), int(round(82 * ss))
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    pad = 4 * SS
-    r = 15 * SS
-    lip = 4.5 * SS
+    pad = 4 * ss
+    r = 15 * ss
+    lip = 4.5 * ss
 
-    d.rounded_rectangle([pad, pad + lip, w - pad, h - pad - 2 * SS], radius=r, fill=hex_rgba("#C8DCEB"))
+    d.rounded_rectangle([pad, pad + lip, w - pad, h - pad - 2 * ss], radius=r, fill=hex_rgba("#C8DCEB"))
     d.rounded_rectangle(
-        [pad, pad, w - pad, h - pad - 2 * SS - lip],
+        [pad, pad, w - pad, h - pad - 2 * ss - lip],
         radius=r,
         fill=hex_rgba("#FFFFFF"),
         outline=hex_rgba("#E1EEF7"),
-        width=max(1, int(1.5 * SS)),
+        width=max(1, int(round(1.5 * ss))),
     )
 
-    # Inner rounded Swedish flag
-    fx0, fy0 = 13 * SS, 13 * SS
-    fx1, fy1 = w - 13 * SS, h - 15 * SS - lip
-    fw = fx1 - fx0
-    fh = fy1 - fy0
+    fx0, fy0 = 13 * ss, 13 * ss
+    fx1, fy1 = w - 13 * ss, h - 15 * ss - lip
+    fw = int(round(fx1 - fx0))
+    fh = int(round(fy1 - fy0))
 
-    flag_img = Image.new("RGBA", (int(fw), int(fh)), hex_rgba("#006AA7"))
+    flag_img = Image.new("RGBA", (fw, fh), hex_rgba("#006AA7"))
     fd = ImageDraw.Draw(flag_img, "RGBA")
     cross_x = int(fw * 0.34)
     cross_w = int(fw * 0.14)
     cross_y = int(fh * 0.41)
     cross_h = int(fh * 0.18)
-    fd.rectangle([cross_x, 0, cross_x + cross_w, int(fh)], fill=hex_rgba("#FECC02"))
-    fd.rectangle([0, cross_y, int(fw), cross_y + cross_h], fill=hex_rgba("#FECC02"))
+    fd.rectangle([cross_x, 0, cross_x + cross_w, fh], fill=hex_rgba("#FECC02"))
+    fd.rectangle([0, cross_y, fw, cross_y + cross_h], fill=hex_rgba("#FECC02"))
 
-    mask = Image.new("L", (int(fw), int(fh)), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, int(fw) - 1, int(fh) - 1], radius=int(8 * SS), fill=255)
-    img.paste(flag_img, (int(fx0), int(fy0)), mask)
+    mask = Image.new("L", (fw, fh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, fw - 1, fh - 1], radius=int(round(8 * ss)), fill=255)
+    img.paste(flag_img, (int(round(fx0)), int(round(fy0))), mask)
 
-    # Crisp green 3D checkmark circle in top-right corner
-    ccx, ccy, cr = w - 16 * SS, 16 * SS, 12 * SS
-    d.ellipse([ccx - cr, ccy - cr + 2 * SS, ccx + cr, ccy + cr + 2 * SS], fill=hex_rgba("#3B8C00"))
-    d.ellipse([ccx - cr, ccy - cr, ccx + cr, ccy + cr], fill=hex_rgba("#58CC02"), outline=hex_rgba("#FFFFFF"), width=int(2 * SS))
+    ccx, ccy, cr = w - 16 * ss, 16 * ss, 12 * ss
+    d.ellipse([ccx - cr, ccy - cr + 2 * ss, ccx + cr, ccy + cr + 2 * ss], fill=hex_rgba("#3B8C00"))
+    d.ellipse([ccx - cr, ccy - cr, ccx + cr, ccy + cr], fill=hex_rgba("#58CC02"), outline=hex_rgba("#FFFFFF"), width=max(1, int(round(2 * ss))))
     d.line(
-        [(ccx - 5 * SS, ccy + 0.5 * SS), (ccx - 1.2 * SS, ccy + 4.2 * SS), (ccx + 5.5 * SS, ccy - 3.8 * SS)],
+        [(ccx - 5 * ss, ccy + 0.5 * ss), (ccx - 1.2 * ss, ccy + 4.2 * ss), (ccx + 5.5 * ss, ccy - 3.8 * ss)],
         fill=hex_rgba("#FFFFFF"),
-        width=int(2.8 * SS),
+        width=max(1, int(round(2.8 * ss))),
         joint="curve",
     )
 
     return img
 
 
-def make_treasure_card(chest_label: str) -> Image.Image:
+def make_treasure_card(chest_label: str, ss: float) -> Image.Image:
     """Creates a tactile 3D Avatar/Rewards showcase card with a glowing Epic/Legendary treasure chest."""
-    w, h = 138 * SS, 94 * SS
+    w, h = int(round(138 * ss)), int(round(94 * ss))
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    pad = 3 * SS
-    r = 16 * SS
-    lip = 4.5 * SS
+    pad = 3 * ss
+    r = 16 * ss
+    lip = 4.5 * ss
 
     d.rounded_rectangle([pad, pad + lip, w - pad, h - pad], radius=r, fill=hex_rgba("#C8DCEB"))
     d.rounded_rectangle(
@@ -545,40 +628,33 @@ def make_treasure_card(chest_label: str) -> Image.Image:
         radius=r,
         fill=hex_rgba("#FFFFFF"),
         outline=hex_rgba("#E1EEF7"),
-        width=max(1, int(1.5 * SS)),
+        width=max(1, int(round(1.5 * ss))),
     )
 
-    # Soft holo/purple-gold aura behind chest
     cx = w / 2
-    d.ellipse([cx - 32 * SS, 10 * SS, cx + 32 * SS, 62 * SS], fill=hex_rgba("#F6E8FF"))
+    d.ellipse([cx - 32 * ss, 10 * ss, cx + 32 * ss, 62 * ss], fill=hex_rgba("#F6E8FF"))
 
-    # Cute 3D Blocky Flitkista / Treasure Chest
-    bx0, bx1 = cx - 23 * SS, cx + 23 * SS
-    # Base box (#8E44AD / #9B59B6 epic royal chest with gold trim)
-    d.rounded_rectangle([bx0, 32 * SS, bx1, 56 * SS], radius=5 * SS, fill=hex_rgba("#7D3C98"))
-    d.rounded_rectangle([bx0, 30 * SS, bx1, 53 * SS], radius=5 * SS, fill=hex_rgba("#9B59B6"))
-    # Chest lid
-    d.rounded_rectangle([bx0 - 2 * SS, 18 * SS, bx1 + 2 * SS, 34 * SS], radius=6 * SS, fill=hex_rgba("#AF69EE"))
-    d.rounded_rectangle([bx0 + 2 * SS, 20 * SS, bx1 - 2 * SS, 25 * SS], radius=2.5 * SS, fill=hex_rgba("#D6A4FF"))
-    # Gold side straps & center lock
-    d.rectangle([bx0 + 5 * SS, 18 * SS, bx0 + 10 * SS, 53 * SS], fill=hex_rgba("#FFC800"))
-    d.rectangle([bx1 - 10 * SS, 18 * SS, bx1 - 5 * SS, 53 * SS], fill=hex_rgba("#FFC800"))
-    d.line([(bx0 - 2 * SS, 33 * SS), (bx1 + 2 * SS, 33 * SS)], fill=hex_rgba("#5B2C6F"), width=int(2.2 * SS))
-    # Gold center clasp
-    d.rounded_rectangle([cx - 6.5 * SS, 28 * SS, cx + 6.5 * SS, 40 * SS], radius=3 * SS, fill=hex_rgba("#E5A800"))
-    d.rounded_rectangle([cx - 6.5 * SS, 27 * SS, cx + 6.5 * SS, 38 * SS], radius=3 * SS, fill=hex_rgba("#FFC800"))
-    d.ellipse([cx - 2 * SS, 31 * SS, cx + 2 * SS, 35 * SS], fill=hex_rgba("#7D5A00"))
+    bx0, bx1 = cx - 23 * ss, cx + 23 * ss
+    d.rounded_rectangle([bx0, 32 * ss, bx1, 56 * ss], radius=5 * ss, fill=hex_rgba("#7D3C98"))
+    d.rounded_rectangle([bx0, 30 * ss, bx1, 53 * ss], radius=5 * ss, fill=hex_rgba("#9B59B6"))
+    d.rounded_rectangle([bx0 - 2 * ss, 18 * ss, bx1 + 2 * ss, 34 * ss], radius=6 * ss, fill=hex_rgba("#AF69EE"))
+    d.rounded_rectangle([bx0 + 2 * ss, 20 * ss, bx1 - 2 * ss, 25 * ss], radius=2.5 * ss, fill=hex_rgba("#D6A4FF"))
+    d.rectangle([bx0 + 5 * ss, 18 * ss, bx0 + 10 * ss, 53 * ss], fill=hex_rgba("#FFC800"))
+    d.rectangle([bx1 - 10 * ss, 18 * ss, bx1 - 5 * ss, 53 * ss], fill=hex_rgba("#FFC800"))
+    d.line([(bx0 - 2 * ss, 33 * ss), (bx1 + 2 * ss, 33 * ss)], fill=hex_rgba("#5B2C6F"), width=max(1, int(round(2.2 * ss))))
+    d.rounded_rectangle([cx - 6.5 * ss, 28 * ss, cx + 6.5 * ss, 40 * ss], radius=3 * ss, fill=hex_rgba("#E5A800"))
+    d.rounded_rectangle([cx - 6.5 * ss, 27 * ss, cx + 6.5 * ss, 38 * ss], radius=3 * ss, fill=hex_rgba("#FFC800"))
+    d.ellipse([cx - 2 * ss, 31 * ss, cx + 2 * ss, 35 * ss], fill=hex_rgba("#7D5A00"))
 
-    # Bottom mini pill label: "700+ FÖREMÅL" / "700+ ITEMS"
-    font = load_font("lexend_extrabold.ttf", 10.2)
+    font = load_font("lexend_extrabold.ttf", 10.2, ss)
     tb = d.textbbox((0, 0), chest_label, font=font)
     tw = tb[2] - tb[0]
     th = tb[3] - tb[1]
-    pw = tw + 14 * SS
-    ph = 18 * SS
-    py0 = 62 * SS
-    d.rounded_rectangle([cx - pw / 2, py0, cx + pw / 2, py0 + ph], radius=6 * SS, fill=hex_rgba("#FFF4CC"))
-    d.text((cx - tw / 2 - tb[0], py0 + (ph - th) / 2 - tb[1] - 0.5 * SS), chest_label, font=font, fill=hex_rgba("#B87D00"))
+    pw = tw + 14 * ss
+    ph = 18 * ss
+    py0 = 62 * ss
+    d.rounded_rectangle([cx - pw / 2, py0, cx + pw / 2, py0 + ph], radius=6 * ss, fill=hex_rgba("#FFF4CC"))
+    d.text((cx - tw / 2 - tb[0], py0 + (ph - th) / 2 - tb[1] - 0.5 * ss), chest_label, font=font, fill=hex_rgba("#B87D00"))
 
     return img
 
@@ -592,13 +668,14 @@ def draw_subject_pill(
     lip_hex: str,
     text_hex: str,
     icon_kind: str,
-) -> tuple[Image.Image, float]:
+    ss: float,
+) -> float:
     """
-    Draws a Lixo-style 3D tactile subject pill at (x, y) in 1x logical coordinates
-    with a blurred ambient shadow, returning (updated_canvas, right_x).
+    Draws a Lixo-style 3D tactile subject pill at (x, y) in logical coordinates
+    using a tight local patch for the blurred drop shadow, returning right_x.
     """
     probe = ImageDraw.Draw(canvas)
-    font = load_font("lexend_bold.ttf", 17.0)
+    font = load_font("lexend_bold.ttf", 17.0, ss)
     tb = probe.textbbox((0, 0), text, font=font)
     tw = tb[2] - tb[0]
     th = tb[3] - tb[1]
@@ -608,207 +685,242 @@ def draw_subject_pill(
     icon_slot = 26.0
     pad_l = 14.0
     pad_r = 17.0
-    w = pad_l + icon_slot + tw / SS + pad_r
+    w = pad_l + icon_slot + tw / ss + pad_r
 
-    x0, y0 = x * SS, y * SS
-    x1, y1 = (x + w) * SS, (y + h) * SS
-    r = 13.5 * SS
+    # Local padded canvas for fast shadow blur
+    blur_pad = int(math.ceil(16.0 * ss))
+    pw = int(math.ceil(w * ss)) + 2 * blur_pad
+    ph = int(math.ceil((h + lip + 4.0) * ss)) + 2 * blur_pad
 
-    # Soft blurred ambient drop shadow
-    sh_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    sh_draw = ImageDraw.Draw(sh_layer, "RGBA")
-    sh_draw.rounded_rectangle([x0, y0 + (lip + 3.0) * SS, x1, y1 + (lip + 3.0) * SS], radius=r, fill=(3, 30, 74, 95))
-    sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=4.0 * SS))
-    canvas = Image.alpha_composite(canvas, sh_layer)
+    px0, py0 = float(blur_pad), float(blur_pad)
+    px1, py1 = px0 + w * ss, py0 + h * ss
+    r = 13.5 * ss
 
-    pill_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(pill_layer, "RGBA")
+    sh_patch = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    sh_draw = ImageDraw.Draw(sh_patch, "RGBA")
+    sh_draw.rounded_rectangle([px0, py0 + (lip + 3.0) * ss, px1, py1 + (lip + 3.0) * ss], radius=r, fill=(3, 30, 74, 95))
+    sh_patch = sh_patch.filter(ImageFilter.GaussianBlur(radius=4.0 * ss))
 
-    # 3D bottom lip + crisp face
-    draw.rounded_rectangle([x0, y0 + lip * SS, x1, y1 + lip * SS], radius=r, fill=hex_rgba(lip_hex))
-    draw.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=hex_rgba(face_hex))
+    pill_patch = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(pill_patch, "RGBA")
 
-    # Crisp geometric vector icon
-    icx = (x + pad_l + 9.0) * SS
-    icy = (y + h / 2.0) * SS
+    draw.rounded_rectangle([px0, py0 + lip * ss, px1, py1 + lip * ss], radius=r, fill=hex_rgba(lip_hex))
+    draw.rounded_rectangle([px0, py0, px1, py1], radius=r, fill=hex_rgba(face_hex))
+
+    icx = px0 + (pad_l + 9.0) * ss
+    icy = py0 + (h / 2.0) * ss
     ic = hex_rgba(text_hex)
 
     if icon_kind == "book":
         draw.polygon(
-            [(icx - 8 * SS, icy - 5.5 * SS), (icx - 1.2 * SS, icy - 3.5 * SS), (icx - 1.2 * SS, icy + 6.5 * SS), (icx - 8 * SS, icy + 4.5 * SS)],
+            [(icx - 8 * ss, icy - 5.5 * ss), (icx - 1.2 * ss, icy - 3.5 * ss), (icx - 1.2 * ss, icy + 6.5 * ss), (icx - 8 * ss, icy + 4.5 * ss)],
             fill=ic,
         )
         draw.polygon(
-            [(icx + 8 * SS, icy - 5.5 * SS), (icx + 1.2 * SS, icy - 3.5 * SS), (icx + 1.2 * SS, icy + 6.5 * SS), (icx + 8 * SS, icy + 4.5 * SS)],
+            [(icx + 8 * ss, icy - 5.5 * ss), (icx + 1.2 * ss, icy - 3.5 * ss), (icx + 1.2 * ss, icy + 6.5 * ss), (icx + 8 * ss, icy + 4.5 * ss)],
             fill=ic,
         )
     elif icon_kind == "math":
-        draw.rounded_rectangle([icx - 7.5 * SS, icy - 7.5 * SS, icx + 7.5 * SS, icy + 7.5 * SS], radius=3.5 * SS, outline=ic, width=int(2.2 * SS))
-        draw.line([(icx - 3.8 * SS, icy), (icx + 3.8 * SS, icy)], fill=ic, width=int(2.3 * SS))
-        draw.line([(icx, icy - 3.8 * SS), (icx, icy + 3.8 * SS)], fill=ic, width=int(2.3 * SS))
+        draw.rounded_rectangle([icx - 7.5 * ss, icy - 7.5 * ss, icx + 7.5 * ss, icy + 7.5 * ss], radius=3.5 * ss, outline=ic, width=max(1, int(round(2.2 * ss))))
+        draw.line([(icx - 3.8 * ss, icy), (icx + 3.8 * ss, icy)], fill=ic, width=max(1, int(round(2.3 * ss))))
+        draw.line([(icx, icy - 3.8 * ss), (icx, icy + 3.8 * ss)], fill=ic, width=max(1, int(round(2.3 * ss))))
     elif icon_kind == "star_chat":
-        pts = [(px * SS, py * SS) for px, py in star_polygon(icx / SS, icy / SS, 8.2, 3.6)]
+        pts = [(px * ss, py * ss) for px, py in star_polygon(icx / ss, icy / ss, 8.2, 3.6)]
         draw.polygon(pts, fill=ic)
     elif icon_kind == "globe":
-        gr = 7.8 * SS
-        draw.ellipse([icx - gr, icy - gr, icx + gr, icy + gr], outline=ic, width=int(2.2 * SS))
-        draw.ellipse([icx - gr * 0.48, icy - gr, icx + gr * 0.48, icy + gr], outline=ic, width=int(1.8 * SS))
-        draw.line([(icx - gr, icy), (icx + gr, icy)], fill=ic, width=int(1.8 * SS))
+        gr = 7.8 * ss
+        draw.ellipse([icx - gr, icy - gr, icx + gr, icy + gr], outline=ic, width=max(1, int(round(2.2 * ss))))
+        draw.ellipse([icx - gr * 0.48, icy - gr, icx + gr * 0.48, icy + gr], outline=ic, width=max(1, int(round(1.8 * ss))))
+        draw.line([(icx - gr, icy), (icx + gr, icy)], fill=ic, width=max(1, int(round(1.8 * ss))))
 
-    tx = (x + pad_l + icon_slot) * SS - tb[0]
-    ty = icy - th / 2 - tb[1] - 0.5 * SS
+    tx = px0 + (pad_l + icon_slot) * ss - tb[0]
+    ty = icy - th / 2 - tb[1] - 0.5 * ss
     draw.text((tx, ty), text, font=font, fill=ic)
 
-    canvas = Image.alpha_composite(canvas, pill_layer)
-    return canvas, x + w
+    combined = Image.alpha_composite(sh_patch, pill_patch)
+    dest_x = int(round(x * ss)) - blur_pad
+    dest_y = int(round(y * ss)) - blur_pad
+    canvas.alpha_composite(combined, (dest_x, dest_y))
+    return x + w
 
 
-def render_feature_graphic(copy: LocaleCopy) -> Image.Image:
-    canvas = draw_backdrop()
+def render_feature_graphic(copy: LocaleCopy, spec: RenderSpec = SPEC_PLAY_STORE) -> Image.Image:
+    ss = spec.ss
+    left_x = spec.left_x
+    dy = spec.content_dy
+    hdx = spec.hero_dx
+    cvy = spec.card_spread_y
 
-    left_x = 64.0
+    canvas = draw_backdrop(spec)
 
-    # 1. Top Eyebrow Trust Pill on dedicated RGBA layer: ★ UTAN REKLAM • 220 BANOR • 6–12 ÅR
+    # 1. Top Eyebrow Trust Pill: ★ UTAN REKLAM • 220 BANOR • 6–12 ÅR
     badge_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     bdraw = ImageDraw.Draw(badge_layer, "RGBA")
-    badge_font = load_font("lexend_bold.ttf", 12.2)
+    badge_font = load_font("lexend_bold.ttf", 12.2, ss)
     bb = bdraw.textbbox((0, 0), copy.badge, font=badge_font)
     bw = bb[2] - bb[0]
     bh = bb[3] - bb[1]
-    pill_w = 30 * SS + bw + 16 * SS
-    pill_h = 30 * SS
-    bx0, by0 = left_x * SS, 60 * SS
+    pill_w = 30 * ss + bw + 16 * ss
+    pill_h = 30 * ss
+    bx0, by0 = left_x * ss, (60.0 + dy) * ss
     bdraw.rounded_rectangle(
         [bx0, by0, bx0 + pill_w, by0 + pill_h],
-        radius=15 * SS,
+        radius=15 * ss,
         fill=(6, 62, 130, 155),
         outline=(135, 220, 255, 135),
-        width=max(1, int(1.5 * SS)),
+        width=max(1, int(round(1.5 * ss))),
     )
-    star_pts = [(px * SS, py * SS) for px, py in star_polygon(left_x + 16.5, 60 + 15.0, 6.6, 2.9)]
+    star_pts = [(px * ss, py * ss) for px, py in star_polygon(left_x + 16.5, 60.0 + dy + 15.0, 6.6, 2.9)]
     bdraw.polygon(star_pts, fill=hex_rgba("#FFD426"))
     bdraw.text(
-        (bx0 + 28.5 * SS - bb[0], by0 + (pill_h - bh) / 2 - bb[1] - 0.5 * SS),
+        (bx0 + 28.5 * ss - bb[0], by0 + (pill_h - bh) / 2 - bb[1] - 0.5 * ss),
         copy.badge,
         font=badge_font,
         fill=hex_rgba("#FFFFFF"),
     )
     canvas = Image.alpha_composite(canvas, badge_layer)
 
-    # 2. Bold Hero Wordmark: "Lixo"
+    # 2. Bold Hero Wordmark: "Lixo" (local shadow patch for speed)
     probe = ImageDraw.Draw(canvas)
-    logo_font = load_font("lexend_extrabold.ttf", 106.0)
+    logo_font = load_font("lexend_extrabold.ttf", 106.0, ss)
     logo_text = "Lixo"
     lb = probe.textbbox((0, 0), logo_text, font=logo_font)
-    lx = left_x * SS - lb[0]
-    ly = 98 * SS - lb[1]
+    lw_px = lb[2] - lb[0]
+    lh_px = lb[3] - lb[1]
+    lx = left_x * ss - lb[0]
+    ly = (98.0 + dy) * ss - lb[1]
 
-    shadow_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    sdraw = ImageDraw.Draw(shadow_layer, "RGBA")
-    sdraw.text((lx, ly + 8 * SS), logo_text, font=logo_font, fill=(3, 30, 72, 135))
-    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=4.5 * SS))
-    canvas = Image.alpha_composite(canvas, shadow_layer)
+    sh_pad = int(math.ceil(20 * ss))
+    sh_w = lw_px + 2 * sh_pad
+    sh_h = lh_px + int(math.ceil(12 * ss)) + 2 * sh_pad
+    sh_patch = Image.new("RGBA", (sh_w, sh_h), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(sh_patch, "RGBA")
+    sdraw.text((sh_pad - lb[0], sh_pad - lb[1] + 8 * ss), logo_text, font=logo_font, fill=(3, 30, 72, 135))
+    sh_patch = sh_patch.filter(ImageFilter.GaussianBlur(radius=4.5 * ss))
+    canvas.alpha_composite(sh_patch, (int(round(left_x * ss)) - sh_pad, int(round((98.0 + dy) * ss)) - sh_pad))
 
     text_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     tdraw = ImageDraw.Draw(text_layer, "RGBA")
-    tdraw.text((lx, ly + 5 * SS), logo_text, font=logo_font, fill=hex_rgba("#063D82"))
+    tdraw.text((lx, ly + 5 * ss), logo_text, font=logo_font, fill=hex_rgba("#063D82"))
     tdraw.text((lx, ly), logo_text, font=logo_font, fill=hex_rgba("#FFFFFF"))
 
     # Gleaming golden sparkle accent next to "Lixo"
-    logo_right = left_x + (lb[2] - lb[0]) / SS
-    sp_cx, sp_cy = logo_right + 20.0, 122.0
-    tdraw.polygon([(px * SS, (py + 2.0) * SS) for px, py in sparkle_polygon(sp_cx, sp_cy, 13.5)], fill=hex_rgba("#D99B00"))
-    tdraw.polygon([(px * SS, py * SS) for px, py in sparkle_polygon(sp_cx, sp_cy, 13.5)], fill=hex_rgba("#FFD426"))
-    tdraw.polygon([(px * SS, py * SS) for px, py in sparkle_polygon(sp_cx, sp_cy, 6.2)], fill=hex_rgba("#FFF9DB"))
+    logo_right = left_x + lw_px / ss
+    sp_cx, sp_cy = logo_right + 20.0, 122.0 + dy
+    tdraw.polygon([(px * ss, (py + 2.0) * ss) for px, py in sparkle_polygon(sp_cx, sp_cy, 13.5)], fill=hex_rgba("#D99B00"))
+    tdraw.polygon([(px * ss, py * ss) for px, py in sparkle_polygon(sp_cx, sp_cy, 13.5)], fill=hex_rgba("#FFD426"))
+    tdraw.polygon([(px * ss, py * ss) for px, py in sparkle_polygon(sp_cx, sp_cy, 6.2)], fill=hex_rgba("#FFF9DB"))
 
     # 3. Tagline & Subtitle
-    tag_font = load_font("lexend_extrabold.ttf", 31.5)
+    tag_font = load_font("lexend_extrabold.ttf", 31.5, ss)
     tb = tdraw.textbbox((0, 0), copy.tagline, font=tag_font)
-    tx = left_x * SS - tb[0]
-    ty = 224 * SS - tb[1]
-    tdraw.text((tx, ty + 2.8 * SS), copy.tagline, font=tag_font, fill=(5, 44, 98, 195))
+    tx = left_x * ss - tb[0]
+    ty = (224.0 + dy) * ss - tb[1]
+    tdraw.text((tx, ty + 2.8 * ss), copy.tagline, font=tag_font, fill=(5, 44, 98, 195))
     tdraw.text((tx, ty), copy.tagline, font=tag_font, fill=hex_rgba("#FFD93B"))
 
-    sub_font = load_font("lexend_medium.ttf", 17.5)
+    sub_font = load_font("lexend_medium.ttf", 17.5, ss)
     sb = tdraw.textbbox((0, 0), copy.subtitle, font=sub_font)
-    sx = left_x * SS - sb[0]
-    sy = 271 * SS - sb[1]
-    tdraw.text((sx, sy + 1.8 * SS), copy.subtitle, font=sub_font, fill=(5, 44, 98, 155))
+    sx = left_x * ss - sb[0]
+    sy = (271.0 + dy) * ss - sb[1]
+    tdraw.text((sx, sy + 1.8 * ss), copy.subtitle, font=sub_font, fill=(5, 44, 98, 155))
     tdraw.text((sx, sy), copy.subtitle, font=sub_font, fill=hex_rgba("#EAF7FF"))
     canvas = Image.alpha_composite(canvas, text_layer)
 
     # 4. 2x2 Tactile 3D Subject Pills (Lixo Green, Orange, Purple, Gold)
     gap = 12.0
-    canvas, r1_end = draw_subject_pill(canvas, left_x, 324.0, copy.pill_reading, "#58CC02", "#3B8C00", "#FFFFFF", "book")
-    canvas, _ = draw_subject_pill(canvas, r1_end + gap, 324.0, copy.pill_math, "#FF9600", "#CC7800", "#FFFFFF", "math")
+    r1_end = draw_subject_pill(canvas, left_x, 324.0 + dy, copy.pill_reading, "#58CC02", "#3B8C00", "#FFFFFF", "book", ss)
+    draw_subject_pill(canvas, r1_end + gap, 324.0 + dy, copy.pill_math, "#FF9600", "#CC7800", "#FFFFFF", "math", ss)
 
-    canvas, r2_end = draw_subject_pill(canvas, left_x, 384.0, copy.pill_english, "#A55EEA", "#7D3C98", "#FFFFFF", "star_chat")
-    canvas, _ = draw_subject_pill(canvas, r2_end + gap, 384.0, copy.pill_geo, "#FFC800", "#D99B00", "#1E272E", "globe")
+    r2_end = draw_subject_pill(canvas, left_x, 384.0 + dy, copy.pill_english, "#A55EEA", "#7D3C98", "#FFFFFF", "star_chat", ss)
+    draw_subject_pill(canvas, r2_end + gap, 384.0 + dy, copy.pill_geo, "#FFC800", "#D99B00", "#1E272E", "globe", ss)
 
     # 5. Right-Side Hero Scene: Lixo Mascot + Orbiting Showcase Cards
-    mascot_box = int(round(530 * SS))
+    mascot_box = int(round(530 * ss))
     mascot = render_lixo_mascot(mascot_box)
-    mx = int(round(758 * SS - mascot_box / 2))
-    my = int(round(268 * SS - mascot_box / 2))
+    mx = int(round((758.0 + hdx) * ss - mascot_box / 2))
+    my = int(round((268.0 + dy) * ss - mascot_box / 2))
     canvas.alpha_composite(mascot, (mx, my))
 
     # Orbiting floating gameplay cards with clean breathing room around Lixo & storybook
-    reading_card = make_reading_card()
-    paste_rotated_card(canvas, reading_card, center_xy=(610, 76), angle_deg=-3.0)
+    reading_card = make_reading_card(ss)
+    paste_rotated_card(canvas, reading_card, center_xy=(610.0 + hdx, 76.0 + dy - cvy), angle_deg=-3.0, ss=ss)
 
-    math_card = make_math_stars_card()
-    paste_rotated_card(canvas, math_card, center_xy=(906, 92), angle_deg=4.5)
+    math_card = make_math_stars_card(ss)
+    paste_rotated_card(canvas, math_card, center_xy=(906.0 + hdx, 92.0 + dy - cvy), angle_deg=4.5, ss=ss)
 
-    flag_card = make_flag_card()
-    paste_rotated_card(canvas, flag_card, center_xy=(578, 398), angle_deg=-5.0)
+    flag_card = make_flag_card(ss)
+    paste_rotated_card(canvas, flag_card, center_xy=(578.0 + hdx, 398.0 + dy + cvy), angle_deg=-5.0, ss=ss)
 
-    chest_card = make_treasure_card(copy.chest_label)
-    paste_rotated_card(canvas, chest_card, center_xy=(916, 396), angle_deg=4.2)
+    chest_card = make_treasure_card(copy.chest_label, ss)
+    paste_rotated_card(canvas, chest_card, center_xy=(916.0 + hdx, 396.0 + dy + cvy), angle_deg=4.2, ss=ss)
 
     # 6. Magic 4-Point Reading Sparkles in clean negative space around hero scene
     sp_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     sp_draw = ImageDraw.Draw(sp_layer, "RGBA")
     sparkles = [
-        (760, 62, 10.0),
-        (898, 214, 9.5),
-        (612, 218, 10.5),
-        (956, 282, 8.5),
-        (520, 190, 7.8),
-        (756, 458, 8.2),
+        (760.0 + hdx, 62.0 + dy - cvy * 0.6, 10.0),
+        (898.0 + hdx, 214.0 + dy, 9.5),
+        (612.0 + hdx, 218.0 + dy, 10.5),
+        (956.0 + hdx, 282.0 + dy, 8.5),
+        (520.0 + (hdx + left_x - 64.0) * 0.5, 190.0 + dy, 7.8),
+        (756.0 + hdx, 458.0 + dy + cvy * 0.6, 8.2),
     ]
     for scx, scy, sr in sparkles:
-        sp_draw.polygon([(px * SS, (py + 1.5) * SS) for px, py in sparkle_polygon(scx, scy, sr)], fill=(8, 56, 120, 95))
-        sp_draw.polygon([(px * SS, py * SS) for px, py in sparkle_polygon(scx, scy, sr)], fill=hex_rgba("#FFC800"))
-        sp_draw.polygon([(px * SS, py * SS) for px, py in sparkle_polygon(scx, sp_cy if False else scy, sr * 0.46)], fill=hex_rgba("#FFF9DB"))
+        sp_draw.polygon([(px * ss, (py + 1.5) * ss) for px, py in sparkle_polygon(scx, scy, sr)], fill=(8, 56, 120, 95))
+        sp_draw.polygon([(px * ss, py * ss) for px, py in sparkle_polygon(scx, scy, sr)], fill=hex_rgba("#FFC800"))
+        sp_draw.polygon([(px * ss, py * ss) for px, py in sparkle_polygon(scx, scy, sr * 0.46)], fill=hex_rgba("#FFF9DB"))
     canvas = Image.alpha_composite(canvas, sp_layer)
 
-    # Downsample 4x -> exact 1024 x 500 24-bit RGB (no alpha channel per Google Play spec)
-    final_rgb = canvas.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS).convert("RGB")
+    # Downsample to exact target dimensions, 24-bit RGB (no alpha channel)
+    final_rgb = canvas.resize((spec.target_w, spec.target_h), Image.Resampling.LANCZOS).convert("RGB")
     return final_rgb
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate Lixo store feature graphics.")
+    parser.add_argument(
+        "--sizes",
+        nargs="+",
+        choices=list(ALL_SPECS.keys()),
+        default=list(ALL_SPECS.keys()),
+        help="Sizes to generate (default: all).",
+    )
+    parser.add_argument(
+        "--locales",
+        nargs="+",
+        choices=["sv", "en"],
+        default=["sv", "en"],
+        help="Locales to generate (default: sv en).",
+    )
+    args = parser.parse_args()
+
     DOC_STORE_DIR.mkdir(parents=True, exist_ok=True)
     PLAY_SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    sv_img = render_feature_graphic(COPY_SV)
-    en_img = render_feature_graphic(COPY_EN)
+    outputs: list[Path] = []
+    for size_name in args.sizes:
+        spec = ALL_SPECS[size_name]
+        for locale in args.locales:
+            copy = COPY_SV if locale == "sv" else COPY_EN
+            img = render_feature_graphic(copy, spec)
 
-    sv_paths = [
-        DOC_STORE_DIR / "feature-graphic.png",
-        PLAY_SCREENSHOTS_DIR / "feature_graphic.png",
-    ]
-    en_paths = [
-        DOC_STORE_DIR / "feature-graphic-en.png",
-        PLAY_SCREENSHOTS_DIR / "feature_graphic_en.png",
-    ]
+            if spec is SPEC_PLAY_STORE:
+                paths = (
+                    [DOC_STORE_DIR / "feature-graphic.png", PLAY_SCREENSHOTS_DIR / "feature_graphic.png"]
+                    if locale == "sv"
+                    else [DOC_STORE_DIR / "feature-graphic-en.png", PLAY_SCREENSHOTS_DIR / "feature_graphic_en.png"]
+                )
+            else:
+                suffix = f"-{spec.name}"
+                filename = f"feature-graphic{suffix}.png" if locale == "sv" else f"feature-graphic-en{suffix}.png"
+                paths = [DOC_STORE_DIR / filename]
 
-    for p in sv_paths:
-        sv_img.save(p, format="PNG", optimize=True)
-    for p in en_paths:
-        en_img.save(p, format="PNG", optimize=True)
+            for p in paths:
+                img.save(p, format="PNG", optimize=True)
+                outputs.append(p)
 
-    for p in sv_paths + en_paths:
+    for p in outputs:
         with Image.open(p) as im:
             print(f"{p.relative_to(ROOT)}: {im.size[0]}x{im.size[1]} mode={im.mode} ({p.stat().st_size / 1024:.1f} KB)")
 
