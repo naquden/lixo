@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,6 +59,7 @@ import se.lixo.app.domain.parent.PracticeItem
 import se.lixo.app.domain.parent.SubjectSummary
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoCard
 import se.lixo.app.ui.theme.LixoCircleIconButton
 import se.lixo.app.ui.theme.LixoColors
@@ -128,13 +130,19 @@ internal fun ParentProgressScreen(
     onSelectProfile: (ChildProfile) -> Unit,
     onBack: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 20.dp)
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.ParentMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 20.dp)
+        ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
@@ -176,6 +184,7 @@ internal fun ParentProgressScreen(
         )
 
         Spacer(Modifier.height(24.dp))
+        }
     }
 }
 

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,6 +63,7 @@ import se.lixo.app.platform.SpeechRecognitionEngine
 import se.lixo.app.platform.SttEngineState
 import se.lixo.app.platform.TextToSpeechEngine
 import se.lixo.app.ui.components.reading.StoryWordText
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -171,14 +173,20 @@ fun ReadingIntroductionScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.ReadingMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         // Top bar: Close (X)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -542,5 +550,6 @@ fun ReadingIntroductionScreen(
                 }
             }
         }
+    }
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import se.lixo.app.ui.components.challenge.ChallengeEquation
 import se.lixo.app.ui.components.challenge.ChallengeHeroIcon
 import se.lixo.app.ui.feedback.SfxCue
 import se.lixo.app.ui.feedback.rememberLixoHaptics
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -85,6 +87,7 @@ fun ItemUnlockedDialog(
     ) {
         LixoCard(
             modifier = Modifier
+                .widthIn(max = LixoAdaptive.DialogMaxWidth)
                 .fillMaxWidth()
                 .padding(24.dp),
             cornerRadius = 24.dp,
@@ -202,6 +205,7 @@ fun AvatarUnlockedDialog(
     ) {
         LixoCard(
             modifier = Modifier
+                .widthIn(max = LixoAdaptive.DialogMaxWidth)
                 .fillMaxWidth()
                 .padding(24.dp),
             cornerRadius = 24.dp,
@@ -291,6 +295,7 @@ fun NextChallengeDialog(
     ) {
         LixoCard(
             modifier = Modifier
+                .widthIn(max = LixoAdaptive.DialogMaxWidth)
                 .fillMaxWidth()
                 .padding(24.dp),
             cornerRadius = 24.dp,

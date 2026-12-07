@@ -15,15 +15,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,6 +63,7 @@ import se.lixo.app.platform.TextToSpeechEngine
 import se.lixo.app.ui.components.MythicItemChrome
 import se.lixo.app.ui.components.avatar.AvatarViewport
 import se.lixo.app.ui.components.avatar.ItemPreview
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoCard
 import se.lixo.app.ui.theme.LixoCircleIconButton
 import se.lixo.app.ui.theme.LixoColors
@@ -67,6 +71,8 @@ import se.lixo.app.ui.theme.LixoIcon
 import se.lixo.app.ui.theme.LixoIcons
 import se.lixo.app.ui.theme.LixoStrings
 import se.lixo.app.ui.theme.TtsIconButton
+import se.lixo.app.ui.theme.classifyLixoWindow
+import se.lixo.app.ui.theme.wardrobeTabletColumns
 
 /** Owned/total collection count for one [rarity], against the whole catalog passed in. */
 data class RarityCollectionCount(val rarity: Rarity, val owned: Int, val total: Int)
@@ -273,9 +279,10 @@ fun WardrobeScreen(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
+        val window = classifyLixoWindow(maxWidth, maxHeight)
         val density = LocalDensity.current
         // Font-scaled minimum card height: 64dp preview + 3dp lip + 20dp content padding (2x10dp) +
         // 7dp spacers (4+3) + 2dp badge vertical padding = 36dp of fixed chrome, plus the badge
@@ -287,40 +294,174 @@ fun WardrobeScreen(
             WARDROBE_FIXED_ROWS_DP + WARDROBE_FIXED_ROWS_TEXT_SP.fold(0.dp) { acc, sp -> acc + sp.toDp() }
         }
 
-        val useScrollFallback = wardrobeUsesScrollFallback(maxHeight, fixedRows, minCard)
+        if (!window.isTablet) {
+            val compactMaxHeight = (maxHeight - 32.dp).coerceAtLeast(0.dp)
+            val useScrollFallback = wardrobeUsesScrollFallback(compactMaxHeight, fixedRows, minCard)
 
-        // One Column/WardrobeColumnContent call site for both the weighted and scroll-fallback
-        // layouts (only the modifiers differ): switching between them at a font-scale or
-        // orientation change then keeps remembered state (AvatarViewport yaw, picker/pill scroll)
-        // instead of recreating the composition.
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .let { if (useScrollFallback) it.verticalScroll(rememberScrollState()) else it },
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            WardrobeColumnContent(
-                profile = profile,
-                content = content,
-                rarityCounts = rarityCounts,
-                unlockedItemsForSlot = unlockedItemsForSlot,
-                selectedSlot = selectedSlot,
-                onSelectSlot = { selectedSlot = it },
-                gridState = gridState,
-                minCard = minCard,
-                ttsEngine = ttsEngine,
-                showSwedishTtsButtons = showSwedishTtsButtons,
-                onSelectAvatar = onSelectAvatar,
-                onEquipSlotItem = onEquipSlotItem,
-                onCustomizeBaseTraits = onCustomizeBaseTraits,
-                onBack = onBack,
-                stageModifier = Modifier.fillMaxWidth().let {
-                    if (useScrollFallback) it.height(WARDROBE_MIN_STAGE_HEIGHT) else it.weight(WARDROBE_STAGE_WEIGHT)
-                },
-                itemsModifier = Modifier.fillMaxWidth().let {
-                    if (useScrollFallback) it.height(minCard) else it.weight(WARDROBE_ITEMS_WEIGHT)
+            // One Column/WardrobeColumnContent call site for both the weighted and scroll-fallback
+            // layouts (only the modifiers differ): switching between them at a font-scale or
+            // orientation change then keeps remembered state (AvatarViewport yaw, picker/pill scroll)
+            // instead of recreating the composition.
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .let { if (useScrollFallback) it.verticalScroll(rememberScrollState()) else it },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                WardrobeColumnContent(
+                    profile = profile,
+                    content = content,
+                    rarityCounts = rarityCounts,
+                    unlockedItemsForSlot = unlockedItemsForSlot,
+                    selectedSlot = selectedSlot,
+                    onSelectSlot = { selectedSlot = it },
+                    gridState = gridState,
+                    minCard = minCard,
+                    ttsEngine = ttsEngine,
+                    showSwedishTtsButtons = showSwedishTtsButtons,
+                    onSelectAvatar = onSelectAvatar,
+                    onEquipSlotItem = onEquipSlotItem,
+                    onCustomizeBaseTraits = onCustomizeBaseTraits,
+                    onBack = onBack,
+                    stageModifier = Modifier.fillMaxWidth().let {
+                        if (useScrollFallback) it.height(WARDROBE_MIN_STAGE_HEIGHT) else it.weight(WARDROBE_STAGE_WEIGHT)
+                    },
+                    itemsModifier = Modifier.fillMaxWidth().let {
+                        if (useScrollFallback) it.height(minCard) else it.weight(WARDROBE_ITEMS_WEIGHT)
+                    }
+                )
+            }
+        } else {
+            val tabletCardHeight = with(density) { 88.dp + 40.dp + 14.sp.toDp() + 16.sp.toDp() }
+            if (window.isTabletLandscape) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = LixoAdaptive.WardrobeLandscapeMaxWidth)
+                        .fillMaxSize()
+                        .padding(horizontal = 28.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    WardrobeHeader(
+                        ttsEngine = ttsEngine,
+                        showSwedishTtsButtons = showSwedishTtsButtons,
+                        onBack = onBack
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    RarityCollectionRow(rarityCounts)
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(0.42f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            WardrobeAvatarStage(
+                                content = content,
+                                appearance = profile.appearance,
+                                modifier = Modifier.fillMaxWidth().weight(1f)
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            WardrobeTraitSwatchesRow(
+                                profile = profile,
+                                content = content,
+                                onCustomizeBaseTraits = onCustomizeBaseTraits
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(0.58f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            WardrobeAvatarPickerRow(
+                                profile = profile,
+                                content = content,
+                                onSelectAvatar = onSelectAvatar,
+                                isTablet = true
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            WardrobeSlotSelector(
+                                selectedSlot = selectedSlot,
+                                onSelectSlot = { selectedSlot = it },
+                                isTablet = true
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            WardrobeTabletItemsArea(
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                content = content,
+                                profile = profile,
+                                selectedSlot = selectedSlot,
+                                unlockedItemsForSlot = unlockedItemsForSlot,
+                                gridState = gridState,
+                                cardHeight = tabletCardHeight,
+                                onEquipSlotItem = onEquipSlotItem
+                            )
+                        }
+                    }
                 }
-            )
+            } else {
+                val portraitRemaining = (maxHeight - 40.dp) - (fixedRows + 48.dp)
+                val useTabletPortraitScroll =
+                    portraitRemaining * 0.38f < 180.dp || portraitRemaining * 0.62f < tabletCardHeight
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = LixoAdaptive.WardrobePortraitMaxWidth)
+                        .fillMaxSize()
+                        .padding(horizontal = 28.dp, vertical = 20.dp)
+                        .let { if (useTabletPortraitScroll) it.verticalScroll(rememberScrollState()) else it },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    WardrobeHeader(
+                        ttsEngine = ttsEngine,
+                        showSwedishTtsButtons = showSwedishTtsButtons,
+                        onBack = onBack
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    RarityCollectionRow(rarityCounts)
+                    Spacer(Modifier.height(12.dp))
+                    WardrobeAvatarStage(
+                        content = content,
+                        appearance = profile.appearance,
+                        modifier = Modifier.fillMaxWidth().let {
+                            if (useTabletPortraitScroll) it.height(220.dp) else it.weight(0.38f)
+                        }
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    WardrobeTraitSwatchesRow(
+                        profile = profile,
+                        content = content,
+                        onCustomizeBaseTraits = onCustomizeBaseTraits
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    WardrobeAvatarPickerRow(
+                        profile = profile,
+                        content = content,
+                        onSelectAvatar = onSelectAvatar,
+                        isTablet = true
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    WardrobeSlotSelector(
+                        selectedSlot = selectedSlot,
+                        onSelectSlot = { selectedSlot = it },
+                        isTablet = true
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    WardrobeTabletItemsArea(
+                        modifier = Modifier.fillMaxWidth().let {
+                            if (useTabletPortraitScroll) it.height(tabletCardHeight * 2 + WARDROBE_GRID_GAP)
+                            else it.weight(0.62f)
+                        },
+                        content = content,
+                        profile = profile,
+                        selectedSlot = selectedSlot,
+                        unlockedItemsForSlot = unlockedItemsForSlot,
+                        gridState = gridState,
+                        cardHeight = tabletCardHeight,
+                        onEquipSlotItem = onEquipSlotItem
+                    )
+                }
+            }
         }
     }
 }
@@ -351,7 +492,64 @@ private fun WardrobeColumnContent(
     stageModifier: Modifier,
     itemsModifier: Modifier
 ) {
-    // Header
+    WardrobeHeader(
+        ttsEngine = ttsEngine,
+        showSwedishTtsButtons = showSwedishTtsButtons,
+        onBack = onBack
+    )
+
+    Spacer(Modifier.height(8.dp))
+    RarityCollectionRow(rarityCounts)
+
+    Spacer(Modifier.height(10.dp))
+
+    WardrobeAvatarStage(content, profile.appearance, stageModifier)
+
+    Spacer(Modifier.height(10.dp))
+
+    WardrobeTraitSwatchesRow(
+        profile = profile,
+        content = content,
+        onCustomizeBaseTraits = onCustomizeBaseTraits
+    )
+
+    Spacer(Modifier.height(10.dp))
+
+    WardrobeAvatarPickerRow(
+        profile = profile,
+        content = content,
+        onSelectAvatar = onSelectAvatar,
+        isTablet = false
+    )
+
+    Spacer(Modifier.height(10.dp))
+
+    WardrobeSlotSelector(
+        selectedSlot = selectedSlot,
+        onSelectSlot = onSelectSlot,
+        isTablet = false
+    )
+
+    Spacer(Modifier.height(10.dp))
+
+    WardrobeItemsArea(
+        modifier = itemsModifier,
+        content = content,
+        profile = profile,
+        selectedSlot = selectedSlot,
+        unlockedItemsForSlot = unlockedItemsForSlot,
+        gridState = gridState,
+        minCard = minCard,
+        onEquipSlotItem = onEquipSlotItem
+    )
+}
+
+@Composable
+private fun WardrobeHeader(
+    ttsEngine: TextToSpeechEngine,
+    showSwedishTtsButtons: Boolean,
+    onBack: () -> Unit
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -382,17 +580,14 @@ private fun WardrobeColumnContent(
             )
         }
     }
+}
 
-    Spacer(Modifier.height(8.dp))
-    RarityCollectionRow(rarityCounts)
-
-    Spacer(Modifier.height(10.dp))
-
-    WardrobeAvatarStage(content, profile.appearance, stageModifier)
-
-    Spacer(Modifier.height(10.dp))
-
-    // Base Trait & Expression Customization Bar
+@Composable
+private fun WardrobeTraitSwatchesRow(
+    profile: ChildProfile,
+    content: ActiveContent,
+    onCustomizeBaseTraits: (Long?, Int, Int) -> Unit
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -451,15 +646,24 @@ private fun WardrobeColumnContent(
             }
         }
     }
+}
 
-    Spacer(Modifier.height(10.dp))
-
-    // 6 Avatars Character Picker
+@Composable
+private fun WardrobeAvatarPickerRow(
+    profile: ChildProfile,
+    content: ActiveContent,
+    onSelectAvatar: (String) -> Unit,
+    isTablet: Boolean
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = if (isTablet) {
+            Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+        } else {
+            Arrangement.spacedBy(8.dp)
+        }
     ) {
         content.avatarsOrdered.forEach { avatar ->
             val isUnlocked = avatar.id in content.unlockedAvatarIds(profile.unlockedAvatarIds)
@@ -500,16 +704,16 @@ private fun WardrobeColumnContent(
             }
         }
     }
+}
 
-    Spacer(Modifier.height(10.dp))
-
-    // Equipment Slot Category Selector
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WardrobeSlotSelector(
+    selectedSlot: EquipmentSlot,
+    onSelectSlot: (EquipmentSlot) -> Unit,
+    isTablet: Boolean
+) {
+    val slotPills: @Composable () -> Unit = {
         EquipmentSlot.entries.forEach { slot ->
             val isSelected = slot == selectedSlot
             Box(
@@ -533,18 +737,24 @@ private fun WardrobeColumnContent(
         }
     }
 
-    Spacer(Modifier.height(10.dp))
-
-    WardrobeItemsArea(
-        modifier = itemsModifier,
-        content = content,
-        profile = profile,
-        selectedSlot = selectedSlot,
-        unlockedItemsForSlot = unlockedItemsForSlot,
-        gridState = gridState,
-        minCard = minCard,
-        onEquipSlotItem = onEquipSlotItem
-    )
+    if (isTablet) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            slotPills()
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            slotPills()
+        }
+    }
 }
 
 /** The pinned 3D avatar viewport stage. */
@@ -679,6 +889,95 @@ private fun WardrobeItemsArea(
     }
 }
 
+/**
+ * Tablet unlocked-item area: uses a multi-column [LazyVerticalGrid] that fills the available pane
+ * width across 3–7 columns instead of huddling items in 2 left-aligned columns.
+ */
+@Composable
+private fun WardrobeTabletItemsArea(
+    modifier: Modifier,
+    content: ActiveContent,
+    profile: ChildProfile,
+    selectedSlot: EquipmentSlot,
+    unlockedItemsForSlot: List<ContentItem>,
+    gridState: LazyGridState,
+    cardHeight: Dp,
+    onEquipSlotItem: (EquipmentSlot, String?) -> Unit
+) {
+    Box(modifier) {
+        if (unlockedItemsForSlot.isEmpty()) {
+            LixoCard(
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                cornerRadius = 16.dp,
+                contentPadding = PaddingValues(24.dp)
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    LixoIcon(icon = LixoIcons.Gift, tint = LixoColors.TextMuted, size = 32.dp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = LixoStrings.WARDROBE_MYSTERY_FOOTER,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LixoColors.TextMuted,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        } else {
+            val displayItems: List<ContentItem?> = remember(unlockedItemsForSlot) {
+                listOf(null) + unlockedItemsForSlot
+            }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val columns = wardrobeTabletColumns(availableWidthDp = maxWidth.value)
+                val previewSize = 84.dp
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    state = gridState,
+                    horizontalArrangement = Arrangement.spacedBy(WARDROBE_GRID_GAP),
+                    verticalArrangement = Arrangement.spacedBy(WARDROBE_GRID_GAP),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(WARDROBE_ITEM_GRID_TAG)
+                ) {
+                    items(displayItems, key = { it?.id ?: "__none__" }) { item ->
+                        if (item == null) {
+                            val isSlotEmpty = !profile.appearance.equipped.containsKey(selectedSlot)
+                            WardrobeNoneCard(
+                                isSlotEmpty = isSlotEmpty,
+                                cardWidth = Dp.Unspecified,
+                                cardHeight = cardHeight,
+                                previewSize = previewSize,
+                                onClick = { if (!isSlotEmpty) onEquipSlotItem(selectedSlot, null) },
+                                fillWidth = true
+                            )
+                        } else {
+                            val isEquipped = profile.appearance.equipped[selectedSlot] == item.id
+                            WardrobeItemCard(
+                                content = content,
+                                item = item,
+                                isEquipped = isEquipped,
+                                cardWidth = Dp.Unspecified,
+                                cardHeight = cardHeight,
+                                previewSize = previewSize,
+                                onClick = {
+                                    if (isEquipped) {
+                                        onEquipSlotItem(selectedSlot, null)
+                                    } else {
+                                        onEquipSlotItem(selectedSlot, item.id)
+                                    }
+                                },
+                                fillWidth = true
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** The "Ingen" (slot-empty) card in the item grid. */
 @Composable
 private fun WardrobeNoneCard(
@@ -686,10 +985,12 @@ private fun WardrobeNoneCard(
     cardWidth: Dp,
     cardHeight: Dp,
     previewSize: Dp,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    fillWidth: Boolean = false
 ) {
+    val widthModifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(cardWidth)
     LixoCard(
-        modifier = Modifier.width(cardWidth)
+        modifier = widthModifier
             .height(cardHeight)
             .semantics { selected = isSlotEmpty },
         selected = isSlotEmpty,
@@ -742,7 +1043,8 @@ private fun WardrobeItemCard(
     cardWidth: Dp,
     cardHeight: Dp,
     previewSize: Dp,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    fillWidth: Boolean = false
 ) {
     val rarityColor = LixoColors.rarityColor(item.rarity)
     // Plan 078 ("Mythic golden chrome" follow-up): MYTHIC items get their own locked chrome
@@ -807,9 +1109,10 @@ private fun WardrobeItemCard(
         }
     }
 
+    val widthModifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(cardWidth)
     if (isMythic) {
         MythicItemChrome(
-            modifier = Modifier.width(cardWidth)
+            modifier = widthModifier
                 .height(cardHeight)
                 .semantics { selected = isEquipped },
             cornerRadius = 16.dp,
@@ -819,7 +1122,7 @@ private fun WardrobeItemCard(
         )
     } else {
         LixoCard(
-            modifier = Modifier.width(cardWidth)
+            modifier = widthModifier
                 .height(cardHeight)
                 .semantics { selected = isEquipped },
             selected = isEquipped,

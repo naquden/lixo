@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +37,7 @@ import se.lixo.app.platform.TextToSpeechEngine
 import se.lixo.app.ui.components.avatar.AvatarViewport
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoCard
 import se.lixo.app.ui.theme.LixoColors
 import se.lixo.app.ui.theme.LixoIcon
@@ -68,15 +70,21 @@ fun ProfileSelectAndTutorialScreen(
     var showCreateSiblingForm by remember { mutableStateOf(false) }
     var newSiblingName by remember { mutableStateOf("") }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.Center
     ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.FormMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
         Spacer(Modifier.height(16.dp))
 
         // Title & Speaker
@@ -254,6 +262,7 @@ fun ProfileSelectAndTutorialScreen(
                     }
                 }
             }
+        }
         }
     }
 }

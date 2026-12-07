@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -526,59 +527,66 @@ fun LixoBottomNavBar(
     items: List<LixoNavItem>,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .background(LixoColors.Background)
-            .border(width = 1.dp, color = LixoColors.Border)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically
+            .border(width = 1.dp, color = LixoColors.Border),
+        contentAlignment = Alignment.Center
     ) {
-        items.forEach { item ->
-            val interactionSource = remember { MutableInteractionSource() }
-            val isPressed by interactionSource.collectIsPressedAsState()
-            val pressOffset = if (isPressed) 2.dp else 0.dp
+        Row(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.NavBarMaxWidth)
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { item ->
+                val interactionSource = remember { MutableInteractionSource() }
+                val isPressed by interactionSource.collectIsPressedAsState()
+                val pressOffset = if (isPressed) 2.dp else 0.dp
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .offset(y = pressOffset)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = item.onClick
-                    )
-                    .padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
+                Column(
                     modifier = Modifier
-                        .size(38.dp)
+                        .weight(1f)
+                        .offset(y = pressOffset)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (item.selected) LixoColors.BlueTint else Color.Transparent)
-                        .then(
-                            if (item.selected) Modifier.border(2.dp, LixoColors.BlueBorder, RoundedCornerShape(12.dp))
-                            else Modifier
-                        ),
-                    contentAlignment = Alignment.Center
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = item.onClick
+                        )
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    LixoIcon(
-                        icon = item.icon,
-                        tint = if (item.selected) LixoColors.Blue else LixoColors.TextMuted,
-                        size = 22.dp
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (item.selected) LixoColors.BlueTint else Color.Transparent)
+                            .then(
+                                if (item.selected) Modifier.border(2.dp, LixoColors.BlueBorder, RoundedCornerShape(12.dp))
+                                else Modifier
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LixoIcon(
+                            icon = item.icon,
+                            tint = if (item.selected) LixoColors.Blue else LixoColors.TextMuted,
+                            size = 22.dp
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = item.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (item.selected) FontWeight.ExtraBold else FontWeight.Bold,
+                        color = if (item.selected) LixoColors.Blue else LixoColors.TextMuted,
+                        maxLines = 1
                     )
                 }
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = item.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (item.selected) FontWeight.ExtraBold else FontWeight.Bold,
-                    color = if (item.selected) LixoColors.Blue else LixoColors.TextMuted,
-                    maxLines = 1
-                )
             }
         }
     }
@@ -611,6 +619,7 @@ fun LixoBottomSheet(
         ) {
             Column(
                 modifier = Modifier
+                    .widthIn(max = LixoAdaptive.SheetMaxWidth)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(LixoColors.Background)

@@ -108,7 +108,7 @@ fun EventItemsSheet(
         items.chunked(3).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
             ) {
                 row.forEach { item ->
                     val owned = item.id in unlockedItemIds

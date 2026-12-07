@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,6 +75,7 @@ import se.lixo.app.platform.PlatformBackHandler
 import se.lixo.app.platform.ProfileFilePicker
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoCard
 import se.lixo.app.ui.theme.LixoColors
 import se.lixo.app.ui.theme.LixoIcon
@@ -173,21 +175,29 @@ fun ParentGateAndDashboardScreen(
             onSelectProfile = onSelectProfile,
             onBack = { showProgressScreen = false }
         )
-    } else Column(
+    } else Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 20.dp)
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
-        if (!isGateUnlocked) {
-            // Parent Math Gate
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 40.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.ParentMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 20.dp)
+        ) {
+            if (!isGateUnlocked) {
+                // Parent Math Gate
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = LixoAdaptive.FormMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 40.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                 Box(
                     modifier = Modifier
                         .size(64.dp)
@@ -983,6 +993,7 @@ fun ParentGateAndDashboardScreen(
                     }
                 }
             }
+        }
         }
     }
 

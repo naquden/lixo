@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -94,7 +95,9 @@ import se.lixo.app.ui.components.EventBanner
 import se.lixo.app.ui.components.EventItemsSheet
 import se.lixo.app.ui.components.avatar.AvatarViewport
 import se.lixo.app.ui.components.celebration.FlitChestMeter
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoBottomSheet
+import se.lixo.app.ui.theme.classifyLixoWindow
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -219,61 +222,69 @@ fun CampaignMapScreen(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(animatedBackground)
     ) {
+        val window = classifyLixoWindow(maxWidth, maxHeight)
         Column(modifier = Modifier.fillMaxSize()) {
             // Top HUD Bar: Avatar profile selector (left) | Stars, Streak & Flitkista (right)
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(LixoColors.Background)
-                    .border(width = 1.dp, color = LixoColors.Border)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .border(width = 1.dp, color = LixoColors.Border),
+                contentAlignment = Alignment.Center
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(LixoColors.Surface)
-                        .border(1.dp, LixoColors.Border, RoundedCornerShape(14.dp))
-                        .clickable { onSwitchProfileClick() }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    LixoIcon(icon = LixoIcons.Person, tint = LixoColors.Blue, size = 18.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = profile.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = LixoColors.TextPrimary
-                    )
-                }
-
-                Row(
+                        .widthIn(max = LixoAdaptive.WardrobePortraitMaxWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    StatPill(
-                        icon = LixoIcons.Star,
-                        value = "${profile.totalStars}",
-                        tint = LixoColors.GoldLip
-                    )
-                    StatPill(
-                        icon = LixoIcons.Flame,
-                        value = "${profile.currentStreakDays}",
-                        tint = LixoColors.Orange
-                    )
-                    FlitChestMeter(
-                        halfPoints = profile.chestProgressHalfPoints,
-                        thresholdHalf = content.dropRules.chestCostHalfPoints,
-                        size = 32.dp,
-                        onClick = { showChestInfo = true }
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(LixoColors.Surface)
+                            .border(1.dp, LixoColors.Border, RoundedCornerShape(14.dp))
+                            .clickable { onSwitchProfileClick() }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        LixoIcon(icon = LixoIcons.Person, tint = LixoColors.Blue, size = 18.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = profile.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = LixoColors.TextPrimary
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatPill(
+                            icon = LixoIcons.Star,
+                            value = "${profile.totalStars}",
+                            tint = LixoColors.GoldLip
+                        )
+                        StatPill(
+                            icon = LixoIcons.Flame,
+                            value = "${profile.currentStreakDays}",
+                            tint = LixoColors.Orange
+                        )
+                        FlitChestMeter(
+                            halfPoints = profile.chestProgressHalfPoints,
+                            thresholdHalf = content.dropRules.chestCostHalfPoints,
+                            size = 32.dp,
+                            onClick = { showChestInfo = true }
+                        )
+                    }
                 }
             }
 
@@ -282,7 +293,11 @@ fun CampaignMapScreen(
                     content = content,
                     event = event,
                     onClick = { showEventSheet = true },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                    modifier = Modifier
+                        .widthIn(max = LixoAdaptive.MapChromeMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.CenterHorizontally)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
 
@@ -294,18 +309,28 @@ fun CampaignMapScreen(
                 progressByLevelId = progressByLevelId,
                 onWorldClick = { index ->
                     onSelectSubject(worlds[index].subject)
-                }
+                },
+                modifier = Modifier
+                    .widthIn(max = LixoAdaptive.MapChromeMaxWidth)
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
             )
 
             // Header card for the active world - animates color + title on swipe.
             LixoCard(
                 modifier = Modifier
+                    .widthIn(max = LixoAdaptive.MapChromeMaxWidth)
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = 16.dp, vertical = if (window.isTabletLandscape) 6.dp else 12.dp),
                 backgroundColor = currentWorld.faceColor,
                 borderColor = currentWorld.lipColor,
                 cornerRadius = 18.dp,
-                contentPadding = PaddingValues(16.dp)
+                contentPadding = if (window.isTabletLandscape) {
+                    PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                } else {
+                    PaddingValues(16.dp)
+                }
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -313,33 +338,62 @@ fun CampaignMapScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${LixoStrings.WORLD_SELECTOR_HEADER_PREFIX} ${pagerState.currentPage + 1}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.85f)
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        AnimatedContent(
-                            targetState = currentWorld.title,
-                            transitionSpec = {
-                                (slideInHorizontally { width -> width / 3 } + fadeIn()) togetherWith
-                                    (slideOutHorizontally { width -> -width / 3 } + fadeOut())
-                            },
-                            label = "lixo_world_title"
-                        ) { title ->
+                        if (window.isTabletLandscape) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                AnimatedContent(
+                                    targetState = currentWorld.title,
+                                    transitionSpec = {
+                                        (slideInHorizontally { width -> width / 3 } + fadeIn()) togetherWith
+                                            (slideOutHorizontally { width -> -width / 3 } + fadeOut())
+                                    },
+                                    label = "lixo_world_title"
+                                ) { title ->
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                }
+                                Text(
+                                    text = "${LixoStrings.WORLD_SELECTOR_HEADER_PREFIX} ${pagerState.currentPage + 1} · ${currentWorld.tagline}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White.copy(alpha = 0.9f),
+                                    maxLines = 1
+                                )
+                            }
+                        } else {
                             Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
+                                text = "${LixoStrings.WORLD_SELECTOR_HEADER_PREFIX} ${pagerState.currentPage + 1}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            AnimatedContent(
+                                targetState = currentWorld.title,
+                                transitionSpec = {
+                                    (slideInHorizontally { width -> width / 3 } + fadeIn()) togetherWith
+                                        (slideOutHorizontally { width -> -width / 3 } + fadeOut())
+                                },
+                                label = "lixo_world_title"
+                            ) { title ->
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White
+                                )
+                            }
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = currentWorld.tagline,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White.copy(alpha = 0.9f)
                             )
                         }
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = currentWorld.tagline,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.9f)
-                        )
                     }
                     if (showSwedishTtsButtons) {
                         TtsIconButton(
@@ -373,6 +427,7 @@ fun CampaignMapScreen(
                     isActivePage = pagerState.settledPage == page,
                     playPopInAnimation = !alreadyRevealed,
                     pageOffset = pageOffset,
+                    isTablet = window.isTablet,
                     onNodeClick = { level -> selectedLevelForSheet = level },
                     onBonusNodeClick = { course -> selectedBonusCourseForSheet = course },
                     restoredScroll = restoredScroll,
@@ -666,10 +721,11 @@ private fun WorldSelector(
     selectedIndex: Int,
     levels: List<CampaignLevel>,
     progressByLevelId: Map<String, LevelProgress>,
-    onWorldClick: (Int) -> Unit
+    onWorldClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
@@ -843,6 +899,7 @@ private fun WorldPage(
     isActivePage: Boolean,
     playPopInAnimation: Boolean,
     pageOffset: Float,
+    isTablet: Boolean = false,
     onNodeClick: (CampaignLevel) -> Unit,
     onBonusNodeClick: (Course) -> Unit,
     restoredScroll: MapScrollPosition? = null,
@@ -954,7 +1011,11 @@ private fun WorldPage(
                 levels = levels,
                 progressByLevelId = progressByLevelId,
                 onSelect = onSelectTrackCourse,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier
+                    .widthIn(max = LixoAdaptive.MapChromeMaxWidth)
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
         LazyColumn(
@@ -1002,84 +1063,90 @@ private fun WorldPage(
                         val isCurrentActiveNode = level.id == currentLevel?.id
 
                         Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .offset(x = waveOffsetDp)
-                                .graphicsLayer {
-                                    scaleX = animatedPopInScale
-                                    scaleY = animatedPopInScale
-                                },
+                            modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isCurrentActiveNode && isActivePage) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(if (waveOffsetDp >= 0.dp) Alignment.CenterStart else Alignment.CenterEnd)
-                                        .padding(horizontal = 8.dp)
-                                ) {
-                                    AvatarViewport(
-                                        content = content,
-                                        appearance = profile.appearance,
-                                        modifier = Modifier.size(90.dp),
-                                        interactiveRotation = false
-                                    )
-                                }
-                            }
-
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (isCurrentActiveNode) {
+                            Box(
+                                modifier = Modifier
+                                    .widthIn(max = LixoAdaptive.MapPathMaxWidth)
+                                    .fillMaxWidth()
+                                    .offset(x = waveOffsetDp)
+                                    .graphicsLayer {
+                                        scaleX = animatedPopInScale
+                                        scaleY = animatedPopInScale
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isCurrentActiveNode && isActivePage) {
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(LixoColors.Surface)
-                                            .border(2.dp, world.faceColor, RoundedCornerShape(10.dp))
-                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                            .align(if (waveOffsetDp >= 0.dp) Alignment.CenterStart else Alignment.CenterEnd)
+                                            .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(
-                                            text = "START",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = world.lipColor
+                                        AvatarViewport(
+                                            content = content,
+                                            appearance = profile.appearance,
+                                            modifier = Modifier.size(if (isTablet) 104.dp else 90.dp),
+                                            interactiveRotation = false
                                         )
                                     }
-                                    Spacer(Modifier.height(6.dp))
                                 }
 
-                                CampaignLevelNode(
-                                    level = level,
-                                    world = world,
-                                    number = item.worldNumber,
-                                    isUnlocked = isUnlocked,
-                                    isCurrent = isCurrentActiveNode,
-                                    stars = stars,
-                                    onClick = {
-                                        if (isUnlocked) {
-                                            onSaveScroll(
-                                                MapScrollPosition(
-                                                    subject = world.subject,
-                                                    courseId = activeCourseId,
-                                                    index = listState.firstVisibleItemIndex,
-                                                    offset = listState.firstVisibleItemScrollOffset
-                                                )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    if (isCurrentActiveNode) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(LixoColors.Surface)
+                                                .border(2.dp, world.faceColor, RoundedCornerShape(10.dp))
+                                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                        ) {
+                                            Text(
+                                                text = "START",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = world.lipColor
                                             )
-                                            onNodeClick(level)
                                         }
+                                        Spacer(Modifier.height(6.dp))
                                     }
-                                )
 
-                                if (isUnlocked && stars > 0) {
-                                    Spacer(Modifier.height(6.dp))
-                                    Row(
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        for (i in 1..3) {
-                                            LixoIcon(
-                                                icon = LixoIcons.Star,
-                                                tint = if (i <= stars) LixoColors.Gold else LixoColors.BorderDarker,
-                                                size = 14.dp,
-                                                modifier = Modifier.padding(horizontal = 1.dp)
-                                            )
+                                    CampaignLevelNode(
+                                        level = level,
+                                        world = world,
+                                        number = item.worldNumber,
+                                        isUnlocked = isUnlocked,
+                                        isCurrent = isCurrentActiveNode,
+                                        stars = stars,
+                                        onClick = {
+                                            if (isUnlocked) {
+                                                onSaveScroll(
+                                                    MapScrollPosition(
+                                                        subject = world.subject,
+                                                        courseId = activeCourseId,
+                                                        index = listState.firstVisibleItemIndex,
+                                                        offset = listState.firstVisibleItemScrollOffset
+                                                    )
+                                                )
+                                                onNodeClick(level)
+                                            }
+                                        }
+                                    )
+
+                                    if (isUnlocked && stars > 0) {
+                                        Spacer(Modifier.height(6.dp))
+                                        Row(
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            for (i in 1..3) {
+                                                LixoIcon(
+                                                    icon = LixoIcons.Star,
+                                                    tint = if (i <= stars) LixoColors.Gold else LixoColors.BorderDarker,
+                                                    size = 14.dp,
+                                                    modifier = Modifier.padding(horizontal = 1.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }

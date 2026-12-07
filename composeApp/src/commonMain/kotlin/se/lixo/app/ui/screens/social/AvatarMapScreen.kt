@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,9 +20,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,7 +82,9 @@ import se.lixo.app.platform.QrScanner
 import se.lixo.app.platform.TextToSpeechEngine
 import se.lixo.app.ui.components.avatar.AvatarViewport
 import se.lixo.app.ui.components.celebration.FriendRevealStage
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoBottomSheet
+import se.lixo.app.ui.theme.classifyLixoWindow
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -164,13 +169,21 @@ fun AvatarMapScreen(
         }
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
+        val window = classifyLixoWindow(maxWidth, maxHeight)
+        val villageMinHeight = (maxHeight - 120.dp).coerceAtLeast(420.dp)
+        Column(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.VillageMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = window.screenHorizontalPadding, vertical = 16.dp)
+        ) {
         // Header
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -210,7 +223,11 @@ fun AvatarMapScreen(
             cornerRadius = 24.dp,
             contentPadding = PaddingValues(0.dp)
         ) {
-            VillageBackdrop(modifier = Modifier.fillMaxWidth()) {
+            VillageBackdrop(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (window.isTablet) Modifier.heightIn(min = villageMinHeight) else Modifier)
+            ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Spacer(Modifier.height(20.dp))
 
@@ -280,7 +297,11 @@ fun AvatarMapScreen(
                     // a plot's height so the two columns read as a winding path, not two straight rows.
                     val totalPlots = friends.size + 1
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .widthIn(max = LixoAdaptive.VillagePlotsMaxWidth)
+                            .fillMaxWidth()
+                            .align(Alignment.CenterHorizontally)
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Column(
@@ -332,6 +353,7 @@ fun AvatarMapScreen(
                     Spacer(Modifier.height(12.dp))
                 }
             }
+        }
         }
     }
 

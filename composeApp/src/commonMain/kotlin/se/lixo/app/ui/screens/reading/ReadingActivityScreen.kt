@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,6 +87,7 @@ import se.lixo.app.ui.components.celebration.LevelCompleteCard
 import se.lixo.app.ui.components.celebration.chestFillAnimation
 import se.lixo.app.ui.components.celebration.chestMeterStartDelayMillis
 import se.lixo.app.ui.components.reading.StoryWordText
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -253,17 +256,20 @@ fun ReadingActivityScreen(
         lookupDictionary(word.normalizedText).syllables.takeIf { it != word.displayText }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(LixoColors.Background)
             .onGloballyPositioned { screenOriginInRoot = it.positionInRoot() }
     ) {
+        val isTablet = maxWidth >= 600.dp
         Column(
             modifier = Modifier
+                .align(Alignment.TopCenter)
+                .widthIn(max = LixoAdaptive.ReadingMaxWidth)
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(horizontal = if (isTablet) 28.dp else 20.dp, vertical = 16.dp)
         ) {
             // Top Bar: Close (X) + Progress Bar + Elapsed Seconds
             Row(
@@ -455,7 +461,7 @@ fun ReadingActivityScreen(
                 LixoCard(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 20.dp,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(if (isTablet) 24.dp else 20.dp)
                 ) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -794,6 +800,7 @@ fun ReadingActivityScreen(
             ) {
                 LixoCard(
                     modifier = Modifier
+                        .widthIn(max = LixoAdaptive.SheetMaxWidth)
                         .fillMaxWidth()
                         .padding(16.dp),
                     backgroundColor = LixoColors.GoldTint,

@@ -2,16 +2,22 @@ package se.lixo.app.ui.screens.social
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -19,6 +25,7 @@ import se.lixo.app.domain.engine.AchievementEngine
 import se.lixo.app.domain.model.Achievement
 import se.lixo.app.platform.TextToSpeechEngine
 import se.lixo.app.ui.components.challenge.ChallengeCard
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoColors
 import se.lixo.app.ui.theme.LixoStrings
 
@@ -52,29 +59,57 @@ fun TrophiesScreen(achievements: List<Achievement>, ttsEngine: TextToSpeechEngin
             )
         )
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Text(
-            text = LixoStrings.TROPHIES_TITLE,
-            style = MaterialTheme.typography.displayLarge,
-            fontWeight = FontWeight.ExtraBold,
-            color = LixoColors.TextPrimary
-        )
-        Text(
-            text = LixoStrings.TROPHIES_SUBTITLE,
-            style = MaterialTheme.typography.bodyMedium,
-            color = LixoColors.TextSecondary
-        )
-        Spacer(Modifier.height(16.dp))
+        val useTwoColumns = maxWidth >= 700.dp
+        Column(
+            modifier = Modifier
+                .widthIn(max = LixoAdaptive.TrophiesMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = if (maxWidth >= 600.dp) 28.dp else 20.dp, vertical = 16.dp)
+        ) {
+            Text(
+                text = LixoStrings.TROPHIES_TITLE,
+                style = MaterialTheme.typography.displayLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = LixoColors.TextPrimary
+            )
+            Text(
+                text = LixoStrings.TROPHIES_SUBTITLE,
+                style = MaterialTheme.typography.bodyMedium,
+                color = LixoColors.TextSecondary
+            )
+            Spacer(Modifier.height(16.dp))
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            chains.forEach { (_, tiers) ->
-                ChallengeCard(tiers = tiers, ttsEngine = ttsEngine)
+            if (useTwoColumns) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    chains.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            pair.forEach { (_, tiers) ->
+                                Box(modifier = Modifier.weight(1f)) {
+                                    ChallengeCard(tiers = tiers, ttsEngine = ttsEngine)
+                                }
+                            }
+                            if (pair.size == 1) {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    chains.forEach { (_, tiers) ->
+                        ChallengeCard(tiers = tiers, ttsEngine = ttsEngine)
+                    }
+                }
             }
         }
     }

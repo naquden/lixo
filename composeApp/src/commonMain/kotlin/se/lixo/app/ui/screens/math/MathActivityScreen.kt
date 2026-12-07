@@ -15,17 +15,21 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +71,7 @@ import se.lixo.app.domain.content.CourseBonusCurriculum
 import se.lixo.app.domain.content.EnglishChoices
 import se.lixo.app.domain.content.GeographyChoices
 import se.lixo.app.data.geo.WorldMapData
+import se.lixo.app.data.geo.gridBounds
 import se.lixo.app.domain.content.GeographyCountries
 import se.lixo.app.domain.content.GeographyMapChoices
 import se.lixo.app.domain.content.MapViewport
@@ -94,6 +99,7 @@ import se.lixo.app.ui.feedback.SfxCue
 import se.lixo.app.ui.feedback.rememberLixoHaptics
 import se.lixo.app.ui.theme.ChoiceCard
 import se.lixo.app.ui.theme.FlagChoiceCard
+import se.lixo.app.ui.theme.LixoAdaptive
 import se.lixo.app.ui.theme.LixoButton
 import se.lixo.app.ui.theme.LixoButtonVariant
 import se.lixo.app.ui.theme.LixoCard
@@ -103,6 +109,8 @@ import se.lixo.app.ui.theme.LixoIcons
 import se.lixo.app.ui.theme.LixoProgressBar
 import se.lixo.app.ui.theme.LixoStrings
 import se.lixo.app.ui.theme.TtsIconButton
+import se.lixo.app.ui.theme.boundedAspectBoxMaxWidth
+import se.lixo.app.ui.theme.classifyLixoWindow
 
 /**
  * Duolingo-inspired Math & English Activity Screen:
@@ -255,18 +263,30 @@ fun MathActivityScreen(
         attemptStates.count { it.isSolved }.toFloat() / attemptStates.size.toFloat()
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(LixoColors.Background)
+            .background(LixoColors.Background),
+        contentAlignment = Alignment.TopCenter
     ) {
+        val window = classifyLixoWindow(maxWidth, maxHeight)
+        val viewportHeight = maxHeight
+        val contentMaxWidth = if (window.isTabletLandscape) {
+            LixoAdaptive.QuizLandscapeMaxWidth
+        } else {
+            LixoAdaptive.QuizPortraitMaxWidth
+        }
         val isSheetVisible = currentAttempt != null && !allSolved && completedResult == null && lastCheckResult != null
         Column(
             modifier = Modifier
+                .then(if (window.isTablet) Modifier.widthIn(max = contentMaxWidth) else Modifier)
                 .fillMaxSize()
                 .padding(bottom = if (isSheetVisible) 100.dp else 0.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(
+                    horizontal = window.screenHorizontalPadding,
+                    vertical = if (window.isTablet) 20.dp else 16.dp
+                )
         ) {
             // Top Bar: Ghost Close Button + Progress Bar + Timer Pill
             Row(
@@ -383,12 +403,17 @@ fun MathActivityScreen(
                     }
                 }
 
-                // Visual Manipulative: Clock Face
-                if (problem.visualClockHour != null && problem.visualClockMinute != null) {
+                val hasClock = problem.visualClockHour != null && problem.visualClockMinute != null
+                val useLandscapeClockSplit = hasClock && window.isTabletLandscape
+
+                // Visual Manipulative: Clock Face (portrait / phone)
+                if (hasClock && !useLandscapeClockSplit) {
                     Spacer(Modifier.height(20.dp))
                     Box(
                         modifier = Modifier
+                            .then(if (window.isTablet) Modifier.widthIn(max = 360.dp) else Modifier)
                             .fillMaxWidth()
+                            .align(Alignment.CenterHorizontally)
                             .clip(RoundedCornerShape(18.dp))
                             .background(LixoColors.Surface)
                             .border(1.5.dp, LixoColors.Border, RoundedCornerShape(18.dp))
@@ -396,9 +421,9 @@ fun MathActivityScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         AnalogClockFace(
-                            hour = problem.visualClockHour,
-                            minute = problem.visualClockMinute,
-                            modifier = Modifier.size(150.dp)
+                            hour = problem.visualClockHour!!,
+                            minute = problem.visualClockMinute!!,
+                            modifier = Modifier.size(if (window.isTablet) 184.dp else 150.dp)
                         )
                     }
                 }
@@ -503,10 +528,83 @@ fun MathActivityScreen(
                     else -> null
                 }
 
+                val renderTextChoices: @Composable () -> Unit = {
+                    if (window.isTablet) {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            problem.choices.withIndex().chunked(2).forEach { row ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Max),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    row.forEach { indexed ->
+                                        ChoiceCard(
+                                            text = indexed.value,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight()
+                                                .testTag(MATH_CHOICE_TAG_PREFIX + indexed.index),
+                                            isCorrect = correctnessOf(indexed.value),
+                                            onClick = { onChoiceSelected(indexed.value) }
+                                        )
+                                    }
+                                    if (row.size == 1) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            problem.choices.forEachIndexed { index, choice ->
+                                ChoiceCard(
+                                    text = choice,
+                                    modifier = Modifier.testTag(MATH_CHOICE_TAG_PREFIX + index),
+                                    isCorrect = correctnessOf(choice),
+                                    onClick = { onChoiceSelected(choice) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                val renderHintButton: @Composable () -> Unit = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        LixoButton(
+                            onClick = {
+                                val copyList = attemptStates.toMutableList()
+                                copyList[currentIndex] = mathEngine.requestHint(currentAttempt)
+                                attemptStates = copyList
+                            },
+                            variant = LixoButtonVariant.GHOST
+                        ) {
+                            LixoIcon(icon = LixoIcons.Bulb, tint = LixoColors.Blue, size = 18.dp)
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = LixoStrings.MATH_HINT_BTN,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = LixoColors.Blue
+                            )
+                        }
+                    }
+                }
+
                 if (problem.type == MathProblemType.MAP) {
                     val loadedMap = mapData
                     if (loadedMap != null) {
                         val viewport = problem.mapViewportId?.let { MapViewport.find(it) } ?: MapViewport.WORLD
+                        val mapAspect = remember(viewport) {
+                            viewport.gridBounds().let { (it.width / it.height).toFloat().coerceIn(0.85f, 1.6f) }
+                        }
+                        val maxMapWidth = boundedAspectBoxMaxWidth(
+                            viewportHeight = viewportHeight,
+                            chromeReserve = if (window.isTabletLandscape) 210.dp else 260.dp,
+                            aspect = mapAspect
+                        )
                         CountryMapPicker(
                             mapData = loadedMap,
                             viewport = viewport,
@@ -514,7 +612,12 @@ fun MathActivityScreen(
                             wrongIso2 = wrongChoices,
                             solved = currentAttempt.isSolved,
                             hintRing = currentAttempt.hintsRevealed >= 2,
-                            onCountryTapped = onChoiceSelected
+                            onCountryTapped = onChoiceSelected,
+                            modifier = if (window.isTablet) {
+                                Modifier.widthIn(max = maxMapWidth).align(Alignment.CenterHorizontally)
+                            } else {
+                                Modifier
+                            }
                         )
                         CountryMapFeedback(
                             mapData = loadedMap,
@@ -523,12 +626,30 @@ fun MathActivityScreen(
                             solved = currentAttempt.isSolved
                         )
                     }
+                    Spacer(Modifier.height(12.dp))
+                    renderHintButton()
                 } else if (problem.type == MathProblemType.FLAG) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val flagGridModifier = if (window.isTablet) {
+                        val flagChromeReserve = if (window.isTabletLandscape) 220.dp else 280.dp
+                        val maxRowHeight = ((viewportHeight - flagChromeReserve) / 2f).coerceAtLeast(120.dp)
+                        val maxCardWidth = (maxRowHeight - 24.dp) * (4f / 3f) + 20.dp
+                        val flagGridMaxWidth = (maxCardWidth * 2f + 16.dp).coerceIn(320.dp, 720.dp)
+                        Modifier
+                            .widthIn(max = flagGridMaxWidth)
+                            .fillMaxWidth()
+                            .align(Alignment.CenterHorizontally)
+                    } else {
+                        Modifier.fillMaxWidth()
+                    }
+                    val flagGap = if (window.isTablet) 16.dp else 12.dp
+                    Column(
+                        modifier = flagGridModifier,
+                        verticalArrangement = Arrangement.spacedBy(flagGap)
+                    ) {
                         problem.choices.chunked(2).forEach { row ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(flagGap)
                             ) {
                                 row.forEach { iso ->
                                     FlagChoiceCard(
@@ -541,42 +662,40 @@ fun MathActivityScreen(
                             }
                         }
                     }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        problem.choices.forEachIndexed { index, choice ->
-                            ChoiceCard(
-                                text = choice,
-                                modifier = Modifier.testTag(MATH_CHOICE_TAG_PREFIX + index),
-                                isCorrect = correctnessOf(choice),
-                                onClick = { onChoiceSelected(choice) }
+                    Spacer(Modifier.height(12.dp))
+                    renderHintButton()
+                } else if (useLandscapeClockSplit) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(0.42f)
+                                .widthIn(max = 360.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(LixoColors.Surface)
+                                .border(1.5.dp, LixoColors.Border, RoundedCornerShape(18.dp))
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AnalogClockFace(
+                                hour = problem.visualClockHour!!,
+                                minute = problem.visualClockMinute!!,
+                                modifier = Modifier.size(184.dp)
                             )
                         }
+                        Column(modifier = Modifier.weight(0.58f)) {
+                            renderTextChoices()
+                            Spacer(Modifier.height(12.dp))
+                            renderHintButton()
+                        }
                     }
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                // Request Hint Text Button
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    LixoButton(
-                        onClick = {
-                            val copyList = attemptStates.toMutableList()
-                            copyList[currentIndex] = mathEngine.requestHint(currentAttempt)
-                            attemptStates = copyList
-                        },
-                        variant = LixoButtonVariant.GHOST
-                    ) {
-                        LixoIcon(icon = LixoIcons.Bulb, tint = LixoColors.Blue, size = 18.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = LixoStrings.MATH_HINT_BTN,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = LixoColors.Blue
-                        )
-                    }
+                } else {
+                    renderTextChoices()
+                    Spacer(Modifier.height(12.dp))
+                    renderHintButton()
                 }
             }
 
@@ -598,7 +717,10 @@ fun MathActivityScreen(
                     showDuplicateChestNote = completion.chestOutcome?.isDuplicate == true,
                     onContinue = onCloseToMap,
                     continueEnabled = celebrationSequenceFinished,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .then(if (window.isTablet) Modifier.widthIn(max = 600.dp) else Modifier)
+                        .fillMaxWidth()
+                        .align(Alignment.CenterHorizontally),
                     cornerContent = {
                         FlitChestMeter(
                             halfPoints = completion.updatedProfile.chestProgressHalfPoints,
@@ -664,41 +786,83 @@ fun MathActivityScreen(
                     )
                     .padding(16.dp)
             ) {
-                Column {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = contentMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.Center)
+                ) {
                     if (lastCheckResult == true) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = sheetBounce.value
-                                scaleY = sheetBounce.value
+                        val nextClick: () -> Unit = {
+                            lastCheckResult = null
+                            wrongChoices = emptySet()
+                            if (currentIndex < attemptStates.size - 1) {
+                                currentIndex++
                             }
-                        ) {
-                            LixoIcon(icon = LixoIcons.Check, tint = LixoColors.GreenLip, size = 24.dp)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = "Snyggt jobbat!",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = LixoColors.GreenLip
-                            )
                         }
-                        Spacer(Modifier.height(12.dp))
-                        LixoButton(
-                            onClick = {
-                                lastCheckResult = null
-                                wrongChoices = emptySet()
-                                if (currentIndex < attemptStates.size - 1) {
-                                    currentIndex++
+                        if (window.isTabletLandscape) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = sheetBounce.value
+                                        scaleY = sheetBounce.value
+                                    }
+                                ) {
+                                    LixoIcon(icon = LixoIcons.Check, tint = LixoColors.GreenLip, size = 24.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = "Snyggt jobbat!",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = LixoColors.GreenLip
+                                    )
                                 }
-                            },
-                            variant = LixoButtonVariant.PRIMARY,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = LixoStrings.MATH_NEXT_PROBLEM_BTN.uppercase(),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Color.White
-                            )
+                                LixoButton(
+                                    onClick = nextClick,
+                                    variant = LixoButtonVariant.PRIMARY,
+                                    modifier = Modifier.widthIn(min = 240.dp)
+                                ) {
+                                    Text(
+                                        text = LixoStrings.MATH_NEXT_PROBLEM_BTN.uppercase(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                        } else {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.graphicsLayer {
+                                    scaleX = sheetBounce.value
+                                    scaleY = sheetBounce.value
+                                }
+                            ) {
+                                LixoIcon(icon = LixoIcons.Check, tint = LixoColors.GreenLip, size = 24.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "Snyggt jobbat!",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = LixoColors.GreenLip
+                                )
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            LixoButton(
+                                onClick = nextClick,
+                                variant = LixoButtonVariant.PRIMARY,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = LixoStrings.MATH_NEXT_PROBLEM_BTN.uppercase(),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White
+                                )
+                            }
                         }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
