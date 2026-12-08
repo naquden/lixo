@@ -139,20 +139,24 @@ fun ReadingIntroductionScreen(
             launch(start = CoroutineStart.UNDISPATCHED) {
                 sttEngine.recognizedTokens.collect { tokens ->
                     val prevIndex = sessionState.currentWordIndex
+                    val prevCompleted = sessionState.words.count { it.isCompleted }
                     sessionState = alignmentEngine.processRecognizedTokens(sessionState, tokens)
-                    if (sessionState.currentWordIndex > prevIndex) {
+                    if (sessionState.currentWordIndex > prevIndex ||
+                        sessionState.words.count { it.isCompleted } > prevCompleted
+                    ) {
                         millisSinceLastWordAdvance = 0L
                     }
                     sttEngine.updateExpectedPosition(sessionState.upcomingWordsForStt)
                 }
             }
-            // The permission prompt may have taken a while; don't count it as silence.
+            // The permission prompt / engine initialization may have taken a while; don't count it as silence.
             millisSinceLastWordAdvance = 0L
             sttEngine.updateExpectedPosition(sessionState.upcomingWordsForStt)
             sttEngine.startListening(
                 languageIso = "sv-SE",
                 expectedWords = sessionState.sttExpectedWords
             )
+            millisSinceLastWordAdvance = 0L
         }
     }
 

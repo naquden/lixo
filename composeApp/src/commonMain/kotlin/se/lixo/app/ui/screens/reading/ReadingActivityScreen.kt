@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.runtime.withFrameNanos
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import se.lixo.app.domain.engine.ForcedAlignmentEngine
@@ -205,11 +206,14 @@ fun ReadingActivityScreen(
 
     LaunchedEffect(modeLocked, chosenMode) {
         if (modeLocked && chosenMode == ReadingMode.AI_LISTENING) {
-            launch {
+            launch(start = CoroutineStart.UNDISPATCHED) {
                 sttEngine.recognizedTokens.collect { tokens ->
                     val prevIndex = sessionState.currentWordIndex
+                    val prevCompleted = sessionState.words.count { it.isCompleted }
                     sessionState = alignmentEngine.processRecognizedTokens(sessionState, tokens)
-                    if (sessionState.currentWordIndex > prevIndex) {
+                    if (sessionState.currentWordIndex > prevIndex ||
+                        sessionState.words.count { it.isCompleted } > prevCompleted
+                    ) {
                         millisSinceLastWordAdvance = 0L
                     }
                     sttEngine.updateExpectedPosition(sessionState.upcomingWordsForStt)
@@ -220,6 +224,8 @@ fun ReadingActivityScreen(
                 languageIso = speechLanguageIso,
                 expectedWords = sessionState.sttExpectedWords
             )
+            // Don't count microphone permission / recognizer initialization latency as hesitation.
+            millisSinceLastWordAdvance = 0L
         }
     }
 

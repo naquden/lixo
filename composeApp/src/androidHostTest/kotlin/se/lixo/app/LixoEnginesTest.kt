@@ -2341,6 +2341,16 @@ class LixoEnginesTest {
 
     @Test
     fun aiReadingCountdown_startsFromExpectedDuration_andUnlocksAtZero() {
+        val tenWords = (1..10).joinToString(" ") { "ord$it" }
+        val shortSession = alignmentEngine.startSession(
+            storyText = tenWords,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false,
+            referenceWpm = 40
+        )
+        assertEquals(15_000L, shortSession.aiExpectedReadingMillis)
+        assertEquals(15, shortSession.aiFallbackRemainingSeconds)
+
         val fortyWords = (1..40).joinToString(" ") { "ord$it" }
         var session = alignmentEngine.startSession(
             storyText = fortyWords,
@@ -2348,16 +2358,21 @@ class LixoEnginesTest {
             isTimedChallengeRequested = false,
             referenceWpm = 40
         )
-        assertEquals(60_000L, session.aiExpectedReadingMillis)
-        assertEquals(60, session.aiFallbackRemainingSeconds)
+        assertEquals(BalanceConfig.AI_EXPECTED_READING_MAX_SECONDS * 1000L, session.aiExpectedReadingMillis)
+        assertEquals(BalanceConfig.AI_EXPECTED_READING_MAX_SECONDS, session.aiFallbackRemainingSeconds)
         assertFalse(alignmentEngine.isAiFinishButtonVisible(session))
 
-        session = alignmentEngine.onTick(session, deltaMillis = 59_000L, millisSinceLastWordAdvance = 59_000L)
+        val oneSecBefore = (BalanceConfig.AI_EXPECTED_READING_MAX_SECONDS - 1) * 1000L
+        session = alignmentEngine.onTick(session, deltaMillis = oneSecBefore, millisSinceLastWordAdvance = oneSecBefore)
         assertEquals(1, session.aiFallbackRemainingSeconds)
         assertFalse(alignmentEngine.isAiFinishButtonVisible(session))
         assertEquals(session, alignmentEngine.creditMissedLastWord(session))
 
-        session = alignmentEngine.onTick(session, deltaMillis = 1_000L, millisSinceLastWordAdvance = 60_000L)
+        session = alignmentEngine.onTick(
+            session,
+            deltaMillis = 1_000L,
+            millisSinceLastWordAdvance = BalanceConfig.AI_EXPECTED_READING_MAX_SECONDS * 1000L
+        )
         assertEquals(0, session.aiFallbackRemainingSeconds)
         assertTrue(alignmentEngine.isAiFinishButtonVisible(session))
     }
@@ -2461,6 +2476,27 @@ class LixoEnginesTest {
         assertFalse(result.words[3].isCompleted)
         assertTrue(result.words.last().isCompleted)
         assertFalse(result.words.last().needsPractice)
+    }
+
+    @Test
+    fun nearEndFallback_countsPassedYellowWordsAsCompleted() {
+        // 10-word story: skip two 4+ letter words ("fyra", "åtta") so they turn yellow rather than
+        // being auto-swallowed as short words, and read up to word 8 ("åtta" -> use "stigen" at idx 7).
+        // Only 6/10 (60%) are green, but 8/10 (80%) are green + passed yellow -> finish button must unlock.
+        val story = "Katten Lixo hittar stora träd i skogen längs smala stigen."
+        var session = alignmentEngine.startSession(story, ReadingMode.AI_LISTENING, false, referenceWpm = 40)
+        // Skip "hittar" (idx 2) and "skogen" (idx 6), read up through "längs" (idx 7).
+        val tokens = listOf("katten", "lixo", "stora", "träd", "i", "längs")
+            .mapIndexed { i, w -> RecognizedSpeechToken(w, w, 0.95f, (i + 1) * 100L) }
+        session = alignmentEngine.processRecognizedTokens(session, tokens)
+
+        assertEquals(8, session.currentWordIndex)
+        assertTrue(session.words[2].needsPractice && !session.words[2].isCompleted)
+        assertTrue(session.words[6].needsPractice && !session.words[6].isCompleted)
+        assertTrue(
+            alignmentEngine.isAiFinishButtonVisible(session),
+            "Passed yellow words should count toward the 80% near-end finish-button threshold"
+        )
     }
 
     @Test

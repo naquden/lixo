@@ -31,7 +31,9 @@ data class ReadingAlignmentSessionState(
     val lastParagraphStartWordIndex: Int? = null,
     val isCompleted: Boolean = false,
     val isAwaitingUnreadWords: Boolean = false,
-    val unmatchedSinceAdvance: List<String> = emptyList()
+    val unmatchedSinceAdvance: List<String> = emptyList(),
+    val lastSpokenTokenMatched: Boolean = false,
+    val recentlySkippedWordIndices: Set<Int> = emptySet()
 ) {
     val progressFraction: Float
         get() = if (words.isEmpty()) 1f else (currentWordIndex.toFloat() / words.size.toFloat()).coerceIn(0f, 1f)
@@ -82,9 +84,18 @@ data class ReadingAlignmentSessionState(
             return words.filter { !it.isCompleted }.map { it.normalizedText }.distinct()
         }
 
-    /** The full expected vocabulary for this story (every word's normalized text plus its aliases). */
+    /** The full expected vocabulary for this story (normalized words, original-case proper nouns, and aliases). */
     val sttExpectedWords: List<String>
-        get() = words.flatMap { listOf(it.normalizedText) + it.aliases }.filter { it.isNotBlank() }.distinct()
+        get() = words.flatMap { token ->
+            val cleanDisplay = token.displayText.trim { !it.isLetterOrDigit() }
+            buildList {
+                add(token.normalizedText)
+                if (cleanDisplay.isNotBlank() && cleanDisplay != token.normalizedText) {
+                    add(cleanDisplay)
+                }
+                addAll(token.aliases)
+            }
+        }.filter { it.isNotBlank() }.distinct()
 }
 
 data class ReadingScoreResult(
@@ -149,9 +160,9 @@ class ForcedAlignmentEngine {
     fun calculateExpectedAiReadingMillis(wordCount: Int, referenceWpm: Int): Long {
         if (wordCount <= 0) return 0L
         val safeWpm = max(1, referenceWpm)
-        val expectedSec = max(
+        val expectedSec = ((wordCount * 60 + safeWpm - 1) / safeWpm).coerceIn(
             BalanceConfig.AI_EXPECTED_READING_MIN_SECONDS,
-            (wordCount * 60 + safeWpm - 1) / safeWpm
+            BalanceConfig.AI_EXPECTED_READING_MAX_SECONDS
         )
         return expectedSec * 1000L
     }
@@ -226,6 +237,14 @@ class ForcedAlignmentEngine {
         var clearedStuck = state.isWordStuckSupportVisible
         var struggled = state.struggledWordsNormalized
         val pending = state.unmatchedSinceAdvance.toMutableList()
+        var lastMatched = state.lastSpokenTokenMatched
+        var recentlySkipped = state.recentlySkippedWordIndices
+
+        fun removeStruggledIfCleared(norm: String) {
+            if (workingWords.none { it.needsPractice && it.normalizedText == norm }) {
+                struggled = struggled - norm
+            }
+        }
 
         for (spoken in spokenTokens) {
             val spokenNorm = normalizeForAlignment(spoken.normalizedWord.ifBlank { spoken.rawWord })
@@ -235,23 +254,107 @@ class ForcedAlignmentEngine {
                 .filter { it.isNotEmpty() }
                 .distinct()
 
+            var rescueOnly = false
+            if (spoken.replacesPreviousCount > 0) {
+                if (lastMatched) {
+                    if (recentlySkipped.isEmpty()) continue
+                    rescueOnly = true
+                } else {
+                    val toPop = min(spoken.replacesPreviousCount, pending.size)
+                    repeat(toPop) { pending.removeAt(pending.lastIndex) }
+                    if (cursor < workingWords.size && workingWords[cursor].needsPractice) {
+                        workingWords[cursor] = workingWords[cursor].copy(
+                            heardText = pending.joinToString(" ").ifBlank { null }
+                        )
+                    }
+                }
+            } else if (spoken.isRetroactiveRevision) {
+                val hasUnreadYellow = workingWords.any { it.needsPractice && !it.isCompleted }
+                if (!hasUnreadYellow && pending.isEmpty()) continue
+                rescueOnly = true
+            }
+
+            if (rescueOnly) {
+                // Retroactive in-utterance rescoring or final N-best enrichment: rescue a skipped
+                // yellow word (healing recently-skipped ones cleanly to green) or an unadvanced
+                // cursor word, without ever advancing lookahead or double-crediting.
+                var rescuedIndex = -1
+                val yellowOrder = workingWords.indices.sortedByDescending { it in recentlySkipped }
+                rescueLoop@ for (cand in candidates) {
+                    for (i in yellowOrder) {
+                        val candidateWord = workingWords[i]
+                        if (!candidateWord.needsPractice || candidateWord.isCompleted) continue
+                        if (matchesWord(cand, candidateWord, spoken.confidence, confidenceThreshold, false)) {
+                            rescuedIndex = i
+                            break@rescueLoop
+                        }
+                    }
+                }
+                if (rescuedIndex != -1) {
+                    val target = workingWords[rescuedIndex]
+                    if (rescuedIndex in recentlySkipped) {
+                        workingWords[rescuedIndex] = target.copy(
+                            isCompleted = true,
+                            needsPractice = false,
+                            heardText = null
+                        )
+                        recentlySkipped = recentlySkipped - rescuedIndex
+                        removeStruggledIfCleared(target.normalizedText)
+                    } else {
+                        workingWords[rescuedIndex] = target.copy(isCompleted = true)
+                    }
+                    continue
+                }
+
+                if (spoken.isRetroactiveRevision && pending.isNotEmpty()) {
+                    val cursorToken = workingWords.getOrNull(cursor)
+                    if (cursorToken != null &&
+                        candidates.any { matchesWord(it, cursorToken, spoken.confidence, confidenceThreshold, false) }
+                    ) {
+                        workingWords[cursor] = cursorToken.copy(isCompleted = true)
+                        clearedStuck = false
+                        cursor = (cursor + 1 until workingWords.size).firstOrNull { !workingWords[it].isCompleted }
+                            ?: workingWords.size
+                        pending.clear()
+                        recentlySkipped = emptySet()
+                        lastMatched = true
+                    }
+                }
+                continue
+            }
+
             // 1. The current cursor word takes priority: a child correctly reading the word they're
             // actually on must never be credited to an earlier yellow word just because it repeats
-            // elsewhere in the story (e.g. "en", "i", "och").
+            // elsewhere in the story (e.g. "en", "i", "och"). Also supports 2-token compound joins
+            // (e.g. "sol" + "ljus" for "solljus") when STT splits a compound word across tokens.
             val cursorToken = workingWords.getOrNull(cursor)
-            val cursorMatched = cursorToken != null && (
+            val directCursorMatched = cursorToken != null && (
                 candidates.any { matchesWord(it, cursorToken, spoken.confidence, confidenceThreshold, false) } ||
                     (
                         candidates.any { matchesWord(it, cursorToken, spoken.confidence, confidenceThreshold, true) } &&
                             !matchesUpcomingStrict(candidates, workingWords, cursor, spoken.confidence, confidenceThreshold)
                         )
                 )
-            if (cursorMatched) {
+            val prevPendingNorm = pending.lastOrNull()?.let { normalizeForAlignment(it) }.orEmpty()
+            val compoundThreshold = max(confidenceThreshold, BalanceConfig.STT_COMPOUND_JOIN_THRESHOLD)
+            val compoundCursorMatched = !directCursorMatched &&
+                cursorToken != null &&
+                cursorToken.normalizedText.length >= 4 &&
+                prevPendingNorm.length >= 2 &&
+                candidates.any { cand ->
+                    cand.length >= 2 &&
+                        (prevPendingNorm.length + cand.length) <= cursorToken.normalizedText.length + 3 &&
+                        matchesWord(prevPendingNorm + cand, cursorToken, spoken.confidence, compoundThreshold, false)
+                }
+
+            if (directCursorMatched || compoundCursorMatched) {
                 workingWords[cursor] = workingWords[cursor].copy(isCompleted = true)
                 clearedStuck = false
                 cursor = (cursor + 1 until workingWords.size).firstOrNull { !workingWords[it].isCompleted }
                     ?: workingWords.size
                 pending.clear()
+                recentlySkipped = emptySet()
+                lastMatched = true
                 continue
             }
 
@@ -268,9 +371,21 @@ class ForcedAlignmentEngine {
                 }
             }
             if (yellowMatchedIndex != -1) {
-                // Keep needsPractice so it still shows up (soft yellow) as "read, but was flagged" in review.
-                workingWords[yellowMatchedIndex] = workingWords[yellowMatchedIndex].copy(isCompleted = true)
+                val target = workingWords[yellowMatchedIndex]
+                if (yellowMatchedIndex in recentlySkipped && spoken.replacesPreviousCount > 0) {
+                    workingWords[yellowMatchedIndex] = target.copy(
+                        isCompleted = true,
+                        needsPractice = false,
+                        heardText = null
+                    )
+                    recentlySkipped = recentlySkipped - yellowMatchedIndex
+                    removeStruggledIfCleared(target.normalizedText)
+                } else {
+                    // Keep needsPractice so it still shows up (soft yellow) as "read, but was flagged" in review.
+                    workingWords[yellowMatchedIndex] = target.copy(isCompleted = true)
+                }
                 pending.clear()
+                lastMatched = true
                 continue
             }
 
@@ -283,8 +398,8 @@ class ForcedAlignmentEngine {
                 )
 
                 lookahead@ for (cand in candidates) {
-                    for (candidateIdx in cursor..maxLookaheadIndex) {
-                        if (matchesWord(cand, workingWords[candidateIdx], spoken.confidence, confidenceThreshold, false)) {
+                    for (candidateIdx in (cursor + 1)..maxLookaheadIndex) {
+                        if (matchesLookaheadWord(cand, workingWords[candidateIdx], cursorToken, spoken, confidenceThreshold)) {
                             matchedIndex = candidateIdx
                             break@lookahead
                         }
@@ -296,6 +411,7 @@ class ForcedAlignmentEngine {
                 // Words between the cursor and the match were skipped over (misread/not heard/swallowed): flag
                 // them yellow, but they stay unread (not completed) so the child is never blocked. A short word
                 // the recognizer heard nothing for is silently credited instead (B).
+                val newlySkipped = mutableSetOf<Int>()
                 if (matchedIndex > cursor) {
                     val skipped = matchedIndex - cursor
                     for (i in cursor until matchedIndex) {
@@ -310,6 +426,9 @@ class ForcedAlignmentEngine {
                             workingWords[i] = w.copy(isCompleted = true)
                             continue
                         }
+                        if (!w.needsPractice) {
+                            newlySkipped.add(i)
+                        }
                         workingWords[i] = w.copy(
                             needsPractice = true,
                             heardText = heard ?: w.heardText
@@ -323,6 +442,8 @@ class ForcedAlignmentEngine {
                 cursor = (matchedIndex + 1 until workingWords.size).firstOrNull { !workingWords[it].isCompleted }
                     ?: workingWords.size
                 pending.clear()
+                recentlySkipped = newlySkipped
+                lastMatched = true
             } else {
                 pending.add(spoken.rawWord.trim().ifBlank { spokenNorm })
                 while (pending.size > BalanceConfig.STT_HEARD_TEXT_BUFFER_MAX_WORDS) {
@@ -331,6 +452,7 @@ class ForcedAlignmentEngine {
                 if (cursor < workingWords.size && workingWords[cursor].needsPractice) {
                     workingWords[cursor] = workingWords[cursor].copy(heardText = pending.joinToString(" "))
                 }
+                lastMatched = false
             }
         }
 
@@ -343,7 +465,9 @@ class ForcedAlignmentEngine {
             struggledWordsNormalized = struggled,
             isCompleted = allCompleted,
             isAwaitingUnreadWords = reachedEnd && !allCompleted,
-            unmatchedSinceAdvance = pending.toList()
+            unmatchedSinceAdvance = pending.toList(),
+            lastSpokenTokenMatched = lastMatched,
+            recentlySkippedWordIndices = if (allCompleted) emptySet() else recentlySkipped
         )
     }
 
@@ -398,6 +522,44 @@ class ForcedAlignmentEngine {
         if (foldedSpoken.isEmpty() || foldedTarget.isEmpty()) return false
         if (foldedSpoken[0] != foldedTarget[0]) return false
         return kotlin.math.abs(spoken.length - target.length) <= 2
+    }
+
+    /**
+     * Stricter matching gate for lookahead skips (`candidateIdx > cursor`) so mid-word partial
+     * prefixes (`"ta"` while starting `"tätt"`, `"et"` before `"ett"`, `"sol"` before `"solljus"`)
+     * do not falsely jump onto upcoming short words and flag the cursor word yellow.
+     */
+    private fun matchesLookaheadWord(
+        spokenNorm: String,
+        targetToken: StoryWordToken,
+        cursorToken: StoryWordToken?,
+        spoken: RecognizedSpeechToken,
+        baseThreshold: Float
+    ): Boolean {
+        if (spoken.isPartialTail && cursorToken != null) {
+            val foldedSpoken = foldSwedishPhonetics(spokenNorm)
+            val foldedCursor = foldSwedishPhonetics(cursorToken.normalizedText)
+            if (spokenNorm.length < cursorToken.normalizedText.length &&
+                (cursorToken.normalizedText.startsWith(spokenNorm) ||
+                    (foldedSpoken.length >= 2 && foldedCursor.startsWith(foldedSpoken)))
+            ) {
+                return false
+            }
+        }
+
+        val targetLen = targetToken.normalizedText.length
+        if (targetLen <= BalanceConfig.STT_SHORT_WORD_MAX_LETTERS) {
+            val shortThreshold = max(baseThreshold, BalanceConfig.STT_LOOKAHEAD_SHORT_WORD_THRESHOLD)
+            return matchesWord(spokenNorm, targetToken, spoken.confidence, shortThreshold, lenientShort = false)
+        }
+
+        if (spoken.isPartialTail) {
+            if (spokenNorm.length < 3) return false
+            val tailThreshold = max(baseThreshold, BalanceConfig.STT_LOOKAHEAD_PARTIAL_TAIL_THRESHOLD)
+            return matchesWord(spokenNorm, targetToken, spoken.confidence, tailThreshold, lenientShort = false)
+        }
+
+        return matchesWord(spokenNorm, targetToken, spoken.confidence, baseThreshold, lenientShort = false)
     }
 
     /**
@@ -461,7 +623,12 @@ class ForcedAlignmentEngine {
             words = nextWords,
             elapsedMillis = nextElapsed,
             isWordStuckSupportVisible = showSupport || state.isWordStuckSupportVisible,
-            struggledWordsNormalized = nextStruggled
+            struggledWordsNormalized = nextStruggled,
+            recentlySkippedWordIndices = if (showSupport) {
+                state.recentlySkippedWordIndices - state.currentWordIndex
+            } else {
+                state.recentlySkippedWordIndices
+            }
         )
     }
 
@@ -594,7 +761,9 @@ class ForcedAlignmentEngine {
             lastParaIdx >= state.words.size / 2 &&
             state.currentWordIndex >= lastParaIdx
         ) {
-            val completedBeforeLast = state.words.take(lastParaIdx).count { it.isCompleted }
+            val completedBeforeLast = state.words.take(lastParaIdx).count {
+                isCompletedForFallbackProgress(it, state.currentWordIndex)
+            }
             if (completedBeforeLast.toFloat() / lastParaIdx.toFloat() >= BalanceConfig.LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS) {
                 return true
             }
@@ -658,10 +827,21 @@ class ForcedAlignmentEngine {
         ) {
             return false
         }
-        val completedCount = state.words.count { it.isCompleted }
+        val completedCount = state.words.count {
+            isCompletedForFallbackProgress(it, state.currentWordIndex)
+        }
         val progress = completedCount.toFloat() / state.words.size.toFloat()
         return progress >= BalanceConfig.LAST_PARAGRAPH_FALLBACK_MIN_PROGRESS
     }
+
+    /**
+     * Yellow (skipped / misheard) words the cursor has already passed still count as progressed
+     * toward the near-end / last-paragraph fallback threshold so a child isn't trapped waiting
+     * out the countdown near the end of a story. The currently stuck word (`index == currentWordIndex`)
+     * is excluded so stalling on word 0 never counts as progress.
+     */
+    private fun isCompletedForFallbackProgress(token: StoryWordToken, currentWordIndex: Int): Boolean =
+        token.isCompleted || (token.needsPractice && token.index < currentWordIndex)
 
     companion object {
         fun normalizeForAlignment(raw: String): String {
@@ -690,12 +870,18 @@ class ForcedAlignmentEngine {
 
         private fun foldSwedishPhonetics(input: String): String {
             var s = input.lowercase()
+            if (s.startsWith("dj") || s.startsWith("lj") || s.startsWith("gj") || s.startsWith("hj")) {
+                s = s.substring(1)
+            }
             s = s.replace("skj", "sj")
                 .replace("stj", "sj")
                 .replace("sch", "sj")
                 .replace("kj", "tj")
                 .replace("ck", "k")
-            // Collapse repeated consecutive consonants (e.g. "katten" vs "katen")
+            if (s.length >= 4 && s.endsWith("igt")) {
+                s = s.dropLast(3) + "it"
+            }
+            // Collapse repeated consecutive characters (e.g. "katten" vs "katen")
             val collapsed = StringBuilder()
             for (c in s) {
                 if (collapsed.isEmpty() || collapsed.last() != c) {

@@ -97,6 +97,25 @@ object BalanceConfig {
      */
     const val STT_LOOKAHEAD_WINDOW_WORDS = 3
 
+    /**
+     * Minimum similarity required for a lookahead skip onto a short (<= [STT_SHORT_WORD_MAX_LETTERS])
+     * word so 2-letter partial prefixes (e.g. `"ta"` vs `"tak"` = 0.67, `"et"` vs `"ett"` = 0.67)
+     * never prematurely skip and yellow-flag the current cursor word.
+     */
+    const val STT_LOOKAHEAD_SHORT_WORD_THRESHOLD = 0.95f
+
+    /**
+     * Minimum similarity required for an actively-growing partial tail token (`isPartialTail`) to
+     * trigger a lookahead skip onto a 4+ letter upcoming word.
+     */
+    const val STT_LOOKAHEAD_PARTIAL_TAIL_THRESHOLD = 0.80f
+
+    /**
+     * Minimum similarity required when joining two consecutive spoken fragments (e.g. `"sol"` +
+     * `"ljus"`) against a 4+ letter compound word at the reading cursor.
+     */
+    const val STT_COMPOUND_JOIN_THRESHOLD = 0.75f
+
     /** Max recent unmatched STT words kept to show "Jag hörde" for yellow words. */
     const val STT_HEARD_TEXT_BUFFER_MAX_WORDS = 4
 
@@ -111,9 +130,12 @@ object BalanceConfig {
 
     /** Per-word alternate spellings the recognizer commonly produces for names/invented words, keyed by [se.lixo.app.domain.engine.ForcedAlignmentEngine.Companion.normalizeForAlignment]d target word. */
     val STT_WORD_ALIASES: Map<String, List<String>> = mapOf(
-        "lixo" to listOf("lixå", "lisso", "liksso", "lixxo", "licko", "lix", "lissa", "lixa", "liso", "leckso"),
-        "billy" to listOf("billi", "billie", "bily", "bille", "villig", "billig"),
-        "koko" to listOf("coco", "kåko", "kocko", "kåkå", "coko")
+        "lixo" to listOf(
+            "lixå", "lisso", "liksso", "lixxo", "licko", "lix", "lissa", "lixa", "liso", "leckso",
+            "likso", "likså", "lexo", "lekso", "lyxo", "lyxå", "lixon", "liks"
+        ),
+        "billy" to listOf("billi", "billie", "bily", "bille", "villig", "billig", "billey", "bili"),
+        "koko" to listOf("coco", "kåko", "kocko", "kåkå", "coko", "kokå")
     )
 
     /** Requested number of N-best transcripts from the speech recognizer (`EXTRA_MAX_RESULTS`). */
@@ -148,6 +170,12 @@ object BalanceConfig {
      * texts still show a brief countdown before unlocking "Jag har läst klart" (doc/plans/073).
      */
     const val AI_EXPECTED_READING_MIN_SECONDS = 5
+
+    /**
+     * Maximum cap in seconds for the expected AI-reading countdown so a child never has to wait
+     * 50–60s+ for "Jag har läst klart" if STT fails to follow along.
+     */
+    const val AI_EXPECTED_READING_MAX_SECONDS = 30
 
     /**
      * Minimum fraction of story words completed before "Jag har läst klart" unlocks immediately

@@ -74,7 +74,7 @@ class IosSpeechRecognitionEngine : SpeechRecognitionEngine {
 
     private var generation: Int = 0
     private var shouldKeepListening = false
-    private var emittedInUtterance = 0
+    private val utteranceTracker = SttUtteranceTracker()
     private var utteranceStartMillis = 0L
     private var expectedWords: List<String> = emptyList()
     private var upcomingWords: List<String> = emptyList()
@@ -153,7 +153,7 @@ class IosSpeechRecognitionEngine : SpeechRecognitionEngine {
     private fun beginRecognition() {
         val rec = recognizer ?: return
         _state.value = SttEngineState.INITIALIZING
-        emittedInUtterance = 0
+        utteranceTracker.reset()
         utteranceStartMillis = Clock.System.now().toEpochMilliseconds()
         val gen = ++generation
 
@@ -184,23 +184,20 @@ class IosSpeechRecognitionEngine : SpeechRecognitionEngine {
             val now = Clock.System.now().toEpochMilliseconds()
             _lastLatencyMillis.value = (now - utteranceStartMillis).coerceIn(20L, 250L)
 
-            val pairs = result.transcriptions.map { (it as SFTranscription).toSegmentPairs() }
-            val fresh = iosTranscriptionsToTokens(pairs, emittedInUtterance, now)
-            emittedInUtterance = maxOf(
-                emittedInUtterance,
-                tokenizeSttTranscript(result.bestTranscription.formattedString).size
-            )
+            val isFinal = result.isFinal()
+            val segmentLists = result.transcriptions.map { (it as SFTranscription).toSttSegments() }
+            val fresh = utteranceTracker.consumeIosTranscriptions(segmentLists, isFinal, now)
             if (fresh.isNotEmpty()) {
                 _recognizedTokens.tryEmit(fresh)
             }
-            if (result.isFinal()) {
-                scheduleRestart(100L)
+            if (isFinal) {
+                scheduleRestart(20L)
             }
         } else if (error != null) {
             val domain = error.domain
             val code = error.code
             if (domain == "kAFAssistantErrorDomain" && (code == 1110L || code == 203L)) {
-                scheduleRestart(200L)
+                scheduleRestart(50L)
             } else {
                 scheduleRestart(1000L)
             }
@@ -246,6 +243,7 @@ class IosSpeechRecognitionEngine : SpeechRecognitionEngine {
         audioEngine = null
 
         IosAudioSession.deactivateRecording()
+        utteranceTracker.reset()
         upcomingWords = emptyList()
         _state.value = SttEngineState.IDLE
     }

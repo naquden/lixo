@@ -235,6 +235,8 @@ fun buildRecognizerIntent(
     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
     putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.packageName)
     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, BalanceConfig.STT_MAX_RESULTS)
+    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
     if (sdkInt >= 33 && biasStrings.isNotEmpty()) {
         putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(biasStrings))
     }
@@ -263,7 +265,7 @@ class AndroidSpeechRecognitionEngine(
     private var speechRecognizer: SpeechRecognizer? = null
     private var shouldKeepListening = false
     private var currentLanguage = "sv-SE"
-    private var emittedInUtterance = 0
+    private val utteranceTracker = SttUtteranceTracker()
     private var utteranceStartMillis = 0L
     private var restartJob: Job? = null
 
@@ -313,18 +315,18 @@ class AndroidSpeechRecognitionEngine(
                     _state.value = SttEngineState.ERROR_ENGINE_UNAVAILABLE
                 }
                 SpeechRecognizer.ERROR_NO_MATCH,
-                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> scheduleRestart(200L)
+                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> scheduleRestart(80L)
                 else -> scheduleRestart(1000L)
             }
         }
 
         override fun onResults(results: Bundle?) {
-            handleSpeechBundle(results)
-            scheduleRestart(100L)
+            handleSpeechBundle(results, isFinal = true)
+            scheduleRestart(30L)
         }
 
         override fun onPartialResults(partialResults: Bundle?) {
-            handleSpeechBundle(partialResults)
+            handleSpeechBundle(partialResults, isFinal = false)
         }
 
         override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -490,7 +492,7 @@ class AndroidSpeechRecognitionEngine(
 
     private fun beginRecognition(ctx: Context) {
         _state.value = SttEngineState.INITIALIZING
-        emittedInUtterance = 0
+        utteranceTracker.reset()
         utteranceStartMillis = Clock.System.now().toEpochMilliseconds()
 
         val recognizer = speechRecognizer ?: chooseRecognizer(ctx).let { (r, onDevice) ->
@@ -523,20 +525,18 @@ class AndroidSpeechRecognitionEngine(
         }
     }
 
-    private fun handleSpeechBundle(bundle: Bundle?) {
+    private fun handleSpeechBundle(bundle: Bundle?, isFinal: Boolean) {
         val matches = bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
         if (matches.isEmpty()) return
         val now = Clock.System.now().toEpochMilliseconds()
         _lastLatencyMillis.value = (now - utteranceStartMillis).coerceIn(20L, 250L)
 
-        val total = tokenizeSttTranscript(matches.first()).size
-        val fresh = parseSpeechBundle(
-            matches,
-            bundle.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES),
-            emittedInUtterance,
-            now
+        val fresh = utteranceTracker.consumeBundle(
+            matches = matches,
+            scores = bundle.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES),
+            isFinal = isFinal,
+            timestampMillis = now
         )
-        emittedInUtterance = maxOf(emittedInUtterance, total)
         if (fresh.isNotEmpty()) {
             _recognizedTokens.tryEmit(fresh)
         }
@@ -555,6 +555,7 @@ class AndroidSpeechRecognitionEngine(
             it.destroy()
         }
         speechRecognizer = null
+        utteranceTracker.reset()
         upcomingWords = emptyList()
         usingOnDevice = false
         _state.value = SttEngineState.IDLE

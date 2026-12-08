@@ -16,6 +16,7 @@ import se.lixo.app.domain.engine.ForcedAlignmentEngine
 import se.lixo.app.domain.model.BalanceConfig
 import se.lixo.app.platform.AndroidPlatformContext
 import se.lixo.app.platform.AndroidSpeechRecognitionEngine
+import se.lixo.app.platform.SttUtteranceTracker
 import se.lixo.app.platform.buildBiasStrings
 import se.lixo.app.platform.buildRecognizerIntent
 import se.lixo.app.platform.parseSpeechBundle
@@ -42,6 +43,14 @@ class SttRecognizerConfigTest {
         assertEquals(BalanceConfig.STT_MAX_RESULTS, intent.getIntExtra(RecognizerIntent.EXTRA_MAX_RESULTS, -1))
         assertEquals("sv-SE", intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
         assertTrue(intent.getBooleanExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false))
+        assertEquals(
+            2500L,
+            intent.getLongExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, -1L)
+        )
+        assertEquals(
+            2000L,
+            intent.getLongExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, -1L)
+        )
 
         if (Build.VERSION.SDK_INT >= 33) {
             assertEquals(list, intent.getStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS))
@@ -107,6 +116,15 @@ class SttRecognizerConfigTest {
         assertEquals(1, partial.size)
         assertEquals("gul", partial[0].normalizedWord)
         assertEquals(BalanceConfig.STT_DEFAULT_TOKEN_CONFIDENCE, partial[0].confidence)
+
+        val tracker = SttUtteranceTracker()
+        val first = tracker.consumeBundle(listOf("bildar gr"), null, isFinal = false)
+        assertEquals(listOf("bildar", "gr"), first.map { it.normalizedWord })
+        assertTrue(first.last().isPartialTail)
+
+        val revised = tracker.consumeBundle(listOf("bildar grenarna"), null, isFinal = false)
+        assertEquals(listOf("grenarna"), revised.map { it.normalizedWord })
+        assertEquals(1, revised.single().replacesPreviousCount)
     }
 
     @Test

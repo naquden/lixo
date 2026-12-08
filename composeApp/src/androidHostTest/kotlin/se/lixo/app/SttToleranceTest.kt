@@ -9,7 +9,9 @@ import se.lixo.app.domain.engine.ForcedAlignmentEngine
 import se.lixo.app.domain.model.BalanceConfig
 import se.lixo.app.domain.model.ReadingMode
 import se.lixo.app.platform.RecognizedSpeechToken
+import se.lixo.app.platform.SttUtteranceTracker
 import se.lixo.app.platform.buildBiasStrings
+import se.lixo.app.platform.buildUtteranceSpeechTokens
 import se.lixo.app.platform.parseSpeechBundle
 
 /**
@@ -340,5 +342,193 @@ class SttToleranceTest {
         )
         assertTrue(session2.isCompleted)
         assertTrue(session2.words.none { it.needsPractice })
+    }
+
+    @Test
+    fun slowSteadyReading_partialWordPrefixesAndCompoundMerges_bana7CompletesCleanly() {
+        val bana7 =
+            "Lixo och Billy går längre in på stigen. Högst upp bildar grenarna ett tätt tak av löv. " +
+                "Nästan allt solljus stannar där uppe i toppen. Nere på marken är det svalt och skuggigt. " +
+                "Plötsligt slutar den smala stigen!"
+
+        var session = alignmentEngine.startSession(
+            storyText = bana7,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false,
+            referenceWpm = 40
+        )
+        val tracker = SttUtteranceTracker()
+
+        // Simulate realistic slow-reading streaming partial transcripts across the whole story,
+        // including onset prefixes ("gr" -> "gren" -> "grenarna", "ta" -> "tätt" before "tak",
+        // "sma" -> "smala"), split-then-merge compound ("sol ljus" -> "solljus"), colloquial
+        // "-it" for "-igt" ("skuggit", "plötslit"), and alias "likso" for sentence-initial "Lixo".
+        val partialFrames = listOf(
+            "lik",
+            "likso",
+            "likso och billy g",
+            "likso och billy går längre in på st",
+            "likso och billy går längre in på sti",
+            "likso och billy går längre in på stigen",
+            "likso och billy går längre in på stigen högst upp bildar gr",
+            "likso och billy går längre in på stigen högst upp bildar gren",
+            "likso och billy går längre in på stigen högst upp bildar grenarna",
+            "likso och billy går längre in på stigen högst upp bildar grenarna et",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett ta",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt sol ljus",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på mar",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är de",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det sv",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skugg",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skuggit",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skuggit plötslit slutar den sm",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skuggit plötslit slutar den sma",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skuggit plötslit slutar den smala st",
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skuggit plötslit slutar den smala stigen"
+        )
+
+        partialFrames.forEachIndexed { idx, transcript ->
+            val fresh = tracker.consumeBundle(
+                matches = listOf(transcript),
+                scores = null,
+                isFinal = idx == partialFrames.lastIndex,
+                timestampMillis = (idx + 1) * 150L
+            )
+            session = alignmentEngine.processRecognizedTokens(session, fresh)
+        }
+
+        assertTrue(session.isCompleted, "Slow steady reading of Bana 7 must complete cleanly")
+        assertTrue(
+            session.words.none { it.needsPractice },
+            "Expected zero yellow words, got: ${session.words.filter { it.needsPractice }.map { "${it.displayText}(heard=${it.heardText})" }}"
+        )
+        assertTrue(session.struggledWordsNormalized.isEmpty())
+
+        session = session.copy(elapsedMillis = 42_000L)
+        val score = alignmentEngine.evaluateSessionScore(session, referenceWpm = 40, timeRequirementSeconds = 55)
+        assertEquals(3, score.starsEarned)
+        assertTrue(score.struggledWordsToLog.isEmpty())
+    }
+
+    @Test
+    fun compoundWordSplitByStt_twoTokensMatchCursorCompoundWord() {
+        var session = alignmentEngine.startSession(
+            storyText = "Nästan allt solljus stannar där.",
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        // STT leaves "solljus" split into "sol" + "jus" (silent l in Swedish "ljus").
+        val tokens = listOf("nästan", "allt", "sol", "jus", "stannar", "där")
+            .mapIndexed { idx, w -> RecognizedSpeechToken(w, w, 0.90f, idx * 100L) }
+        session = alignmentEngine.processRecognizedTokens(session, tokens)
+
+        assertTrue(session.isCompleted)
+        assertTrue(session.words.none { it.needsPractice })
+    }
+
+    @Test
+    fun partialPrefixOnCursorWord_doesNotStealShortUpcomingLookaheadWord() {
+        var session = alignmentEngine.startSession(
+            storyText = "ett tätt tak",
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        val tracker = SttUtteranceTracker()
+
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(listOf("ett"), null, isFinal = false)
+        )
+        assertEquals(1, session.currentWordIndex)
+
+        // While beginning to pronounce "tätt", STT momentarily emits partial "ett ta".
+        // "ta" has 0.67 similarity with "tak" (cursor + 1) — it must NOT skip "tätt"!
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(listOf("ett ta"), null, isFinal = false)
+        )
+        assertEquals(1, session.currentWordIndex, "Partial 'ta' must not jump ahead to 'tak'")
+        assertFalse(session.words[1].needsPractice, "'tätt' must not be flagged yellow")
+        assertFalse(session.words[2].isCompleted, "'tak' must not be prematurely completed")
+
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(listOf("ett tätt"), null, isFinal = false)
+        )
+        assertTrue(session.words[1].isCompleted)
+        assertFalse(session.words[1].needsPractice)
+        assertEquals(2, session.currentWordIndex)
+    }
+
+    @Test
+    fun retroactiveUtteranceRevision_healsRecentlySkippedYellowWord() {
+        var session = alignmentEngine.startSession(
+            storyText = "nere på marken är det",
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        val tracker = SttUtteranceTracker()
+
+        // Frame 1: STT outputs "nere på mar är" ("är" skips "marken" momentarily).
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(listOf("nere på mar är"), null, isFinal = false)
+        )
+        assertTrue(session.words[2].needsPractice)
+        assertFalse(session.words[2].isCompleted)
+
+        // Frame 2: STT LM rescores "mar" -> "marken" once right-context arrives.
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(listOf("nere på marken är det"), null, isFinal = true)
+        )
+        assertTrue(session.isCompleted)
+        assertFalse(session.words[2].needsPractice, "Retroactive STT revision must heal 'marken' cleanly")
+        assertNull(session.words[2].heardText)
+        assertTrue(session.struggledWordsNormalized.isEmpty())
+    }
+
+    @Test
+    fun finalNBestAlternativesAfterPartials_rescuesMisheardWord() {
+        var session = alignmentEngine.startSession(
+            storyText = "en gul stuga",
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        val tracker = SttUtteranceTracker()
+
+        // Partial has only top hypothesis ("en hus stuga", no N-best alternatives yet).
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(listOf("en hus stuga"), null, isFinal = false)
+        )
+        assertTrue(session.words[1].needsPractice)
+        assertFalse(session.isCompleted)
+
+        // Final result delivers N-best alternatives where 2nd transcript has "gul".
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            tracker.consumeBundle(
+                matches = listOf("en hus stuga", "en gul stuga"),
+                scores = floatArrayOf(0.75f, 0.25f),
+                isFinal = true
+            )
+        )
+        assertTrue(session.isCompleted)
+        assertFalse(session.words[1].needsPractice)
+        assertTrue(session.struggledWordsNormalized.isEmpty())
+    }
+
+    @Test
+    fun differingLengthNBestAlternative_extractsMergedWord() {
+        val tokens = buildUtteranceSpeechTokens(
+            matches = listOf("nere på mark en är", "nere på marken är"),
+            scores = floatArrayOf(0.7f, 0.3f)
+        )
+        assertTrue(tokens[2].alternatives.contains("marken"))
     }
 }

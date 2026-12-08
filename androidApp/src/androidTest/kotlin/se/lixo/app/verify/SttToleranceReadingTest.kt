@@ -35,6 +35,7 @@ import se.lixo.app.platform.RecognizedSpeechToken
 import se.lixo.app.platform.SpeechRecognitionEngine
 import se.lixo.app.platform.SttEngineState
 import se.lixo.app.platform.SttProviderRank
+import se.lixo.app.platform.SttUtteranceTracker
 import se.lixo.app.platform.createPlatformTextToSpeechEngine
 import se.lixo.app.screenshots.DummyData
 import se.lixo.app.ui.screens.reading.ReadingIntroductionScreen
@@ -277,5 +278,55 @@ class SttToleranceReadingTest {
         compose.onNodeWithText(LixoStrings.READING_CONTINUE_WITH_YELLOW_BTN.uppercase()).assertDoesNotExist()
 
         shot("036_tutorial_no_yellow")
+    }
+
+    @Test
+    fun slowReadingPartialPrefixes_bana7CompletesWithZeroYellowWords() {
+        val repo = DummyData.populatedRepository()
+        val level = repo.levels.value.first { it.title.contains("Taket av Löv") }
+        val task = repo.tasksById.value.getValue(level.taskId)
+        val stt = RecordingSttEngine()
+        var score: ReadingScoreResult? = null
+
+        setReading(repo, level, task, stt) { score = it }
+        startAiSession()
+        compose.waitUntil(5_000) { stt.tokens.subscriptionCount.value > 0 }
+
+        // Original-case proper nouns must be included alongside lowercase & aliases for biasing.
+        assertTrue(stt.startedExpectedWords?.contains("Lixo") == true)
+        assertTrue(stt.startedExpectedWords?.contains("Billy") == true)
+
+        val tracker = SttUtteranceTracker()
+        val frames = listOf(
+            "lik" to false,
+            "likso och billy går längre in på st" to false,
+            "likso och billy går längre in på stigen högst upp bildar gr" to false,
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett ta" to false,
+            "likso och billy går längre in på stigen högst upp bildar grenarna ett tätt tak av löv" to true,
+            "nästan allt sol ljus" to false,
+            "nästan allt solljus stannar där uppe i toppen nere på mar är" to false,
+            "nästan allt solljus stannar där uppe i toppen nere på marken är det sv" to false,
+            "nästan allt solljus stannar där uppe i toppen nere på marken är det svalt och skuggit" to true,
+            "plötslit slutar den sma" to false,
+            "plötslit slutar den smala stigen" to true
+        )
+
+        frames.forEachIndexed { idx, (transcript, isFinal) ->
+            if (idx == 5 || idx == 9) tracker.reset()
+            val fresh = tracker.consumeBundle(listOf(transcript), null, isFinal = isFinal, timestampMillis = idx * 200L)
+            if (fresh.isNotEmpty()) {
+                compose.runOnIdle {
+                    assertTrue(stt.tokens.tryEmit(fresh))
+                }
+                compose.mainClock.advanceTimeBy(150)
+                compose.waitForIdle()
+            }
+        }
+
+        compose.waitUntil(5_000) { score != null }
+        assertTrue(score!!.struggledWordsToLog.isEmpty())
+        compose.onNodeWithText(LixoStrings.READING_PRACTICE_WORDS_TITLE).assertDoesNotExist()
+
+        shot("stt_bana7_slow_reading_clean")
     }
 }

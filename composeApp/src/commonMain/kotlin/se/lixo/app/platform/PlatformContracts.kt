@@ -41,7 +41,23 @@ data class RecognizedSpeechToken(
     val confidence: Float,
     val timestampMillis: Long,
     /** Normalized words at this same position from lower-ranked N-best transcripts; matching only. */
-    val alternatives: List<String> = emptyList()
+    val alternatives: List<String> = emptyList(),
+    /**
+     * How many previously-emitted trailing tokens in the same STT utterance this token replaces
+     * in-place (e.g. partial `"gr"` growing into `"grenarna"` = 1; `"sol"` + `"ljus"` merging
+     * into `"solljus"` = 2).
+     */
+    val replacesPreviousCount: Int = 0,
+    /**
+     * True when this token comes from an in-utterance revision or N-best enrichment of an earlier
+     * token before an unchanged suffix (e.g. `"mar är"` rescored to `"marken är"`).
+     */
+    val isRetroactiveRevision: Boolean = false,
+    /**
+     * True when this is the trailing (last) token of a non-final partial transcript and may still
+     * be mid-word as the reader speaks slowly.
+     */
+    val isPartialTail: Boolean = false
 )
 
 /**
