@@ -40,7 +40,7 @@ class IosDeepLinkRoutingTest {
 
     @Test
     fun emailLink_routesToEmailDispatcher() {
-        val link = "https://lixo-fd45d.firebaseapp.com/__/auth/links?oobCode=x"
+        val link = "https://lixoapp.web.app/__/auth/links?oobCode=x"
 
         assertTrue(handleIncomingUrl(link))
 

@@ -36,8 +36,8 @@ import se.lixo.app.platform.fetchHttpServerTimeMillis
 import se.lixo.app.platform.secureRandomBytes
 
 const val LIXO_FIREBASE_PROJECT_ID = "lixo-fd45d"
-const val LIXO_FIREBASE_HOSTING_DOMAIN = "lixo-fd45d.firebaseapp.com"
-const val LIXO_EMAIL_LINK_CONTINUE_URL = "https://lixo-fd45d.firebaseapp.com/finishSignUp"
+const val LIXO_FIREBASE_HOSTING_DOMAIN = "lixoapp.web.app"
+const val LIXO_EMAIL_LINK_CONTINUE_URL = "https://lixoapp.web.app/finishSignUp"
 const val LIXO_ANDROID_PACKAGE_NAME = "se.lixo.app"
 const val LIXO_ANDROID_MIN_VERSION = "26"
 const val LIXO_IOS_BUNDLE_ID = "se.lixo.app"

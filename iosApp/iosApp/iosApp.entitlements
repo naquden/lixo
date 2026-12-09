@@ -6,7 +6,6 @@
 	<array>
 		<string>applinks:lixoapp.web.app</string>
 		<string>applinks:lixoapp.firebaseapp.com</string>
-		<string>applinks:lixo-fd45d.firebaseapp.com</string>
 	</array>
 </dict>
 </plist>

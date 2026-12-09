@@ -2035,7 +2035,7 @@ class LixoEnginesTest {
         assertTrue(repo.privacySettings.value.emailLinkSent)
 
         val incomingLink =
-            "https://lixo-fd45d.firebaseapp.com/__/auth/links?apiKey=test&mode=signIn&oobCode=123456"
+            "https://lixoapp.web.app/__/auth/links?apiKey=test&mode=signIn&oobCode=123456"
         assertTrue(EmailLinkAuthDispatcher.onIncomingLink(incomingLink))
         assertEquals(incomingLink, EmailLinkAuthDispatcher.incomingLink.value)
 

@@ -47,27 +47,27 @@
 
                 <data
                     android:scheme="https"
-                    android:host="lixo-fd45d.firebaseapp.com"
+                    android:host="lixoapp.web.app"
                     android:pathPrefix="/__/auth/links" />
                 <data
                     android:scheme="https"
-                    android:host="lixo-fd45d.firebaseapp.com"
+                    android:host="lixoapp.web.app"
                     android:pathPrefix="/__/auth/action" />
                 <data
                     android:scheme="https"
-                    android:host="lixo-fd45d.firebaseapp.com"
+                    android:host="lixoapp.web.app"
                     android:pathPrefix="/finishSignUp" />
                 <data
                     android:scheme="https"
-                    android:host="lixo-fd45d.web.app"
+                    android:host="lixoapp.firebaseapp.com"
                     android:pathPrefix="/__/auth/links" />
                 <data
                     android:scheme="https"
-                    android:host="lixo-fd45d.web.app"
+                    android:host="lixoapp.firebaseapp.com"
                     android:pathPrefix="/__/auth/action" />
                 <data
                     android:scheme="https"
-                    android:host="lixo-fd45d.web.app"
+                    android:host="lixoapp.firebaseapp.com"
                     android:pathPrefix="/finishSignUp" />
             </intent-filter>
 
