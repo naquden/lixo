@@ -531,4 +531,125 @@ class SttToleranceTest {
         )
         assertTrue(tokens[2].alternatives.contains("marken"))
     }
+
+    @Test
+    fun mergedTwoWords_forwardAtCursor_completesBothWords() {
+        val story = "Av ljus och vatten gör bladen nytt syre."
+        listOf("mjölbladen", "görbladen").forEach { mergedSpoken ->
+            var session = alignmentEngine.startSession(
+                storyText = story,
+                mode = ReadingMode.AI_LISTENING,
+                isTimedChallengeRequested = false
+            )
+            val tokens = listOf("av", "ljus", "och", "vatten", mergedSpoken, "nytt", "syre")
+                .mapIndexed { idx, w -> RecognizedSpeechToken(w, w, 0.90f, idx * 100L) }
+            session = alignmentEngine.processRecognizedTokens(session, tokens)
+
+            assertTrue(session.isCompleted, "Expected story to complete cleanly for merged '$mergedSpoken'")
+            assertTrue(
+                session.words.none { it.needsPractice },
+                "Expected zero yellow words for '$mergedSpoken', got: ${session.words.filter { it.needsPractice }.map { it.displayText }}"
+            )
+            assertTrue(session.struggledWordsNormalized.isEmpty())
+        }
+    }
+
+    @Test
+    fun mergedTwoWords_prevPlusCursorRevision_completesSecondWord() {
+        val story = "Av ljus och vatten gör bladen nytt syre."
+        var session = alignmentEngine.startSession(
+            storyText = story,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        val tracker = SttUtteranceTracker()
+        val frames = listOf(
+            "av ljus och vatten gör" to false,
+            "av ljus och vatten mjölbladen" to false,
+            "av ljus och vatten mjölbladen nytt syre" to true
+        )
+        frames.forEachIndexed { idx, (transcript, isFinal) ->
+            val fresh = tracker.consumeBundle(listOf(transcript), null, isFinal = isFinal, timestampMillis = idx * 150L)
+            session = alignmentEngine.processRecognizedTokens(session, fresh)
+        }
+
+        assertTrue(session.isCompleted, "Prev+cursor merged revision must complete 'bladen' and finish cleanly")
+        assertTrue(session.words.none { it.needsPractice })
+        assertTrue(session.struggledWordsNormalized.isEmpty())
+    }
+
+    @Test
+    fun retroactiveMergeAcrossMatchedAndPending_doesNotPolluteNextWordHeardText() {
+        val story = "Av ljus och vatten gör bladen nytt syre. Alla djur"
+        var session = alignmentEngine.startSession(
+            storyText = story,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        val tracker = SttUtteranceTracker()
+        val frames = listOf(
+            "av ljus och vatten gör bladen" to false,
+            "av ljus och vatten gör bladen n" to false,
+            "av ljus och vatten mjölbladen" to false,
+            "av ljus och vatten mjölbladen alla" to true
+        )
+        frames.forEachIndexed { idx, (transcript, isFinal) ->
+            val fresh = tracker.consumeBundle(listOf(transcript), null, isFinal = isFinal, timestampMillis = idx * 150L)
+            session = alignmentEngine.processRecognizedTokens(session, fresh)
+        }
+
+        val gor = session.words.first { it.normalizedText == "gör" }
+        val bladen = session.words.first { it.normalizedText == "bladen" }
+        val nytt = session.words.first { it.normalizedText == "nytt" }
+        assertTrue(gor.isCompleted && !gor.needsPractice)
+        assertTrue(bladen.isCompleted && !bladen.needsPractice)
+        assertTrue(nytt.needsPractice)
+        assertNull(nytt.heardText, "Retroactive merge 'mjölbladen' must not pollute 'nytt' heardText")
+    }
+
+    @Test
+    fun completedPairEchoToken_doesNotPolluteNextWordPending() {
+        val story = "Av ljus och vatten gör bladen nytt syre."
+        var session = alignmentEngine.startSession(
+            storyText = story,
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            listOf("av", "ljus", "och", "vatten", "gör", "bladen")
+                .mapIndexed { idx, w -> RecognizedSpeechToken(w, w, 0.90f, idx * 100L) }
+        )
+        assertEquals(6, session.currentWordIndex) // cursor on "nytt"
+
+        // Fresh token (replacesPreviousCount = 0) echoing the completed pair "gör" + "bladen".
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            listOf(RecognizedSpeechToken("mjölbladen", "mjölbladen", 0.90f, 700L))
+        )
+        assertEquals(6, session.currentWordIndex)
+        assertTrue(session.unmatchedSinceAdvance.isEmpty(), "Echo of completed pair must not enter pending")
+        assertNull(session.words[6].heardText)
+    }
+
+    @Test
+    fun skippedFirstWord_singleSecondWordDoesNotTriggerMergedMatch() {
+        var session = alignmentEngine.startSession(
+            storyText = "gröna bladen nytt",
+            mode = ReadingMode.AI_LISTENING,
+            isTimedChallengeRequested = false
+        )
+        session = alignmentEngine.processRecognizedTokens(
+            session,
+            listOf(
+                RecognizedSpeechToken("bladen", "bladen", 0.95f, 100L),
+                RecognizedSpeechToken("nytt", "nytt", 0.95f, 200L)
+            )
+        )
+
+        assertTrue(session.words[0].needsPractice, "Genuinely skipped 'gröna' must stay flagged yellow")
+        assertFalse(session.words[0].isCompleted)
+        assertTrue(session.words[1].isCompleted)
+        assertTrue(session.words[2].isCompleted)
+    }
 }

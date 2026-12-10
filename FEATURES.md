@@ -6,6 +6,9 @@ Task queue. Each task links to a plan in `temp/plans/`. Run all pending tasks in
 
 ## Done
 
+- [x] 094 — STT tolerance for merged adjacent words (e.g. "gör" + "bladen" → "mjölbladen") (bug)  
+  _Verified 2026-12-10 on emulator-5554 (Pixel_10): `SttToleranceReadingTest` 5/5 (incl. new `mergedAdjacentWords_mjolbladenCompletesCleanly` on "Jordens Gröna Lungor"); host `:composeApp:testAndroidHostTest` 644/644 (incl. 5 new merged-word & retroactive-echo tests in `SttToleranceTest`) + `:composeApp:compileKotlinIosSimulatorArm64` green._
+
 - [x] 093 — Adapt UI and orientation support for iPads and Android tablets (portrait & landscape) (bug)  
   _Verified 2026-12-07 on emulator-5554 (Pixel_10): `TabletResponsiveUiTest` 4/4 (tablet portrait & landscape wardrobe, 2×2 math choices, viewport-fitted flags & Norden map, centered map mascot near START, 2-column trophies; screenshots `temp/verify/093/093_*.png`), phone regressions `WardrobeScreenContentTest` 12/12, `BottomNavLabelsTest` 2/2, `GeographyFlagChallengeTest` 2/2, `GeographyMapChallengeTest` 6/6, `ParentProgressDashboardTest` 7/7, `ReadingWordLayoutStableTest` 5/5 (34/34); host `:composeApp:testAndroidHostTest` (incl. `TabletAdaptiveLayoutTest` + `WardrobeLayoutTest`) + `:composeApp:compileKotlinIosSimulatorArm64` green. Commit e0f2742._
 

@@ -254,12 +254,22 @@ class ForcedAlignmentEngine {
                 .filter { it.isNotEmpty() }
                 .distinct()
 
+            val mergedThreshold = max(confidenceThreshold, BalanceConfig.STT_MERGED_WORDS_THRESHOLD)
+
+            fun matchesPrevPlusCursorMerge(): Boolean {
+                if (cursor <= 0 || cursor >= workingWords.size) return false
+                val prevWord = workingWords[cursor - 1]
+                val currWord = workingWords[cursor]
+                if (!prevWord.isCompleted || currWord.isCompleted) return false
+                return candidates.any {
+                    matchesMergedWords(it, prevWord, currWord, spoken.confidence, mergedThreshold)
+                } && !matchesUpcomingStrict(candidates, workingWords, cursor, spoken.confidence, confidenceThreshold)
+            }
+
             var rescueOnly = false
             if (spoken.replacesPreviousCount > 0) {
-                if (lastMatched) {
-                    if (recentlySkipped.isEmpty()) continue
-                    rescueOnly = true
-                } else {
+                val pendingSizeBeforePop = pending.size
+                if (!lastMatched) {
                     val toPop = min(spoken.replacesPreviousCount, pending.size)
                     repeat(toPop) { pending.removeAt(pending.lastIndex) }
                     if (cursor < workingWords.size && workingWords[cursor].needsPractice) {
@@ -267,6 +277,21 @@ class ForcedAlignmentEngine {
                             heardText = pending.joinToString(" ").ifBlank { null }
                         )
                     }
+                }
+                val replacesMatchedTokens = lastMatched || spoken.replacesPreviousCount > pendingSizeBeforePop
+                if (replacesMatchedTokens) {
+                    if (matchesPrevPlusCursorMerge()) {
+                        workingWords[cursor] = workingWords[cursor].copy(isCompleted = true)
+                        clearedStuck = false
+                        cursor = (cursor + 1 until workingWords.size).firstOrNull { !workingWords[it].isCompleted }
+                            ?: workingWords.size
+                        pending.clear()
+                        recentlySkipped = emptySet()
+                        lastMatched = true
+                        continue
+                    }
+                    if (recentlySkipped.isEmpty()) continue
+                    rescueOnly = true
                 }
             } else if (spoken.isRetroactiveRevision) {
                 val hasUnreadYellow = workingWords.any { it.needsPractice && !it.isCompleted }
@@ -347,10 +372,36 @@ class ForcedAlignmentEngine {
                         matchesWord(prevPendingNorm + cand, cursorToken, spoken.confidence, compoundThreshold, false)
                 }
 
-            if (directCursorMatched || compoundCursorMatched) {
+            val prevPlusCursorMergedMatched = !directCursorMatched &&
+                !compoundCursorMatched &&
+                matchesPrevPlusCursorMerge()
+
+            if (directCursorMatched || compoundCursorMatched || prevPlusCursorMergedMatched) {
                 workingWords[cursor] = workingWords[cursor].copy(isCompleted = true)
                 clearedStuck = false
                 cursor = (cursor + 1 until workingWords.size).firstOrNull { !workingWords[it].isCompleted }
+                    ?: workingWords.size
+                pending.clear()
+                recentlySkipped = emptySet()
+                lastMatched = true
+                continue
+            }
+
+            // Symmetric to compoundCursorMatched: 1 STT token merging 2 consecutive unread story
+            // words (e.g. "mjölbladen" or "görbladen" for "gör" + "bladen").
+            val forwardTwoWordMergedMatched = cursorToken != null &&
+                cursor + 1 < workingWords.size &&
+                !workingWords[cursor + 1].isCompleted &&
+                candidates.any {
+                    matchesMergedWords(it, cursorToken, workingWords[cursor + 1], spoken.confidence, mergedThreshold)
+                } &&
+                !matchesUpcomingStrict(candidates, workingWords, cursor, spoken.confidence, confidenceThreshold)
+
+            if (forwardTwoWordMergedMatched) {
+                workingWords[cursor] = workingWords[cursor].copy(isCompleted = true)
+                workingWords[cursor + 1] = workingWords[cursor + 1].copy(isCompleted = true)
+                clearedStuck = false
+                cursor = (cursor + 2 until workingWords.size).firstOrNull { !workingWords[it].isCompleted }
                     ?: workingWords.size
                 pending.clear()
                 recentlySkipped = emptySet()
@@ -445,6 +496,23 @@ class ForcedAlignmentEngine {
                 recentlySkipped = newlySkipped
                 lastMatched = true
             } else {
+                // Ignore a late echo/merge of the two already-completed words right before the
+                // cursor (e.g. "mjölbladen" after "gör" + "bladen" were already matched) so it
+                // never pollutes pending / "Jag hörde" on the next cursor word.
+                val isCompletedPairEcho = cursor >= 2 &&
+                    workingWords[cursor - 2].isCompleted &&
+                    workingWords[cursor - 1].isCompleted &&
+                    candidates.any {
+                        matchesMergedWords(
+                            it,
+                            workingWords[cursor - 2],
+                            workingWords[cursor - 1],
+                            spoken.confidence,
+                            mergedThreshold
+                        )
+                    }
+                if (isCompletedPairEcho) continue
+
                 pending.add(spoken.rawWord.trim().ifBlank { spokenNorm })
                 while (pending.size > BalanceConfig.STT_HEARD_TEXT_BUFFER_MAX_WORDS) {
                     pending.removeAt(0)
@@ -508,6 +576,29 @@ class ForcedAlignmentEngine {
         if (token.aliases.any { isMatch(spokenNorm, it, confidence, effective, false) }) return true
         if (lenientShort && token.isProperNoun && isLooseProperNounMatch(spokenNorm, token.normalizedText)) return true
         return false
+    }
+
+    /**
+     * Matches a single spoken token against the concatenation of two consecutive story words
+     * (e.g. `"mjölbladen"` or `"görbladen"` for `"gör"` + `"bladen"`). Requires the spoken token
+     * to be strictly longer than each individual word so a single-word utterance (e.g. `"bladen"`
+     * skipping `"gör"`) can never credit both words.
+     */
+    private fun matchesMergedWords(
+        spokenNorm: String,
+        first: StoryWordToken,
+        second: StoryWordToken,
+        confidence: Float,
+        threshold: Float
+    ): Boolean {
+        val firstNorm = first.normalizedText
+        val secondNorm = second.normalizedText
+        if (firstNorm.isEmpty() || secondNorm.isEmpty()) return false
+        val merged = firstNorm + secondNorm
+        if (merged.length < 4) return false
+        if (spokenNorm.length <= firstNorm.length || spokenNorm.length <= secondNorm.length) return false
+        if (spokenNorm.length < merged.length - 2 || spokenNorm.length > merged.length + 3) return false
+        return isMatch(spokenNorm, merged, confidence, threshold, lenientShort = false)
     }
 
     /**

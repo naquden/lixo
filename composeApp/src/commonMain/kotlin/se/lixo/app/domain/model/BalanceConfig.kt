@@ -116,6 +116,12 @@ object BalanceConfig {
      */
     const val STT_COMPOUND_JOIN_THRESHOLD = 0.75f
 
+    /**
+     * Minimum similarity required when a single spoken token merges two consecutive story words
+     * (e.g. `"mjölbladen"` or `"görbladen"` for `"gör"` + `"bladen"`).
+     */
+    const val STT_MERGED_WORDS_THRESHOLD = 0.70f
+
     /** Max recent unmatched STT words kept to show "Jag hörde" for yellow words. */
     const val STT_HEARD_TEXT_BUFFER_MAX_WORDS = 4
 

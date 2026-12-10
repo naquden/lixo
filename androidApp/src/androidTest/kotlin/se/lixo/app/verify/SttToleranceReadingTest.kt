@@ -329,4 +329,45 @@ class SttToleranceReadingTest {
 
         shot("stt_bana7_slow_reading_clean")
     }
+
+    @Test
+    fun mergedAdjacentWords_mjolbladenCompletesCleanly() {
+        val repo = DummyData.populatedRepository()
+        val level = repo.levels.value.first { it.title.contains("Jordens Gröna Lungor") }
+        val task = repo.tasksById.value.getValue(level.taskId)
+        val stt = RecordingSttEngine()
+        var score: ReadingScoreResult? = null
+
+        setReading(repo, level, task, stt) { score = it }
+        startAiSession()
+        compose.waitUntil(5_000) { stt.tokens.subscriptionCount.value > 0 }
+
+        val tracker = SttUtteranceTracker()
+        val frames = listOf(
+            "träden i djungeln är jättehöga deras gröna blad fångar solens ljus" to true,
+            "av ljus och vatten gör" to false,
+            "av ljus och vatten mjölbladen" to false,
+            "av ljus och vatten mjölbladen nytt syre" to true,
+            "alla djur på jorden behöver syre för att andas" to true,
+            "billy drar ett djupt andetag vilken frisk luft säger lixo" to true
+        )
+
+        frames.forEachIndexed { idx, (transcript, isFinal) ->
+            if (idx in listOf(1, 4, 5)) tracker.reset()
+            val fresh = tracker.consumeBundle(listOf(transcript), null, isFinal = isFinal, timestampMillis = idx * 200L)
+            if (fresh.isNotEmpty()) {
+                compose.runOnIdle {
+                    assertTrue(stt.tokens.tryEmit(fresh))
+                }
+                compose.mainClock.advanceTimeBy(150)
+                compose.waitForIdle()
+            }
+        }
+
+        compose.waitUntil(5_000) { score != null }
+        assertTrue(score!!.struggledWordsToLog.isEmpty())
+        compose.onNodeWithText(LixoStrings.READING_PRACTICE_WORDS_TITLE).assertDoesNotExist()
+
+        shot("094_merged_words_mjolbladen_clean")
+    }
 }
